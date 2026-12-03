@@ -1,197 +1,100 @@
 
-import { createClient } from
-  "https://esm.sh/@supabase/supabase-js@2";
+<!DOCTYPE html>
+<html lang="te">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-const supabase = createClient(
-  "https://qgrsxemkkqjrtewxobqt.supabase.co",
-  "sb_publishable_O3bV2fyqcnZMW9m5xcwtLQ_EhNkluJy"
-);
+  <title>Abhijith Chicken Hub - Owner Dashboard</title>
 
-const products = [
-  { id: "live", name: "Live Chicken" },
-  { id: "skin", name: "Chicken With Skin" },
-  { id: "skinless", name: "Skinless Chicken" },
-  { id: "boneless", name: "Boneless Chicken" }
-];
+  <link rel="stylesheet" href="owner.css">
+</head>
 
-function message(text) {
-  let box = document.getElementById("ownerMessage");
+<body>
 
-  if (!box) {
-    box = document.createElement("p");
-    box.id = "ownerMessage";
-    document.body.prepend(box);
-  }
+  <header class="header">
+    <h2>Abhijith Chicken Hub</h2>
+    <p>Owner Dashboard</p>
+    <p>
+      ఈరోజు తేదీ:
+      <span id="todayDate">Loading...</span>
+    </p>
+  </header>
 
-  box.textContent = text;
-}
+  <!-- Owner Login -->
+  <main>
 
-function createLoginForm() {
-  const section = document.createElement("section");
-  section.className = "dashboard-card";
-  section.id = "ownerLogin";
+    <!-- Daily Prices -->
+    <section class="dashboard-card">
+      <h3>రోజువారీ చికెన్ ధరలు</h3>
 
-  section.innerHTML = `
-    <h3>Owner Login</h3>
-    <input id="ownerEmail" type="email"
-      placeholder="Owner Email">
-    <input id="ownerPassword" type="password"
-      placeholder="Password">
-    <button id="ownerLoginButton">Login</button>
-  `;
+      <label for="live">Live Chicken</label>
+      <input
+        class="price-input"
+        id="live"
+        type="number"
+        min="1"
+        placeholder="Live Chicken Rate"
+      >
 
-  document.body.prepend(section);
+      <label for="skin">Chicken With Skin</label>
+      <input
+        class="price-input"
+        id="skin"
+        type="number"
+        min="1"
+        placeholder="With Skin Rate"
+      >
 
-  document.getElementById("ownerLoginButton")
-    .addEventListener("click", loginOwner);
-}
+      <label for="skinless">Skinless Chicken</label>
+      <input
+        class="price-input"
+        id="skinless"
+        type="number"
+        min="1"
+        placeholder="Skinless Rate"
+      >
 
-async function checkOwner() {
-  const { data: { session } } =
-    await supabase.auth.getSession();
+      <label for="boneless">Boneless Chicken</label>
+      <input
+        class="price-input"
+        id="boneless"
+        type="number"
+        min="1"
+        placeholder="Boneless Rate"
+      >
 
-  if (!session) {
-    createLoginForm();
-    message("దయచేసి Owner Login చేయండి.");
-    return;
-  }
+      <button class="save-button" type="button" disabled>
+        Save Prices
+      </button>
 
-  const { data: profile, error } = await supabase
-    .from("owner_profiles")
-    .select("role")
-    .eq("user_id", session.user.id)
-    .maybeSingle();
+      <p id="ownerMessage">
+        Owner Login చేసిన తర్వాత ధరలు మార్చవచ్చు.
+      </p>
+    </section>
 
-  if (error || !profile || profile.role !== "owner") {
-    await supabase.auth.signOut();
-    createLoginForm();
-    message("Owner Permission లేదు. Owner Accountతో Login చేయండి.");
-    return;
-  }
+    <!-- Today's Orders -->
+    <section class="dashboard-card">
+      <h3>ఈరోజు వచ్చిన ఆర్డర్లు</h3>
 
-  document.getElementById("ownerLogin")?.remove();
+      <div id="orders">
+        ఆర్డర్ల వివరాలు త్వరలో ఇక్కడ కనిపిస్తాయి.
+      </div>
+    </section>
 
-  message("Owner Login Successful");
-  await loadPrices();
-}
+    <!-- Order History -->
+    <section class="dashboard-card">
+      <h3>పాత ఆర్డర్ల వివరాలు</h3>
 
-async function loginOwner() {
-  const email =
-    document.getElementById("ownerEmail").value.trim();
+      <div id="orderHistory">
+        పాత ఆర్డర్ల వివరాలు త్వరలో ఇక్కడ కనిపిస్తాయి.
+      </div>
+    </section>
 
-  const password =
-    document.getElementById("ownerPassword").value;
+  </main>
 
-  if (!email || !password) {
-    message("Email, Password నమోదు చేయండి.");
-    return;
-  }
+  <!-- Owner JavaScript -->
+  <script type="module" src="owner.js"></script>
 
-  const { error } = await supabase.auth
-    .signInWithPassword({ email, password });
-
-  if (error) {
-    message("Login Failed: " + error.message);
-    return;
-  }
-
-  await checkOwner();
-}
-
-async function loadPrices() {
-  const { data, error } = await supabase
-    .from("chicken_prices")
-    .select("product_name, price");
-
-  if (error) {
-    message("ధరలు లోడ్ కాలేదు: " + error.message);
-    return;
-  }
-
-  products.forEach(product => {
-    const row = data.find(
-      item => item.product_name === product.name
-    );
-
-    const input = document.getElementById(product.id);
-
-    if (input && row) {
-      input.value = row.price;
-    }
-  });
-
-  message("ధరలు విజయవంతంగా లోడ్ అయ్యాయి.");
-}
-
-async function savePrices() {
-  const { data: { session } } =
-    await supabase.auth.getSession();
-
-  if (!session) {
-    message("ముందుగా Owner Login చేయండి.");
-    return;
-  }
-
-  const { data: profile } = await supabase
-    .from("owner_profiles")
-    .select("role")
-    .eq("user_id", session.user.id)
-    .maybeSingle();
-
-  if (!profile || profile.role !== "owner") {
-    message("ధరలు మార్చడానికి Owner Permission అవసరం.");
-    return;
-  }
-
-  for (const product of products) {
-    const input = document.getElementById(product.id);
-    const price = Number(input.value);
-
-    if (!input.value || !Number.isFinite(price) || price <= 0) {
-      message(product.name + " ధర సరిగా నమోదు చేయండి.");
-      return;
-    }
-  }
-
-  for (const product of products) {
-    const price = Number(
-      document.getElementById(product.id).value
-    );
-
-    const { data, error } = await supabase
-      .from("chicken_prices")
-      .update({
-        price,
-        updated_at: new Date().toISOString()
-      })
-      .eq("product_name", product.name)
-      .select("product_name");
-
-    if (error || !data || data.length === 0) {
-      message(
-        product.name + " ధర సేవ్ కాలేదు. " +
-        (error?.message || "Row లేదా Permission తనిఖీ చేయండి.")
-      );
-      return;
-    }
-  }
-
-  message("అన్ని చికెన్ ధరలు విజయవంతంగా సేవ్ అయ్యాయి!");
-}
-
-document.addEventListener("DOMContentLoaded", () => {
-  const button = document.querySelector(".save-button");
-
-  if (button) {
-    button.disabled = false;
-    button.addEventListener("click", savePrices);
-  }
-
-  const date = document.getElementById("todayDate");
-
-  if (date) {
-    date.textContent = new Date().toLocaleDateString("en-IN");
-  }
-
-  checkOwner();
-});
+</body>
+</html>
