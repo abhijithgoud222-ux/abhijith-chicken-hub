@@ -25,6 +25,36 @@ function message(text) {
   box.textContent = text;
 }
 
+function addLogoutButton() {
+  if (document.getElementById("ownerLogout")) return;
+
+  const header = document.querySelector(".header") || document.body;
+  const button = document.createElement("button");
+
+  button.id = "ownerLogout";
+  button.textContent = "Logout";
+  button.style.cssText =
+    "background:#b42318;color:white;padding:12px 20px;border:0;border-radius:8px;margin:10px 0;";
+
+  button.addEventListener("click", logoutOwner);
+  header.appendChild(button);
+}
+
+async function logoutOwner() {
+  const { error } = await supabase.auth.signOut();
+
+  if (error) {
+    message("Logout కాలేదు: " + error.message);
+    return;
+  }
+
+  document.getElementById("ownerLogout")?.remove();
+  document.getElementById("ownerLogin")?.remove();
+
+  createLoginForm();
+  message("మీరు విజయవంతంగా Logout అయ్యారు.");
+}
+
 function createLoginForm() {
   if (document.getElementById("ownerLogin")) return;
 
@@ -70,8 +100,11 @@ async function checkOwner() {
 
   document.getElementById("ownerLogin")?.remove();
 
+  addLogoutButton();
   message("Owner Login Successful");
+
   await loadPrices();
+  await loadOrders();
 }
 
 async function loginOwner() {
@@ -106,6 +139,11 @@ async function loadPrices() {
     return;
   }
 
+  if (!data || data.length === 0) {
+    message("ధరలు కనిపించడం లేదు. Supabase SELECT Permission తనిఖీ చేయాలి.");
+    return;
+  }
+
   products.forEach(product => {
     const row = data.find(
       item => item.product_name === product.name
@@ -118,7 +156,7 @@ async function loadPrices() {
     }
   });
 
-  message("ధరలు విజయవంతంగా లోడ్ అయ్యాయి.");
+  message("ధరలు లోడ్ అయ్యాయి.");
 }
 
 async function savePrices() {
@@ -179,6 +217,75 @@ async function savePrices() {
   }
 
   message("అన్ని చికెన్ ధరలు విజయవంతంగా సేవ్ అయ్యాయి!");
+}
+
+function showOrderList(element, orders) {
+  if (!element) return;
+
+  element.replaceChildren();
+
+  if (!orders || orders.length === 0) {
+    element.textContent = "ఆర్డర్లు లేవు.";
+    return;
+  }
+
+  orders.forEach(order => {
+    const card = document.createElement("div");
+    card.className = "dashboard-card";
+
+    const details = [
+      "Order: " + (order.order_number || ""),
+      "Customer: " + (order.customer_name || ""),
+      "Phone: " + (order.customer_phone || ""),
+      "Quantity: " + (order.quantity ?? ""),
+      "Amount: ₹" + (order.total_amount ?? ""),
+      "Status: " + (order.status || "New"),
+      "Date: " + (
+        order.created_at
+          ? new Date(order.created_at).toLocaleString("en-IN")
+          : ""
+      )
+    ];
+
+    details.forEach(line => {
+      const p = document.createElement("p");
+      p.textContent = line;
+      card.appendChild(p);
+    });
+
+    element.appendChild(card);
+  });
+}
+
+async function loadOrders() {
+  const todayContainer = document.getElementById("orders");
+  const historyContainer = document.getElementById("orderHistory");
+
+  if (todayContainer) todayContainer.textContent = "ఆర్డర్లు లోడ్ అవుతున్నాయి...";
+  if (historyContainer) historyContainer.textContent = "పాత ఆర్డర్లు లోడ్ అవుతున్నాయి...";
+
+  const { data, error } = await supabase
+    .from("customer_orders")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    if (todayContainer) todayContainer.textContent = "ఆర్డర్లు లోడ్ కాలేదు: " + error.message;
+    if (historyContainer) historyContainer.textContent = "ఆర్డర్లు లోడ్ కాలేదు.";
+    return;
+  }
+
+  const now = new Date();
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+
+  const todaysOrders = (data || []).filter(order => {
+    const date = new Date(order.created_at);
+    return date >= start && date < end;
+  });
+
+  showOrderList(todayContainer, todaysOrders);
+  showOrderList(historyContainer, data || []);
 }
 
 document.addEventListener("DOMContentLoaded", () => {
