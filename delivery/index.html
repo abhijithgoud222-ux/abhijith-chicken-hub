@@ -1,0 +1,370 @@
+
+<!DOCTYPE html>
+<html lang="te">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#064e3b">
+<title>Abhijith Chicken Hub - Delivery</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  padding:16px;
+  font-family:Arial,sans-serif;
+  background:#f1f7f3;
+  color:#17352a;
+}
+.container{max-width:600px;margin:auto}
+.header{
+  background:#065f46;
+  color:white;
+  padding:22px;
+  border-radius:15px;
+  text-align:center;
+}
+.card{
+  background:white;
+  padding:18px;
+  margin-top:16px;
+  border-radius:14px;
+  box-shadow:0 3px 12px #0000000d;
+}
+input{
+  width:100%;
+  padding:13px;
+  margin:8px 0;
+  border:1px solid #ccd9d0;
+  border-radius:8px;
+  font-size:16px;
+}
+button{
+  width:100%;
+  padding:13px;
+  margin-top:10px;
+  border:0;
+  border-radius:9px;
+  background:#08734f;
+  color:white;
+  font-size:16px;
+  font-weight:bold;
+}
+button:disabled{opacity:.5}
+.logout{background:#b42318}
+.order{
+  border:1px solid #dce9df;
+  padding:14px;
+  margin-top:12px;
+  border-radius:10px;
+}
+.order p{margin:8px 0;overflow-wrap:anywhere}
+.status{color:#08734f;font-weight:bold}
+#dashboard{display:none}
+#message{font-weight:bold;overflow-wrap:anywhere}
+.small{font-size:13px;color:#64756b}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<div class="header">
+  <h2>🐔 Abhijith Chicken Hub</h2>
+  <p>Delivery Partner Panel</p>
+</div>
+
+<section class="card" id="loginSection">
+  <h3>Delivery Boy Login</h3>
+  <input id="email" type="email"
+    placeholder="Email Address">
+  <input id="password" type="password"
+    placeholder="Password">
+  <button id="loginButton">Login</button>
+  <p id="loginMessage"></p>
+</section>
+
+<section id="dashboard">
+  <div class="card">
+    <h3>Welcome, <span id="agentName"></span></h3>
+    <p id="agentPhone"></p>
+    <button id="locationButton">📍 Start Live Location</button>
+    <p id="locationMessage" class="small">
+      GPS ఇంకా ప్రారంభం కాలేదు.
+    </p>
+    <button class="logout" id="logoutButton">Logout</button>
+  </div>
+
+  <div class="card">
+    <h3>My Assigned Orders</h3>
+    <button id="refreshButton">Refresh Orders</button>
+    <div id="orders">ఆర్డర్లు లోడ్ అవుతున్నాయి...</div>
+  </div>
+</section>
+
+</div>
+
+<script type="module">
+import { createClient } from
+"https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+const supabase = createClient(
+  "https://qgrsxemkkqjrtewxobqt.supabase.co",
+  "sb_publishable_O3bV2fyqcnZMW9m5xcwtLQ_EhNkluJy"
+);
+
+let agent = null;
+let gpsWatch = null;
+
+const el = id => document.getElementById(id);
+
+function showMessage(text){
+  el("loginMessage").textContent = text;
+}
+
+async function login(){
+  const email = el("email").value.trim();
+  const password = el("password").value;
+  const button = el("loginButton");
+
+  if(!email || !password){
+    showMessage("Email, Password నమోదు చేయండి.");
+    return;
+  }
+
+  button.disabled = true;
+  showMessage("Login అవుతోంది...");
+
+  try {
+    const {data,error} = await supabase.auth
+      .signInWithPassword({email,password});
+
+    if(error) throw error;
+
+    const {data:row,error:agentError} = await supabase
+      .from("delivery_agents")
+      .select("id,name,phone,is_active")
+      .eq("user_id",data.user.id)
+      .maybeSingle();
+
+    if(agentError) throw agentError;
+
+    if(!row || !row.is_active){
+      await supabase.auth.signOut();
+      throw new Error("Delivery Agent అనుమతి లేదు.");
+    }
+
+    agent = row;
+
+    el("loginSection").style.display = "none";
+    el("dashboard").style.display = "block";
+    el("agentName").textContent = agent.name;
+    el("agentPhone").textContent = agent.phone;
+
+    await loadOrders();
+
+  } catch(error) {
+    showMessage("Login విఫలమైంది: " + error.message);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function loadOrders(){
+  const box = el("orders");
+  box.textContent = "ఆర్డర్లు లోడ్ అవుతున్నాయి...";
+
+  const {data:tracking,error} = await supabase
+    .from("order_tracking")
+    .select("id,order_id,status,assigned_at")
+    .eq("agent_id",agent.id)
+    .order("assigned_at",{ascending:false});
+
+  if(error){
+    box.textContent = "ఆర్డర్లు లోడ్ కాలేదు: " + error.message;
+    return;
+  }
+
+  if(!tracking || tracking.length === 0){
+    box.textContent = "మీకు ఇంకా ఆర్డర్లు కేటాయించలేదు.";
+    return;
+  }
+
+  const orderIds = tracking.map(item => item.order_id);
+
+  const {data:orders,error:orderError} = await supabase
+    .from("customer_orders")
+    .select("id,order_number,customer_name,customer_phone,quantity,total_amount,fulfilment,address,status")
+    .in("id",orderIds);
+
+  if(orderError){
+    box.textContent = "Order వివరాలు లోడ్ కాలేదు: " + orderError.message;
+    return;
+  }
+
+  box.replaceChildren();
+
+  tracking.forEach(item => {
+    const order = orders.find(o => o.id === item.order_id);
+    if(!order) return;
+
+    const card = document.createElement("div");
+    card.className = "order";
+
+    const details = [
+      "Order: " + order.order_number,
+      "Customer: " + order.customer_name,
+      "Mobile: " + order.customer_phone,
+      "Quantity: " + order.quantity + " KG",
+      "Amount: ₹" + order.total_amount,
+      "Delivery: " + order.fulfilment,
+      "Address: " + (order.address || "Shop Pickup"),
+      "Status: " + item.status
+    ];
+
+    details.forEach(value => {
+      const p = document.createElement("p");
+      p.textContent = value;
+      card.appendChild(p);
+    });
+
+    const statusSelect = document.createElement("select");
+    statusSelect.style.cssText =
+      "width:100%;padding:12px;border-radius:8px;margin-top:8px";
+
+    ["Confirmed","Preparing","Ready","Out for Delivery","Delivered"]
+      .forEach(status => {
+        const option = document.createElement("option");
+        option.value = status;
+        option.textContent = status;
+        if(status === item.status) option.selected = true;
+        statusSelect.appendChild(option);
+      });
+
+    const updateButton = document.createElement("button");
+    updateButton.textContent = "Update Order Status";
+
+    updateButton.addEventListener("click",async()=>{
+      updateButton.disabled = true;
+
+      const newStatus = statusSelect.value;
+      const updateData = {
+        status:newStatus,
+        updated_at:new Date().toISOString()
+      };
+
+      if(newStatus === "Out for Delivery"){
+        updateData.picked_up_at = new Date().toISOString();
+      }
+
+      if(newStatus === "Delivered"){
+        updateData.delivered_at = new Date().toISOString();
+      }
+
+      const {error} = await supabase
+        .from("order_tracking")
+        .update(updateData)
+        .eq("id",item.id);
+
+      if(error){
+        alert("Status మార్చలేదు: " + error.message);
+      } else {
+        alert("Order Status Updated!");
+        await loadOrders();
+      }
+
+      updateButton.disabled = false;
+    });
+
+    card.append(statusSelect,updateButton);
+    box.appendChild(card);
+  });
+}
+
+async function startLocation(){
+  if(!navigator.geolocation){
+    el("locationMessage").textContent =
+      "ఈ బ్రౌజర్ GPSకు మద్దతు ఇవ్వడం లేదు.";
+    return;
+  }
+
+  if(!window.isSecureContext){
+    el("locationMessage").textContent =
+      "GPS కోసం HTTPS వెబ్‌సైట్ అవసరం.";
+    return;
+  }
+
+  if(gpsWatch !== null) return;
+
+  el("locationMessage").textContent =
+    "GPS Permission అడుగుతోంది...";
+
+  gpsWatch = navigator.geolocation.watchPosition(
+    async(position)=>{
+      const latitude = position.coords.latitude;
+      const longitude = position.coords.longitude;
+      const accuracy = position.coords.accuracy;
+
+      const {error} = await supabase
+        .from("delivery_locations")
+        .upsert({
+          delivery_agent_id:agent.id,
+          latitude,
+          longitude,
+          accuracy,
+          updated_at:new Date().toISOString()
+        },{onConflict:"delivery_agent_id"});
+
+      if(error){
+        el("locationMessage").textContent =
+          "GPS సేవ్ కాలేదు: " + error.message;
+        return;
+      }
+
+      el("locationMessage").textContent =
+        "✅ Live Location Updated. Accuracy: " +
+        Math.round(accuracy) + " metres";
+    },
+    (error)=>{
+      el("locationMessage").textContent =
+        "GPS Error: " + error.message;
+      stopLocation();
+    },
+    {
+      enableHighAccuracy:true,
+      maximumAge:5000,
+      timeout:20000
+    }
+  );
+}
+
+function stopLocation(){
+  if(gpsWatch !== null){
+    navigator.geolocation.clearWatch(gpsWatch);
+    gpsWatch = null;
+  }
+}
+
+async function logout(){
+  stopLocation();
+  await supabase.auth.signOut();
+  agent = null;
+  el("dashboard").style.display = "none";
+  el("loginSection").style.display = "block";
+  el("password").value = "";
+  showMessage("Logout విజయవంతమైంది.");
+}
+
+el("loginButton").addEventListener("click",login);
+el("refreshButton").addEventListener("click",loadOrders);
+el("locationButton").addEventListener("click",startLocation);
+el("logoutButton").addEventListener("click",logout);
+
+supabase.auth.onAuthStateChange((event)=>{
+  if(event === "SIGNED_OUT"){
+    stopLocation();
+  }
+});
+</script>
+</body>
+</html>
