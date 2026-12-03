@@ -37,8 +37,10 @@ header{
 }
 .brand{font-size:21px;font-weight:800}
 .nav button{
-  background:white;color:var(--dark);
-  padding:10px 15px;border-radius:25px;
+  background:white;
+  color:var(--dark);
+  padding:10px 15px;
+  border-radius:25px;
 }
 .hero{
   max-width:1100px;
@@ -102,7 +104,13 @@ button{
   cursor:pointer;
 }
 button:active{transform:scale(.98)}
-.order-btn{width:100%;margin-top:18px;background:#f59e0b;color:#172b24}
+button:disabled{opacity:.5;cursor:not-allowed}
+.order-btn{
+  width:100%;
+  margin-top:18px;
+  background:#f59e0b;
+  color:#172b24;
+}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .total{
   background:var(--light);
@@ -113,11 +121,17 @@ button:active{transform:scale(.98)}
   font-weight:800;
   color:var(--dark);
 }
-.hidden{display:none}
+.status{
+  font-size:13px;
+  margin-top:10px;
+  color:#047857;
+}
 .admin-btn{background:#e7f5ed;color:#065f46}
 footer{
-  background:#064e3b;color:#d1fae5;
-  text-align:center;padding:25px 12px;
+  background:#064e3b;
+  color:#d1fae5;
+  text-align:center;
+  padding:25px 12px;
   margin-top:30px;
 }
 @media(max-width:700px){
@@ -135,27 +149,29 @@ footer{
 <header>
   <div class="nav">
     <div class="brand">🐔 Abhijith Chicken Hub</div>
-    <button onclick="document.getElementById('order').scrollIntoView({behavior:'smooth'})">
-      🛒 Order Now
-    </button>
+    <button id="topOrder">🛒 Order Now</button>
   </div>
 </header>
 
 <section class="hero">
   <div>
     <h1>Fresh Chicken. Fresh Prices.</h1>
-    <p>నాణ్యమైన చికెన్ మీ ఇంటికే.<br>ఈరోజు ధరలు చూసి సులభంగా ఆర్డర్ చేయండి.</p>
-    <button onclick="document.getElementById('order').scrollIntoView({behavior:'smooth'})">
-      Order Now →
-    </button>
+    <p>నాణ్యమైన చికెన్ మీ ఇంటికే.<br>
+    ఈరోజు ధరలు చూసి సులభంగా ఆర్డర్ చేయండి.</p>
+    <button id="heroOrder">Order Now →</button>
   </div>
   <div class="hero-art">🍗</div>
 </section>
 
 <main class="container">
 
-  <h2 class="section-title">🌿 Today's Fresh Prices / ఈరోజు ధరలు</h2>
+  <h2 class="section-title">
+    🌿 Today's Fresh Prices / ఈరోజు ధరలు
+  </h2>
+
+  <p id="loading">ధరలు లోడ్ అవుతున్నాయి...</p>
   <div class="products" id="products"></div>
+  <p class="status" id="priceStatus"></p>
 
   <section class="card" id="order">
     <h2>🛒 Place Your Order / ఆర్డర్ చేయండి</h2>
@@ -164,22 +180,24 @@ footer{
     <input id="customer" placeholder="మీ పేరు నమోదు చేయండి">
 
     <label>Mobile Number</label>
-    <input id="phone" type="tel" maxlength="10" placeholder="10 digit mobile number">
+    <input id="phone" type="tel" maxlength="10"
+      placeholder="10 digit mobile number">
 
     <label>Product / చికెన్ రకం</label>
-    <select id="product" onchange="updateTotal()">
-      <option>Live Chicken</option>
-      <option>Chicken With Skin</option>
-      <option>Skinless Chicken</option>
-      <option>Boneless Chicken</option>
+    <select id="product">
+      <option value="Live Chicken">Live Chicken</option>
+      <option value="Chicken With Skin">Chicken With Skin</option>
+      <option value="Skinless Chicken">Skinless Chicken</option>
+      <option value="Boneless Chicken">Boneless Chicken</option>
     </select>
 
     <div class="grid2">
       <div>
         <label>Quantity (KG)</label>
-        <input id="qty" type="number" min="0.1" step="0.1"
-          value="1" oninput="updateTotal()">
+        <input id="qty" type="number" min="0.1"
+          step="0.1" value="1">
       </div>
+
       <div>
         <label>Delivery Method</label>
         <select id="delivery">
@@ -197,22 +215,21 @@ footer{
 
     <div class="total" id="total">Total: ₹220</div>
 
-    <button class="order-btn" onclick="placeOrder()">
+    <button class="order-btn" id="orderButton">
       WhatsApp ద్వారా ఆర్డర్ చేయండి
     </button>
   </section>
 
   <section class="card">
     <h2>🔐 Owner Panel</h2>
-    <p>షాప్ యజమాని మాత్రమే ధరలను మార్చాలి.</p>
-    <input id="password" type="password" placeholder="Owner Password">
-    <button class="admin-btn" onclick="ownerLogin()">Owner Login</button>
-
-    <div id="ownerPanel" class="hidden">
-      <h3>Today's Price Update</h3>
-      <div id="priceInputs"></div>
-      <button onclick="savePrices()">Save Today's Prices</button>
-    </div>
+    <p>
+      ధరలను మార్చడానికి Supabase Dashboardలో
+      chicken_prices టేబుల్ ఉపయోగించండి.
+    </p>
+    <a href="https://supabase.com/dashboard/project/qgrsxemkkqjrtewxobqt/editor"
+       target="_blank" rel="noopener">
+      <button class="admin-btn">Open Supabase Price Table</button>
+    </a>
   </section>
 
 </main>
@@ -223,93 +240,161 @@ footer{
   <p>© 2026 Abhijith Chicken Hub</p>
 </footer>
 
-<script>
-const defaultPrices={
+<script type="module">
+import { createClient }
+from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const SUPABASE_URL =
+'https://qgrsxemkkqjrtewxobqt.supabase.co';
+
+const SUPABASE_KEY =
+'sb_publishable_O3bV2fyqcnZMW9m5xcwtLQ_EhNkluJy';
+
+const supabase = createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const defaultPrices = {
   "Live Chicken":220,
   "Chicken With Skin":260,
   "Skinless Chicken":280,
   "Boneless Chicken":380
 };
 
-const emojis={
+const emojis = {
   "Live Chicken":"🐓",
   "Chicken With Skin":"🍗",
   "Skinless Chicken":"🍗",
   "Boneless Chicken":"🥩"
 };
 
-let prices={...defaultPrices};
+let prices = {...defaultPrices};
 
-try{
-  const saved=JSON.parse(localStorage.getItem("chickenPrices")||"null");
-  if(saved){
-    Object.keys(defaultPrices).forEach(name=>{
-      if(Number(saved[name])>0) prices[name]=Number(saved[name]);
-    });
-  }
-}catch(e){}
+const productsDiv = document.getElementById("products");
+const loading = document.getElementById("loading");
+const priceStatus = document.getElementById("priceStatus");
 
 function displayProducts(){
-  const div=document.getElementById("products");
-  div.innerHTML="";
-  Object.keys(defaultPrices).forEach(name=>{
-    div.innerHTML+=`
-      <div class="product">
-        <div class="product-art">${emojis[name]}</div>
-        <h3>${name}</h3>
-        <div class="price">₹${prices[name]}</div>
-        <div class="unit">Per KG</div>
-      </div>`;
+  productsDiv.innerHTML = "";
+
+  Object.keys(defaultPrices).forEach(name => {
+    const card = document.createElement("div");
+    card.className = "product";
+
+    const art = document.createElement("div");
+    art.className = "product-art";
+    art.textContent = emojis[name];
+
+    const title = document.createElement("h3");
+    title.textContent = name;
+
+    const price = document.createElement("div");
+    price.className = "price";
+    price.textContent = "₹" + prices[name];
+
+    const unit = document.createElement("div");
+    unit.className = "unit";
+    unit.textContent = "Per KG";
+
+    card.append(art,title,price,unit);
+    productsDiv.appendChild(card);
   });
+
+  updateTotal();
 }
 
 function updateTotal(){
-  const product=document.getElementById("product").value;
-  const qty=Number(document.getElementById("qty").value)||0;
-  const total=qty*prices[product];
-  document.getElementById("total").textContent=
-    "Total: ₹"+total.toLocaleString("en-IN");
+  const product = document.getElementById("product").value;
+  const qty = Number(document.getElementById("qty").value) || 0;
+  const total = qty * prices[product];
+
+  document.getElementById("total").textContent =
+    "Total: ₹" + total.toLocaleString("en-IN",{
+      maximumFractionDigits:2
+    });
 }
 
-function ownerLogin(){
-  if(document.getElementById("password").value==="1234"){
-    document.getElementById("ownerPanel").classList.remove("hidden");
-    createPriceInputs();
-  }else{
-    alert("Wrong Password");
+async function loadPrices(){
+  loading.textContent = "ధరలు లోడ్ అవుతున్నాయి...";
+
+  const {data,error} = await supabase
+    .from("chicken_prices")
+    .select("product_name, price");
+
+  if(error){
+    loading.textContent = "ధరలు లోడ్ కాలేదు. దయచేసి మళ్లీ ప్రయత్నించండి.";
+    priceStatus.textContent = error.message;
+    console.error("Supabase error:",error);
+    return;
   }
-}
 
-function createPriceInputs(){
-  const div=document.getElementById("priceInputs");
-  div.innerHTML="";
-  Object.keys(defaultPrices).forEach(name=>{
-    div.innerHTML+=`
-      <label>${name} (₹/KG)</label>
-      <input type="number" min="1" id="price_${name}" value="${prices[name]}">`;
-  });
-}
+  if(!data || data.length === 0){
+    loading.textContent = "Supabaseలో ధరలు లభించలేదు.";
+    return;
+  }
 
-function savePrices(){
-  Object.keys(defaultPrices).forEach(name=>{
-    const value=Number(document.getElementById("price_"+name).value);
-    if(value>0) prices[name]=value;
+  data.forEach(row => {
+    if(defaultPrices[row.product_name] !== undefined &&
+       Number(row.price) > 0){
+      prices[row.product_name] = Number(row.price);
+    }
   });
-  localStorage.setItem("chickenPrices",JSON.stringify(prices));
+
+  loading.textContent = "";
   displayProducts();
-  updateTotal();
-  alert("Today's prices updated!");
+  priceStatus.textContent = "ధరలు Supabase నుంచి విజయవంతంగా వచ్చాయి.";
 }
+
+function listenForPriceChanges(){
+  supabase
+    .channel("chicken-prices-live")
+    .on(
+      "postgres_changes",
+      {
+        event:"*",
+        schema:"public",
+        table:"chicken_prices"
+      },
+      () => {
+        loadPrices();
+      }
+    )
+    .subscribe((status) => {
+      console.log("Price Realtime:",status);
+    });
+}
+
+document.getElementById("product")
+  .addEventListener("change",updateTotal);
+
+document.getElementById("qty")
+  .addEventListener("input",updateTotal);
+
+function scrollToOrder(){
+  document.getElementById("order").scrollIntoView({
+    behavior:"smooth"
+  });
+}
+
+document.getElementById("topOrder")
+  .addEventListener("click",scrollToOrder);
+
+document.getElementById("heroOrder")
+  .addEventListener("click",scrollToOrder);
+
+document.getElementById("orderButton")
+  .addEventListener("click",placeOrder);
 
 function placeOrder(){
-  const name=document.getElementById("customer").value.trim();
-  const phone=document.getElementById("phone").value.trim();
-  const product=document.getElementById("product").value;
-  const qty=Number(document.getElementById("qty").value);
-  const delivery=document.getElementById("delivery").value;
-  const payment=document.getElementById("payment").value;
+  const name = document.getElementById("customer").value.trim();
+  const phone = document.getElementById("phone").value.trim();
+  const product = document.getElementById("product").value;
+  const qty = Number(document.getElementById("qty").value);
+  const delivery = document.getElementById("delivery").value;
+  const payment = document.getElementById("payment").value;
 
-  if(!name||!phone||!qty){
+  if(!name || !phone || !qty){
     alert("దయచేసి అన్ని వివరాలు నమోదు చేయండి");
     return;
   }
@@ -319,33 +404,36 @@ function placeOrder(){
     return;
   }
 
-  if(qty<=0){
+  if(qty <= 0 || !Number.isFinite(qty)){
     alert("సరైన Quantity నమోదు చేయండి");
     return;
   }
 
-  const total=qty*prices[product];
+  const rate = prices[product];
+  const total = qty * rate;
 
-  const message=
+  const message =
 `🐔 ABHIJITH CHICKEN HUB ORDER
 Customer: ${name}
 Mobile: ${phone}
 Product: ${product}
 Quantity: ${qty} KG
-Rate: ₹${prices[product]}/KG
+Rate: ₹${rate}/KG
 Total: ₹${total}
 Delivery: ${delivery}
 Payment: ${payment}`;
 
-  const whatsappNumber="919866308050";
-  const url="https://wa.me/"+whatsappNumber+
-    "?text="+encodeURIComponent(message);
+  const whatsappNumber = "919866308050";
+  const url = "https://wa.me/" + whatsappNumber +
+    "?text=" + encodeURIComponent(message);
 
   window.open(url,"_blank");
 }
 
 displayProducts();
-updateTotal();
+loadPrices();
+listenForPriceChanges();
+
 </script>
 
 </body>
