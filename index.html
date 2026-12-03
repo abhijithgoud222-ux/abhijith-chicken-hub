@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#064e3b">
 <title>Abhijith Chicken Hub</title>
+
 <style>
 *{box-sizing:border-box}
 :root{--green:#065f46;--dark:#064e3b;--light:#ecfdf5;--text:#172b24}
@@ -34,10 +35,11 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .order-btn{width:100%;margin-top:18px;background:#f59e0b;color:#172b24}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .total{background:var(--light);padding:16px;border-radius:12px;margin-top:15px;font-size:19px;font-weight:800;color:var(--dark)}
-.status{font-size:13px;margin-top:10px;color:#047857}
+.status{font-size:13px;margin-top:10px;color:#047857;overflow-wrap:anywhere}
 .admin-btn{background:#e7f5ed;color:#065f46}
 .owner-message{font-size:14px;margin-top:12px;overflow-wrap:anywhere}
 #ownerDashboard{display:none}
+#orderMessage{font-size:14px;margin-top:12px;line-height:1.6;overflow-wrap:anywhere}
 footer{background:#064e3b;color:#d1fae5;text-align:center;padding:25px 12px;margin-top:30px}
 @media(max-width:700px){
 .products{grid-template-columns:repeat(2,1fr)}
@@ -48,6 +50,7 @@ footer{background:#064e3b;color:#d1fae5;text-align:center;padding:25px 12px;marg
 }
 </style>
 </head>
+
 <body>
 
 <header>
@@ -67,6 +70,7 @@ footer{background:#064e3b;color:#d1fae5;text-align:center;padding:25px 12px;marg
 </section>
 
 <main class="container">
+
 <h2 class="section-title">🌿 Today's Fresh Prices / ఈరోజు ధరలు</h2>
 <p id="loading">ధరలు లోడ్ అవుతున్నాయి...</p>
 <div class="products" id="products"></div>
@@ -76,10 +80,10 @@ footer{background:#064e3b;color:#d1fae5;text-align:center;padding:25px 12px;marg
 <h2>🛒 Place Your Order / ఆర్డర్ చేయండి</h2>
 
 <label>మీ పేరు / Customer Name</label>
-<input id="customer" placeholder="మీ పేరు నమోదు చేయండి">
+<input id="customer" maxlength="100" placeholder="మీ పేరు నమోదు చేయండి">
 
 <label>Mobile Number</label>
-<input id="phone" type="tel" maxlength="10" placeholder="10 digit mobile number">
+<input id="phone" type="tel" maxlength="10" inputmode="numeric" placeholder="10 digit mobile number">
 
 <label>Product / చికెన్ రకం</label>
 <select id="product">
@@ -92,7 +96,7 @@ footer{background:#064e3b;color:#d1fae5;text-align:center;padding:25px 12px;marg
 <div class="grid2">
 <div>
 <label>Quantity (KG)</label>
-<input id="qty" type="number" min="0.1" step="0.1" value="1">
+<input id="qty" type="number" min="0.1" max="100" step="0.1" value="1">
 </div>
 <div>
 <label>Delivery Method</label>
@@ -103,6 +107,11 @@ footer{background:#064e3b;color:#d1fae5;text-align:center;padding:25px 12px;marg
 </div>
 </div>
 
+<div id="addressBox">
+<label>Delivery Address / చిరునామా</label>
+<input id="address" maxlength="500" placeholder="ఇంటి నంబర్, వీధి, ప్రాంతం">
+</div>
+
 <label>Payment Method</label>
 <select id="payment">
 <option>Cash</option>
@@ -110,7 +119,12 @@ footer{background:#064e3b;color:#d1fae5;text-align:center;padding:25px 12px;marg
 </select>
 
 <div class="total" id="total">Total: ₹220</div>
-<button class="order-btn" id="orderButton">WhatsApp ద్వారా ఆర్డర్ చేయండి</button>
+
+<button class="order-btn" id="orderButton">
+WhatsApp ద్వారా ఆర్డర్ చేయండి
+</button>
+
+<p id="orderMessage" aria-live="polite"></p>
 </section>
 
 <section class="card">
@@ -135,6 +149,7 @@ footer{background:#064e3b;color:#d1fae5;text-align:center;padding:25px 12px;marg
 <button id="ownerLogoutBtn">Logout</button>
 </div>
 </section>
+
 </main>
 
 <footer>
@@ -148,6 +163,9 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 
 const SUPABASE_URL = 'https://qgrsxemkkqjrtewxobqt.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_O3bV2fyqcnZMW9m5xcwtLQ_EhNkluJy';
+
+const SHOP_ID = '7cd7b962-67b5-4f40-a9a0-673fbe96cff8';
+const WHATSAPP_NUMBER = '919866308050';
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -166,14 +184,17 @@ const emojis = {
 };
 
 let prices = {...defaultPrices};
+let productIds = {};
 
 const productsDiv = document.getElementById("products");
 const loading = document.getElementById("loading");
 const priceStatus = document.getElementById("priceStatus");
 const ownerMessage = document.getElementById("ownerMessage");
+const orderMessage = document.getElementById("orderMessage");
 
 function displayProducts(){
   productsDiv.innerHTML = "";
+
   Object.keys(defaultPrices).forEach(name => {
     const card = document.createElement("div");
     card.className = "product";
@@ -196,6 +217,7 @@ function displayProducts(){
     card.append(art,title,price,unit);
     productsDiv.appendChild(card);
   });
+
   updateTotal();
 }
 
@@ -203,6 +225,7 @@ function updateTotal(){
   const product = document.getElementById("product").value;
   const qty = Number(document.getElementById("qty").value) || 0;
   const total = qty * prices[product];
+
   document.getElementById("total").textContent =
     "Total: ₹" + total.toLocaleString("en-IN",{maximumFractionDigits:2});
 }
@@ -247,6 +270,27 @@ function listenForPriceChanges(){
     .subscribe();
 }
 
+// Products table నుంచి Product IDs తీసుకోవడం
+async function loadProductIds(){
+  const {data,error} = await supabase
+    .from("products")
+    .select("id,name");
+
+  if(error){
+    console.error("Product ID loading error:",error);
+    return;
+  }
+
+  productIds = {};
+
+  (data || []).forEach(row => {
+    productIds[row.name] = row.id;
+  });
+
+  console.log("Product IDs loaded:",Object.keys(productIds));
+}
+
+// Owner Login
 async function checkOwnerSession(){
   const {data:{session}} = await supabase.auth.getSession();
   if(!session) return;
@@ -335,40 +379,132 @@ document.getElementById("openPriceTable").addEventListener("click",()=>{
   );
 });
 
+// Delivery Address show/hide
+function updateAddressVisibility(){
+  const delivery = document.getElementById("delivery").value;
+  const box = document.getElementById("addressBox");
+
+  box.style.display = delivery === "Home Delivery" ? "block" : "none";
+}
+
+document.getElementById("delivery").addEventListener("change",updateAddressVisibility);
+
 document.getElementById("product").addEventListener("change",updateTotal);
 document.getElementById("qty").addEventListener("input",updateTotal);
 
 function scrollToOrder(){
   document.getElementById("order").scrollIntoView({behavior:"smooth"});
 }
+
 document.getElementById("topOrder").addEventListener("click",scrollToOrder);
 document.getElementById("heroOrder").addEventListener("click",scrollToOrder);
 
-function placeOrder(){
+// Order Number తయారీ
+function generateOrderNumber(){
+  const now = new Date();
+  const datePart = now.toISOString().slice(0,10).replaceAll("-","");
+  const randomPart = Math.floor(1000 + Math.random()*9000);
+  return "ACH-" + datePart + "-" + randomPart;
+}
+
+// Customer Order Save + WhatsApp
+async function placeOrder(){
+
+  const button = document.getElementById("orderButton");
+
   const name = document.getElementById("customer").value.trim();
   const phone = document.getElementById("phone").value.trim();
   const product = document.getElementById("product").value;
   const qty = Number(document.getElementById("qty").value);
   const delivery = document.getElementById("delivery").value;
   const payment = document.getElementById("payment").value;
+  const address = document.getElementById("address").value.trim();
+
+  orderMessage.style.color = "#b45309";
+  orderMessage.textContent = "";
 
   if(!name || !phone || !qty){
     alert("దయచేసి అన్ని వివరాలు నమోదు చేయండి");
     return;
   }
+
   if(!/^[6-9][0-9]{9}$/.test(phone)){
     alert("సరైన 10 అంకెల మొబైల్ నంబర్ ఇవ్వండి");
     return;
   }
-  if(qty <= 0 || !Number.isFinite(qty)){
-    alert("సరైన Quantity నమోదు చేయండి");
+
+  if(qty <= 0 || qty > 100 || !Number.isFinite(qty)){
+    alert("Quantity 0.1 KG నుంచి 100 KG మధ్య ఉండాలి");
+    return;
+  }
+
+  if(delivery === "Home Delivery" && !address){
+    alert("Home Delivery కోసం మీ చిరునామా నమోదు చేయండి");
     return;
   }
 
   const rate = prices[product];
-  const total = qty * rate;
-  const message =
+  const total = Number((qty * rate).toFixed(2));
+  const productId = productIds[product];
+
+  if(!productId){
+    orderMessage.style.color = "#dc2626";
+    orderMessage.textContent =
+      "Product ID లభించలేదు. Products Tableలో పేరు తనిఖీ చేయండి.";
+    return;
+  }
+
+  if(!Number.isFinite(rate) || rate <= 0){
+    orderMessage.style.color = "#dc2626";
+    orderMessage.textContent = "ప్రస్తుత ధర అందుబాటులో లేదు.";
+    return;
+  }
+
+  const orderNumber = generateOrderNumber();
+
+  const orderData = {
+    order_number: orderNumber,
+    shop_id: SHOP_ID,
+    product_id: productId,
+    customer_name: name,
+    customer_phone: phone,
+    quantity: qty,
+    unit_price: rate,
+    total_amount: total,
+    fulfilment: delivery,
+    address: address || null,
+    payment_method: payment,
+    note: "Website Order"
+  };
+
+  // Async operationకు ముందు WhatsApp tab తెరవడానికి ప్రయత్నం
+  const whatsappTab = window.open("about:blank","_blank");
+
+  button.disabled = true;
+  button.textContent = "ఆర్డర్ సేవ్ అవుతోంది...";
+  orderMessage.textContent = "దయచేసి వేచి ఉండండి...";
+
+  try {
+    const {error} = await supabase
+      .from("customer_orders")
+      .insert([orderData]);
+
+    if(error){
+      console.error("Order save error:",error);
+
+      if(whatsappTab) whatsappTab.close();
+
+      orderMessage.style.color = "#dc2626";
+      orderMessage.textContent =
+        "ఆర్డర్ Databaseలో సేవ్ కాలేదు: " + error.message +
+        ". దయచేసి ఈ వివరాన్ని షాప్‌కు తెలియజేయండి.";
+      return;
+    }
+
+    const message =
 `🐔 ABHIJITH CHICKEN HUB ORDER
+
+Order Number: ${orderNumber}
 Customer: ${name}
 Mobile: ${phone}
 Product: ${product}
@@ -376,18 +512,45 @@ Quantity: ${qty} KG
 Rate: ₹${rate}/KG
 Total: ₹${total}
 Delivery: ${delivery}
-Payment: ${payment}`;
+${address ? "Address: " + address : ""}
+Payment: ${payment}
 
-  const whatsappNumber = "919866308050";
-  const url = "https://wa.me/" + whatsappNumber +
-    "?text=" + encodeURIComponent(message);
-  window.open(url,"_blank");
+Order saved successfully.`;
+
+    const url = "https://wa.me/" + WHATSAPP_NUMBER +
+      "?text=" + encodeURIComponent(message);
+
+    orderMessage.style.color = "#047857";
+    orderMessage.textContent =
+      "✅ ఆర్డర్ Supabaseలో సేవ్ అయింది! Order Number: " + orderNumber;
+
+    if(whatsappTab){
+      whatsappTab.location.href = url;
+    }else{
+      window.location.href = url;
+    }
+
+  } catch(error){
+    console.error(error);
+
+    if(whatsappTab) whatsappTab.close();
+
+    orderMessage.style.color = "#dc2626";
+    orderMessage.textContent =
+      "సాంకేతిక సమస్య వల్ల ఆర్డర్ సేవ్ కాలేదు. మళ్లీ ప్రయత్నించండి.";
+  } finally {
+    button.disabled = false;
+    button.textContent = "WhatsApp ద్వారా ఆర్డర్ చేయండి";
+  }
 }
 
-document.getElementById("orderButton").addEventListener("click",placeOrder);
+document.getElementById("orderButton")
+  .addEventListener("click",placeOrder);
 
 displayProducts();
+updateAddressVisibility();
 loadPrices();
+loadProductIds();
 listenForPriceChanges();
 checkOwnerSession();
 
