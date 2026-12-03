@@ -4,157 +4,329 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#064e3b">
 <title>Abhijith Chicken Hub</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f5f6f8;color:#222}
-header{background:#b91c1c;color:white;padding:20px;text-align:center}
-header h1{margin:0;font-size:24px}
-header p{margin:6px 0 0}
-.container{padding:15px;max-width:700px;margin:auto}
-.card{background:white;border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 2px 8px #0001}
-.product{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;padding:14px 0}
-.product:last-child{border-bottom:none}
-.price{font-size:20px;font-weight:bold;color:#b91c1c}
-button{border:none;background:#b91c1c;color:white;padding:12px 16px;border-radius:9px;font-size:16px;cursor:pointer}
-input,select{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:8px;font-size:16px}
+:root{
+  --green:#065f46;
+  --dark:#064e3b;
+  --light:#ecfdf5;
+  --orange:#f59e0b;
+  --text:#172b24;
+}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#f4f8f5;
+  color:var(--text);
+}
+header{
+  background:linear-gradient(135deg,#064e3b,#059669);
+  color:white;
+  padding:18px 16px;
+}
+.nav{
+  max-width:1100px;
+  margin:auto;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+}
+.brand{font-size:21px;font-weight:800}
+.nav button{
+  background:white;color:var(--dark);
+  padding:10px 15px;border-radius:25px;
+}
+.hero{
+  max-width:1100px;
+  margin:20px auto;
+  padding:30px 22px;
+  border-radius:22px;
+  background:linear-gradient(120deg,#064e3b,#10b981);
+  color:white;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+  overflow:hidden;
+}
+.hero h1{font-size:clamp(28px,5vw,46px);margin:0 0 12px}
+.hero p{font-size:17px;line-height:1.6}
+.hero-art{font-size:100px}
+.container{max-width:1100px;margin:auto;padding:0 15px 30px}
+.section-title{font-size:25px;margin:28px 0 16px}
+.products{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:15px;
+}
+.product{
+  background:white;
+  padding:18px 12px;
+  border-radius:18px;
+  text-align:center;
+  box-shadow:0 4px 15px #064e3b12;
+  border:1px solid #e5eee8;
+}
+.product-art{font-size:48px}
+.product h3{font-size:17px;min-height:42px}
+.price{color:#047857;font-size:22px;font-weight:800}
+.unit{font-size:12px;color:#718078}
+.card{
+  background:white;
+  border-radius:18px;
+  padding:20px;
+  margin:18px 0;
+  box-shadow:0 4px 15px #064e3b12;
+}
+label{display:block;font-weight:600;margin:12px 0 5px}
+input,select{
+  width:100%;
+  padding:13px;
+  border:1px solid #d5e2da;
+  border-radius:10px;
+  font-size:16px;
+  background:#fff;
+}
+button{
+  border:0;
+  border-radius:11px;
+  padding:13px 18px;
+  background:var(--green);
+  color:white;
+  font-size:16px;
+  font-weight:700;
+  cursor:pointer;
+}
+button:active{transform:scale(.98)}
+.order-btn{width:100%;margin-top:18px;background:#f59e0b;color:#172b24}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.total{
+  background:var(--light);
+  padding:16px;
+  border-radius:12px;
+  margin-top:15px;
+  font-size:19px;
+  font-weight:800;
+  color:var(--dark);
+}
 .hidden{display:none}
-h2{margin-top:0}
-footer{text-align:center;padding:20px;color:#777}
+.admin-btn{background:#e7f5ed;color:#065f46}
+footer{
+  background:#064e3b;color:#d1fae5;
+  text-align:center;padding:25px 12px;
+  margin-top:30px;
+}
+@media(max-width:700px){
+  .products{grid-template-columns:repeat(2,1fr)}
+  .hero{margin:12px;padding:22px 16px}
+  .hero-art{font-size:65px}
+  .grid2{grid-template-columns:1fr}
+  .brand{font-size:17px}
+}
 </style>
 </head>
+
 <body>
 
 <header>
-<h1>🐔 Abhijith Chicken Hub</h1>
-<p>Fresh Chicken • Daily Prices</p>
+  <div class="nav">
+    <div class="brand">🐔 Abhijith Chicken Hub</div>
+    <button onclick="document.getElementById('order').scrollIntoView({behavior:'smooth'})">
+      🛒 Order Now
+    </button>
+  </div>
 </header>
 
-<div class="container">
+<section class="hero">
+  <div>
+    <h1>Fresh Chicken. Fresh Prices.</h1>
+    <p>నాణ్యమైన చికెన్ మీ ఇంటికే.<br>ఈరోజు ధరలు చూసి సులభంగా ఆర్డర్ చేయండి.</p>
+    <button onclick="document.getElementById('order').scrollIntoView({behavior:'smooth'})">
+      Order Now →
+    </button>
+  </div>
+  <div class="hero-art">🍗</div>
+</section>
 
-<div class="card">
-<h2>Today's Prices / ఈరోజు ధరలు</h2>
-<div id="products"></div>
-</div>
+<main class="container">
 
-<div class="card">
-<h2>🛒 Place Order / ఆర్డర్ చేయండి</h2>
+  <h2 class="section-title">🌿 Today's Fresh Prices / ఈరోజు ధరలు</h2>
+  <div class="products" id="products"></div>
 
-<label>మీ పేరు</label>
-<input id="customer" placeholder="Customer Name">
+  <section class="card" id="order">
+    <h2>🛒 Place Your Order / ఆర్డర్ చేయండి</h2>
 
-<label>Mobile Number</label>
-<input id="phone" placeholder="Phone Number">
+    <label>మీ పేరు / Customer Name</label>
+    <input id="customer" placeholder="మీ పేరు నమోదు చేయండి">
 
-<label>Product</label>
-<select id="product">
-<option>Live Chicken</option>
-<option>Chicken With Skin</option>
-<option>Skinless Chicken</option>
-<option>Boneless Chicken</option>
-</select>
+    <label>Mobile Number</label>
+    <input id="phone" type="tel" maxlength="10" placeholder="10 digit mobile number">
 
-<label>Quantity (KG)</label>
-<input id="qty" type="number" min="0.1" step="0.1" placeholder="Quantity">
+    <label>Product / చికెన్ రకం</label>
+    <select id="product" onchange="updateTotal()">
+      <option>Live Chicken</option>
+      <option>Chicken With Skin</option>
+      <option>Skinless Chicken</option>
+      <option>Boneless Chicken</option>
+    </select>
 
-<label>Delivery Method</label>
-<select id="delivery">
-<option>Home Delivery</option>
-<option>Shop Pickup</option>
-</select>
+    <div class="grid2">
+      <div>
+        <label>Quantity (KG)</label>
+        <input id="qty" type="number" min="0.1" step="0.1"
+          value="1" oninput="updateTotal()">
+      </div>
+      <div>
+        <label>Delivery Method</label>
+        <select id="delivery">
+          <option>Home Delivery</option>
+          <option>Shop Pickup</option>
+        </select>
+      </div>
+    </div>
 
-<label>Payment Method</label>
-<select id="payment">
-<option>Cash</option>
-<option>UPI</option>
-</select>
+    <label>Payment Method</label>
+    <select id="payment">
+      <option>Cash</option>
+      <option>UPI</option>
+    </select>
 
-<button onclick="placeOrder()">Place Order via WhatsApp</button>
-</div>
+    <div class="total" id="total">Total: ₹220</div>
 
-<div class="card">
-<h2>🔐 Owner Panel</h2>
-<input id="password" type="password" placeholder="Owner Password">
-<button onclick="ownerLogin()">Login</button>
+    <button class="order-btn" onclick="placeOrder()">
+      WhatsApp ద్వారా ఆర్డర్ చేయండి
+    </button>
+  </section>
 
-<div id="ownerPanel" class="hidden">
-<h3>Update Prices</h3>
-<div id="priceInputs"></div>
-<button onclick="savePrices()">Save Today's Prices</button>
-</div>
-</div>
+  <section class="card">
+    <h2>🔐 Owner Panel</h2>
+    <p>షాప్ యజమాని మాత్రమే ధరలను మార్చాలి.</p>
+    <input id="password" type="password" placeholder="Owner Password">
+    <button class="admin-btn" onclick="ownerLogin()">Owner Login</button>
 
-</div>
+    <div id="ownerPanel" class="hidden">
+      <h3>Today's Price Update</h3>
+      <div id="priceInputs"></div>
+      <button onclick="savePrices()">Save Today's Prices</button>
+    </div>
+  </section>
 
-<footer>Abhijith Chicken Hub © 2026</footer>
+</main>
+
+<footer>
+  <h3>🐔 Abhijith Chicken Hub</h3>
+  <p>Fresh Chicken • Best Quality • Daily Prices</p>
+  <p>© 2026 Abhijith Chicken Hub</p>
+</footer>
 
 <script>
 const defaultPrices={
-"Live Chicken":220,
-"Chicken With Skin":260,
-"Skinless Chicken":280,
-"Boneless Chicken":380
+  "Live Chicken":220,
+  "Chicken With Skin":260,
+  "Skinless Chicken":280,
+  "Boneless Chicken":380
 };
 
-let prices=JSON.parse(localStorage.getItem("chickenPrices")||"null")||defaultPrices;
+const emojis={
+  "Live Chicken":"🐓",
+  "Chicken With Skin":"🍗",
+  "Skinless Chicken":"🍗",
+  "Boneless Chicken":"🥩"
+};
+
+let prices={...defaultPrices};
+
+try{
+  const saved=JSON.parse(localStorage.getItem("chickenPrices")||"null");
+  if(saved){
+    Object.keys(defaultPrices).forEach(name=>{
+      if(Number(saved[name])>0) prices[name]=Number(saved[name]);
+    });
+  }
+}catch(e){}
 
 function displayProducts(){
-const div=document.getElementById("products");
-div.innerHTML="";
-Object.keys(defaultPrices).forEach(name=>{
-div.innerHTML+=`
-<div class="product">
-<div>${name}</div>
-<div class="price">₹${prices[name]}/KG</div>
-</div>`;
-});
+  const div=document.getElementById("products");
+  div.innerHTML="";
+  Object.keys(defaultPrices).forEach(name=>{
+    div.innerHTML+=`
+      <div class="product">
+        <div class="product-art">${emojis[name]}</div>
+        <h3>${name}</h3>
+        <div class="price">₹${prices[name]}</div>
+        <div class="unit">Per KG</div>
+      </div>`;
+  });
+}
+
+function updateTotal(){
+  const product=document.getElementById("product").value;
+  const qty=Number(document.getElementById("qty").value)||0;
+  const total=qty*prices[product];
+  document.getElementById("total").textContent=
+    "Total: ₹"+total.toLocaleString("en-IN");
 }
 
 function ownerLogin(){
-if(document.getElementById("password").value==="1234"){
-document.getElementById("ownerPanel").classList.remove("hidden");
-createPriceInputs();
-}else{
-alert("Wrong Password");
-}
+  if(document.getElementById("password").value==="1234"){
+    document.getElementById("ownerPanel").classList.remove("hidden");
+    createPriceInputs();
+  }else{
+    alert("Wrong Password");
+  }
 }
 
 function createPriceInputs(){
-const div=document.getElementById("priceInputs");
-div.innerHTML="";
-Object.keys(defaultPrices).forEach(name=>{
-div.innerHTML+=`
-<label>${name}</label>
-<input type="number" id="price_${name}" value="${prices[name]}">
-`;
-});
+  const div=document.getElementById("priceInputs");
+  div.innerHTML="";
+  Object.keys(defaultPrices).forEach(name=>{
+    div.innerHTML+=`
+      <label>${name} (₹/KG)</label>
+      <input type="number" min="1" id="price_${name}" value="${prices[name]}">`;
+  });
 }
 
 function savePrices(){
-Object.keys(defaultPrices).forEach(name=>{
-prices[name]=Number(document.getElementById("price_"+name).value);
-});
-localStorage.setItem("chickenPrices",JSON.stringify(prices));
-displayProducts();
-alert("Prices Updated Successfully!");
+  Object.keys(defaultPrices).forEach(name=>{
+    const value=Number(document.getElementById("price_"+name).value);
+    if(value>0) prices[name]=value;
+  });
+  localStorage.setItem("chickenPrices",JSON.stringify(prices));
+  displayProducts();
+  updateTotal();
+  alert("Today's prices updated!");
 }
 
 function placeOrder(){
-const name=document.getElementById("customer").value;
-const phone=document.getElementById("phone").value;
-const product=document.getElementById("product").value;
-const qty=Number(document.getElementById("qty").value);
-const delivery=document.getElementById("delivery").value;
-const payment=document.getElementById("payment").value;
+  const name=document.getElementById("customer").value.trim();
+  const phone=document.getElementById("phone").value.trim();
+  const product=document.getElementById("product").value;
+  const qty=Number(document.getElementById("qty").value);
+  const delivery=document.getElementById("delivery").value;
+  const payment=document.getElementById("payment").value;
 
-if(!name||!phone||!qty){
-alert("Please fill all details");
-return;
-}
+  if(!name||!phone||!qty){
+    alert("దయచేసి అన్ని వివరాలు నమోదు చేయండి");
+    return;
+  }
 
-const total=qty*prices[product];
+  if(!/^[6-9][0-9]{9}$/.test(phone)){
+    alert("సరైన 10 అంకెల మొబైల్ నంబర్ ఇవ్వండి");
+    return;
+  }
 
-const message=
+  if(qty<=0){
+    alert("సరైన Quantity నమోదు చేయండి");
+    return;
+  }
+
+  const total=qty*prices[product];
+
+  const message=
 `🐔 ABHIJITH CHICKEN HUB ORDER
 Customer: ${name}
 Mobile: ${phone}
@@ -165,12 +337,15 @@ Total: ₹${total}
 Delivery: ${delivery}
 Payment: ${payment}`;
 
-const whatsappNumber="919866308050"; 
-const url="https://wa.me/"+whatsappNumber+"?text="+encodeURIComponent(message);
-window.open(url,"_blank");
+  const whatsappNumber="919866308050";
+  const url="https://wa.me/"+whatsappNumber+
+    "?text="+encodeURIComponent(message);
+
+  window.open(url,"_blank");
 }
 
 displayProducts();
+updateTotal();
 </script>
 
 </body>
