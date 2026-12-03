@@ -19,7 +19,14 @@ function message(text) {
   if (!box) {
     box = document.createElement("p");
     box.id = "ownerMessage";
-    document.body.prepend(box);
+    box.style.cssText =
+      "padding:12px;margin:12px 0;font-weight:bold;";
+    const header = document.querySelector(".header");
+    if (header) {
+      header.after(box);
+    } else {
+      document.body.prepend(box);
+    }
   }
 
   box.textContent = text;
@@ -34,7 +41,7 @@ function addLogoutButton() {
   button.id = "ownerLogout";
   button.textContent = "Logout";
   button.style.cssText =
-    "background:#b42318;color:white;padding:12px 20px;border:0;border-radius:8px;margin:10px 0;";
+    "background:#b42318;color:white;padding:12px 22px;border:0;border-radius:8px;margin:10px 0;font-size:16px;font-weight:bold;";
 
   button.addEventListener("click", logoutOwner);
   header.appendChild(button);
@@ -69,7 +76,12 @@ function createLoginForm() {
     <button id="ownerLoginButton">Login</button>
   `;
 
-  document.body.prepend(section);
+  const header = document.querySelector(".header");
+  if (header) {
+    header.after(section);
+  } else {
+    document.body.prepend(section);
+  }
 
   document.getElementById("ownerLoginButton")
     .addEventListener("click", loginOwner);
@@ -80,6 +92,7 @@ async function checkOwner() {
     await supabase.auth.getSession();
 
   if (sessionError || !session) {
+    document.getElementById("ownerLogout")?.remove();
     createLoginForm();
     message("దయచేసి Owner Login చేయండి.");
     return;
@@ -93,6 +106,7 @@ async function checkOwner() {
 
   if (error || !profile || profile.role !== "owner") {
     await supabase.auth.signOut();
+    document.getElementById("ownerLogout")?.remove();
     createLoginForm();
     message("Owner Permission లేదు. Owner Accountతో Login చేయండి.");
     return;
@@ -156,7 +170,7 @@ async function loadPrices() {
     }
   });
 
-  message("ధరలు లోడ్ అయ్యాయి.");
+  message("ధరలు విజయవంతంగా లోడ్ అయ్యాయి.");
 }
 
 async function savePrices() {
@@ -261,8 +275,13 @@ async function loadOrders() {
   const todayContainer = document.getElementById("orders");
   const historyContainer = document.getElementById("orderHistory");
 
-  if (todayContainer) todayContainer.textContent = "ఆర్డర్లు లోడ్ అవుతున్నాయి...";
-  if (historyContainer) historyContainer.textContent = "పాత ఆర్డర్లు లోడ్ అవుతున్నాయి...";
+  if (todayContainer) {
+    todayContainer.textContent = "ఆర్డర్లు లోడ్ అవుతున్నాయి...";
+  }
+
+  if (historyContainer) {
+    historyContainer.textContent = "పాత ఆర్డర్లు లోడ్ అవుతున్నాయి...";
+  }
 
   const { data, error } = await supabase
     .from("customer_orders")
@@ -270,14 +289,29 @@ async function loadOrders() {
     .order("created_at", { ascending: false });
 
   if (error) {
-    if (todayContainer) todayContainer.textContent = "ఆర్డర్లు లోడ్ కాలేదు: " + error.message;
-    if (historyContainer) historyContainer.textContent = "ఆర్డర్లు లోడ్ కాలేదు.";
+    if (todayContainer) {
+      todayContainer.textContent =
+        "ఆర్డర్లు లోడ్ కాలేదు: " + error.message;
+    }
+
+    if (historyContainer) {
+      historyContainer.textContent = "ఆర్డర్లు లోడ్ కాలేదు.";
+    }
     return;
   }
 
   const now = new Date();
-  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  const start = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate()
+  );
+
+  const end = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate() + 1
+  );
 
   const todaysOrders = (data || []).filter(order => {
     const date = new Date(order.created_at);
