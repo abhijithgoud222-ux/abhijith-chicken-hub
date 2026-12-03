@@ -1,0 +1,75 @@
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 16px;
+  font-family: Arial, sans-serif;
+  background: #f4f6f4;
+  color: #222;
+}
+
+h1, h2, h3 {
+  color: #176b38;
+}
+
+.card {
+  background: #fff;
+  padding: 16px;
+  margin: 14px 0;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 12px;
+  margin: 7px 0;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+button {
+  width: 100%;
+  padding: 13px;
+  margin: 7px 0;
+  border: none;
+  border-radius: 8px;
+  background: #176b38;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled {
+  background: #999;
+}
+
+.order {
+  background: white;
+  padding: 14px;
+  margin: 10px 0;
+  border-radius: 10px;
+  border-left: 4px solid #176b38;
+}
+
+.price-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.hidden {
+  display: none;
+}
+
+@media (min-width: 700px) {
+  body {
+    max-width: 900px;
+    margin: auto;
+  }
+}
