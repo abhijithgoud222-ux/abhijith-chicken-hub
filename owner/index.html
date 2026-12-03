@@ -5,68 +5,58 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Abhijith Chicken Hub - Owner</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #f4f5f7;
-      margin: 0;
-      padding: 16px;
-    }
-    h2 { color: #176b38; }
-    .card {
-      background: white;
-      padding: 16px;
-      margin: 12px 0;
-      border-radius: 12px;
-    }
-    input, button {
-      width: 100%;
-      padding: 12px;
-      margin: 7px 0;
-      box-sizing: border-box;
-      font-size: 16px;
-    }
-    button {
-      background: #176b38;
-      color: white;
-      border: 0;
-      border-radius: 8px;
-    }
-  </style>
+
+  <link rel="stylesheet" href="owner.css">
 </head>
+
 <body>
-  <h2>Abhijith Chicken Hub</h2>
-  <h3>Owner Dashboard</h3>
 
-  <div class="card">
+  <div class="header">
+    <h2>Abhijith Chicken Hub</h2>
+    <p>Owner Dashboard</p>
+    <p>Today: <span id="todayDate">Loading...</span></p>
+  </div>
+
+  <div class="dashboard-card">
     <h3>Daily Chicken Prices</h3>
-    <p>Live Chicken</p>
-    <input id="live" type="number" placeholder="Live Chicken Rate">
 
-    <p>With Skin</p>
-    <input id="skin" type="number" placeholder="With Skin Rate">
+    <label>Live Chicken</label>
+    <input class="price-input" id="live"
+      type="number" placeholder="Live Chicken Rate">
 
-    <p>Skinless</p>
-    <input id="skinless" type="number" placeholder="Skinless Rate">
+    <label>With Skin</label>
+    <input class="price-input" id="skin"
+      type="number" placeholder="With Skin Rate">
 
-    <p>Boneless</p>
-    <input id="boneless" type="number" placeholder="Boneless Rate">
+    <label>Skinless</label>
+    <input class="price-input" id="skinless"
+      type="number" placeholder="Skinless Rate">
 
-    <button onclick="savePrices()">Save Prices</button>
+    <label>Boneless</label>
+    <input class="price-input" id="boneless"
+      type="number" placeholder="Boneless Rate">
+
+    <button class="save-button" disabled>
+      Save Prices
+    </button>
+
+    <p>Supabase కనెక్షన్ తర్వాత ధరలు సేవ్ చేయవచ్చు.</p>
   </div>
 
-  <div class="card">
+  <div class="dashboard-card">
     <h3>Today's Orders</h3>
-    <p>ఆర్డర్ల వివరాలు ఇక్కడ కనిపిస్తాయి.</p>
-    <div id="orders">Loading...</div>
+
+    <div id="orders">
+      ఆర్డర్ల వివరాలు లోడ్ అవుతున్నాయి...
+    </div>
   </div>
 
-  <script>
-    // Supabase కనెక్షన్ మరియు Owner permissions
-    // తదుపరి దశలో కలుపుతాం.
-    function savePrices() {
-      alert("Supabase కనెక్షన్ తర్వాత ధరలు సేవ్ అవుతాయి.");
-    }
-  </script>
+  <div class="dashboard-card">
+    <h3>Order History</h3>
+    <p>పాత ఆర్డర్ల వివరాలు త్వరలో ఇక్కడ కనిపిస్తాయి.</p>
+  </div>
+
+  <script src="owner.js"></script>
+
 </body>
 </html>
