@@ -6,254 +6,150 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#064e3b">
 <title>Abhijith Chicken Hub</title>
-
 <style>
 *{box-sizing:border-box}
-:root{
-  --green:#065f46;
-  --dark:#064e3b;
-  --light:#ecfdf5;
-  --orange:#f59e0b;
-  --text:#172b24;
-}
-body{
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:#f4f8f5;
-  color:var(--text);
-}
-header{
-  background:linear-gradient(135deg,#064e3b,#059669);
-  color:white;
-  padding:18px 16px;
-}
-.nav{
-  max-width:1100px;
-  margin:auto;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:10px;
-}
+:root{--green:#065f46;--dark:#064e3b;--light:#ecfdf5;--text:#172b24}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f8f5;color:var(--text)}
+header{background:linear-gradient(135deg,#064e3b,#059669);color:white;padding:18px 16px}
+.nav{max-width:1100px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .brand{font-size:21px;font-weight:800}
-.nav button{
-  background:white;
-  color:var(--dark);
-  padding:10px 15px;
-  border-radius:25px;
-}
-.hero{
-  max-width:1100px;
-  margin:20px auto;
-  padding:30px 22px;
-  border-radius:22px;
-  background:linear-gradient(120deg,#064e3b,#10b981);
-  color:white;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:15px;
-  overflow:hidden;
-}
+.nav button{background:white;color:var(--dark);padding:10px 15px;border-radius:25px}
+.hero{max-width:1100px;margin:20px auto;padding:30px 22px;border-radius:22px;background:linear-gradient(120deg,#064e3b,#10b981);color:white;display:flex;align-items:center;justify-content:space-between;gap:15px;overflow:hidden}
 .hero h1{font-size:clamp(28px,5vw,46px);margin:0 0 12px}
 .hero p{font-size:17px;line-height:1.6}
 .hero-art{font-size:100px}
 .container{max-width:1100px;margin:auto;padding:0 15px 30px}
 .section-title{font-size:25px;margin:28px 0 16px}
-.products{
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:15px;
-}
-.product{
-  background:white;
-  padding:18px 12px;
-  border-radius:18px;
-  text-align:center;
-  box-shadow:0 4px 15px #064e3b12;
-  border:1px solid #e5eee8;
-}
+.products{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+.product{background:white;padding:18px 12px;border-radius:18px;text-align:center;box-shadow:0 4px 15px #064e3b12;border:1px solid #e5eee8}
 .product-art{font-size:48px}
 .product h3{font-size:17px;min-height:42px}
 .price{color:#047857;font-size:22px;font-weight:800}
 .unit{font-size:12px;color:#718078}
-.card{
-  background:white;
-  border-radius:18px;
-  padding:20px;
-  margin:18px 0;
-  box-shadow:0 4px 15px #064e3b12;
-}
+.card{background:white;border-radius:18px;padding:20px;margin:18px 0;box-shadow:0 4px 15px #064e3b12}
 label{display:block;font-weight:600;margin:12px 0 5px}
-input,select{
-  width:100%;
-  padding:13px;
-  border:1px solid #d5e2da;
-  border-radius:10px;
-  font-size:16px;
-  background:#fff;
-}
-button{
-  border:0;
-  border-radius:11px;
-  padding:13px 18px;
-  background:var(--green);
-  color:white;
-  font-size:16px;
-  font-weight:700;
-  cursor:pointer;
-}
-button:active{transform:scale(.98)}
+input,select{width:100%;padding:13px;border:1px solid #d5e2da;border-radius:10px;font-size:16px;background:#fff}
+button{border:0;border-radius:11px;padding:13px 18px;background:var(--green);color:white;font-size:16px;font-weight:700;cursor:pointer}
 button:disabled{opacity:.5;cursor:not-allowed}
-.order-btn{
-  width:100%;
-  margin-top:18px;
-  background:#f59e0b;
-  color:#172b24;
-}
+.order-btn{width:100%;margin-top:18px;background:#f59e0b;color:#172b24}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.total{
-  background:var(--light);
-  padding:16px;
-  border-radius:12px;
-  margin-top:15px;
-  font-size:19px;
-  font-weight:800;
-  color:var(--dark);
-}
-.status{
-  font-size:13px;
-  margin-top:10px;
-  color:#047857;
-}
+.total{background:var(--light);padding:16px;border-radius:12px;margin-top:15px;font-size:19px;font-weight:800;color:var(--dark)}
+.status{font-size:13px;margin-top:10px;color:#047857}
 .admin-btn{background:#e7f5ed;color:#065f46}
-footer{
-  background:#064e3b;
-  color:#d1fae5;
-  text-align:center;
-  padding:25px 12px;
-  margin-top:30px;
-}
+.owner-message{font-size:14px;margin-top:12px;overflow-wrap:anywhere}
+#ownerDashboard{display:none}
+footer{background:#064e3b;color:#d1fae5;text-align:center;padding:25px 12px;margin-top:30px}
 @media(max-width:700px){
-  .products{grid-template-columns:repeat(2,1fr)}
-  .hero{margin:12px;padding:22px 16px}
-  .hero-art{font-size:65px}
-  .grid2{grid-template-columns:1fr}
-  .brand{font-size:17px}
+.products{grid-template-columns:repeat(2,1fr)}
+.hero{margin:12px;padding:22px 16px}
+.hero-art{font-size:65px}
+.grid2{grid-template-columns:1fr}
+.brand{font-size:17px}
 }
 </style>
 </head>
-
 <body>
 
 <header>
-  <div class="nav">
-    <div class="brand">🐔 Abhijith Chicken Hub</div>
-    <button id="topOrder">🛒 Order Now</button>
-  </div>
+<div class="nav">
+<div class="brand">🐔 Abhijith Chicken Hub</div>
+<button id="topOrder">🛒 Order Now</button>
+</div>
 </header>
 
 <section class="hero">
-  <div>
-    <h1>Fresh Chicken. Fresh Prices.</h1>
-    <p>నాణ్యమైన చికెన్ మీ ఇంటికే.<br>
-    ఈరోజు ధరలు చూసి సులభంగా ఆర్డర్ చేయండి.</p>
-    <button id="heroOrder">Order Now →</button>
-  </div>
-  <div class="hero-art">🍗</div>
+<div>
+<h1>Fresh Chicken. Fresh Prices.</h1>
+<p>నాణ్యమైన చికెన్ మీ ఇంటికే.<br>ఈరోజు ధరలు చూసి సులభంగా ఆర్డర్ చేయండి.</p>
+<button id="heroOrder">Order Now →</button>
+</div>
+<div class="hero-art">🍗</div>
 </section>
 
 <main class="container">
+<h2 class="section-title">🌿 Today's Fresh Prices / ఈరోజు ధరలు</h2>
+<p id="loading">ధరలు లోడ్ అవుతున్నాయి...</p>
+<div class="products" id="products"></div>
+<p class="status" id="priceStatus"></p>
 
-  <h2 class="section-title">
-    🌿 Today's Fresh Prices / ఈరోజు ధరలు
-  </h2>
+<section class="card" id="order">
+<h2>🛒 Place Your Order / ఆర్డర్ చేయండి</h2>
 
-  <p id="loading">ధరలు లోడ్ అవుతున్నాయి...</p>
-  <div class="products" id="products"></div>
-  <p class="status" id="priceStatus"></p>
+<label>మీ పేరు / Customer Name</label>
+<input id="customer" placeholder="మీ పేరు నమోదు చేయండి">
 
-  <section class="card" id="order">
-    <h2>🛒 Place Your Order / ఆర్డర్ చేయండి</h2>
+<label>Mobile Number</label>
+<input id="phone" type="tel" maxlength="10" placeholder="10 digit mobile number">
 
-    <label>మీ పేరు / Customer Name</label>
-    <input id="customer" placeholder="మీ పేరు నమోదు చేయండి">
+<label>Product / చికెన్ రకం</label>
+<select id="product">
+<option value="Live Chicken">Live Chicken</option>
+<option value="Chicken With Skin">Chicken With Skin</option>
+<option value="Skinless Chicken">Skinless Chicken</option>
+<option value="Boneless Chicken">Boneless Chicken</option>
+</select>
 
-    <label>Mobile Number</label>
-    <input id="phone" type="tel" maxlength="10"
-      placeholder="10 digit mobile number">
+<div class="grid2">
+<div>
+<label>Quantity (KG)</label>
+<input id="qty" type="number" min="0.1" step="0.1" value="1">
+</div>
+<div>
+<label>Delivery Method</label>
+<select id="delivery">
+<option>Home Delivery</option>
+<option>Shop Pickup</option>
+</select>
+</div>
+</div>
 
-    <label>Product / చికెన్ రకం</label>
-    <select id="product">
-      <option value="Live Chicken">Live Chicken</option>
-      <option value="Chicken With Skin">Chicken With Skin</option>
-      <option value="Skinless Chicken">Skinless Chicken</option>
-      <option value="Boneless Chicken">Boneless Chicken</option>
-    </select>
+<label>Payment Method</label>
+<select id="payment">
+<option>Cash</option>
+<option>UPI</option>
+</select>
 
-    <div class="grid2">
-      <div>
-        <label>Quantity (KG)</label>
-        <input id="qty" type="number" min="0.1"
-          step="0.1" value="1">
-      </div>
+<div class="total" id="total">Total: ₹220</div>
+<button class="order-btn" id="orderButton">WhatsApp ద్వారా ఆర్డర్ చేయండి</button>
+</section>
 
-      <div>
-        <label>Delivery Method</label>
-        <select id="delivery">
-          <option>Home Delivery</option>
-          <option>Shop Pickup</option>
-        </select>
-      </div>
-    </div>
+<section class="card">
+<h2>🔐 Owner Panel / యజమాని లాగిన్</h2>
 
-    <label>Payment Method</label>
-    <select id="payment">
-      <option>Cash</option>
-      <option>UPI</option>
-    </select>
+<div id="ownerLogin">
+<label>Owner Email</label>
+<input id="ownerEmail" type="email" placeholder="Owner Email">
 
-    <div class="total" id="total">Total: ₹220</div>
+<label>Password</label>
+<input id="ownerPassword" type="password" placeholder="Password">
 
-    <button class="order-btn" id="orderButton">
-      WhatsApp ద్వారా ఆర్డర్ చేయండి
-    </button>
-  </section>
+<button class="admin-btn" id="ownerLoginBtn">Owner Login</button>
+</div>
 
-  <section class="card">
-    <h2>🔐 Owner Panel</h2>
-    <p>
-      ధరలను మార్చడానికి Supabase Dashboardలో
-      chicken_prices టేబుల్ ఉపయోగించండి.
-    </p>
-    <a href="https://supabase.com/dashboard/project/qgrsxemkkqjrtewxobqt/editor"
-       target="_blank" rel="noopener">
-      <button class="admin-btn">Open Supabase Price Table</button>
-    </a>
-  </section>
+<p class="owner-message" id="ownerMessage" aria-live="polite"></p>
 
+<div id="ownerDashboard">
+<h3>✅ Owner Login Successful</h3>
+<p>స్వాగతం! మీ ధరలను Supabaseలో మార్చవచ్చు.</p>
+<button class="admin-btn" id="openPriceTable">Open Price Table</button>
+<button id="ownerLogoutBtn">Logout</button>
+</div>
+</section>
 </main>
 
 <footer>
-  <h3>🐔 Abhijith Chicken Hub</h3>
-  <p>Fresh Chicken • Best Quality • Daily Prices</p>
-  <p>© 2026 Abhijith Chicken Hub</p>
+<h3>🐔 Abhijith Chicken Hub</h3>
+<p>Fresh Chicken • Best Quality • Daily Prices</p>
+<p>© 2026 Abhijith Chicken Hub</p>
 </footer>
 
 <script type="module">
-import { createClient }
-from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const SUPABASE_URL =
-'https://qgrsxemkkqjrtewxobqt.supabase.co';
+const SUPABASE_URL = 'https://qgrsxemkkqjrtewxobqt.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_O3bV2fyqcnZMW9m5xcwtLQ_EhNkluJy';
 
-const SUPABASE_KEY =
-'sb_publishable_O3bV2fyqcnZMW9m5xcwtLQ_EhNkluJy';
-
-const supabase = createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const defaultPrices = {
   "Live Chicken":220,
@@ -274,10 +170,10 @@ let prices = {...defaultPrices};
 const productsDiv = document.getElementById("products");
 const loading = document.getElementById("loading");
 const priceStatus = document.getElementById("priceStatus");
+const ownerMessage = document.getElementById("ownerMessage");
 
 function displayProducts(){
   productsDiv.innerHTML = "";
-
   Object.keys(defaultPrices).forEach(name => {
     const card = document.createElement("div");
     card.className = "product";
@@ -300,7 +196,6 @@ function displayProducts(){
     card.append(art,title,price,unit);
     productsDiv.appendChild(card);
   });
-
   updateTotal();
 }
 
@@ -308,24 +203,19 @@ function updateTotal(){
   const product = document.getElementById("product").value;
   const qty = Number(document.getElementById("qty").value) || 0;
   const total = qty * prices[product];
-
   document.getElementById("total").textContent =
-    "Total: ₹" + total.toLocaleString("en-IN",{
-      maximumFractionDigits:2
-    });
+    "Total: ₹" + total.toLocaleString("en-IN",{maximumFractionDigits:2});
 }
 
 async function loadPrices(){
-  loading.textContent = "ధరలు లోడ్ అవుతున్నాయి...";
-
   const {data,error} = await supabase
     .from("chicken_prices")
     .select("product_name, price");
 
   if(error){
-    loading.textContent = "ధరలు లోడ్ కాలేదు. దయచేసి మళ్లీ ప్రయత్నించండి.";
+    loading.textContent = "ధరలు లోడ్ కాలేదు. మళ్లీ ప్రయత్నించండి.";
     priceStatus.textContent = error.message;
-    console.error("Supabase error:",error);
+    console.error(error);
     return;
   }
 
@@ -349,42 +239,110 @@ async function loadPrices(){
 function listenForPriceChanges(){
   supabase
     .channel("chicken-prices-live")
-    .on(
-      "postgres_changes",
-      {
-        event:"*",
-        schema:"public",
-        table:"chicken_prices"
-      },
-      () => {
-        loadPrices();
-      }
-    )
-    .subscribe((status) => {
-      console.log("Price Realtime:",status);
-    });
+    .on("postgres_changes",{
+      event:"*",
+      schema:"public",
+      table:"chicken_prices"
+    },loadPrices)
+    .subscribe();
 }
 
-document.getElementById("product")
-  .addEventListener("change",updateTotal);
+async function checkOwnerSession(){
+  const {data:{session}} = await supabase.auth.getSession();
+  if(!session) return;
 
-document.getElementById("qty")
-  .addEventListener("input",updateTotal);
+  const {data:profile,error} = await supabase
+    .from("owner_profiles")
+    .select("role")
+    .eq("user_id",session.user.id)
+    .maybeSingle();
+
+  if(error || !profile || !["owner","staff"].includes(profile.role)){
+    await supabase.auth.signOut();
+    ownerMessage.textContent = "ఈ అకౌంట్‌కు Owner/Staff అనుమతి లేదు.";
+    return;
+  }
+
+  showOwnerDashboard();
+}
+
+function showOwnerDashboard(){
+  document.getElementById("ownerLogin").style.display = "none";
+  document.getElementById("ownerDashboard").style.display = "block";
+  ownerMessage.textContent = "";
+}
+
+function showOwnerLogin(){
+  document.getElementById("ownerLogin").style.display = "block";
+  document.getElementById("ownerDashboard").style.display = "none";
+}
+
+async function ownerLogin(){
+  const email = document.getElementById("ownerEmail").value.trim();
+  const password = document.getElementById("ownerPassword").value;
+
+  if(!email || !password){
+    ownerMessage.textContent = "Email మరియు Password నమోదు చేయండి.";
+    return;
+  }
+
+  const loginButton = document.getElementById("ownerLoginBtn");
+  loginButton.disabled = true;
+  ownerMessage.textContent = "లాగిన్ అవుతోంది...";
+
+  const {data,error} = await supabase.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  loginButton.disabled = false;
+
+  if(error){
+    ownerMessage.textContent = "లాగిన్ కాలేదు: " + error.message;
+    return;
+  }
+
+  const {data:profile,error:profileError} = await supabase
+    .from("owner_profiles")
+    .select("role")
+    .eq("user_id",data.user.id)
+    .maybeSingle();
+
+  if(profileError || !profile || !["owner","staff"].includes(profile.role)){
+    await supabase.auth.signOut();
+    ownerMessage.textContent = "ఈ అకౌంట్‌కు Owner/Staff అనుమతి లేదు.";
+    return;
+  }
+
+  document.getElementById("ownerPassword").value = "";
+  showOwnerDashboard();
+}
+
+async function ownerLogout(){
+  await supabase.auth.signOut();
+  showOwnerLogin();
+  ownerMessage.textContent = "లాగ్ అవుట్ అయ్యారు.";
+}
+
+document.getElementById("ownerLoginBtn").addEventListener("click",ownerLogin);
+document.getElementById("ownerLogoutBtn").addEventListener("click",ownerLogout);
+
+document.getElementById("openPriceTable").addEventListener("click",()=>{
+  window.open(
+    "https://supabase.com/dashboard/project/qgrsxemkkqjrtewxobqt/editor",
+    "_blank",
+    "noopener"
+  );
+});
+
+document.getElementById("product").addEventListener("change",updateTotal);
+document.getElementById("qty").addEventListener("input",updateTotal);
 
 function scrollToOrder(){
-  document.getElementById("order").scrollIntoView({
-    behavior:"smooth"
-  });
+  document.getElementById("order").scrollIntoView({behavior:"smooth"});
 }
-
-document.getElementById("topOrder")
-  .addEventListener("click",scrollToOrder);
-
-document.getElementById("heroOrder")
-  .addEventListener("click",scrollToOrder);
-
-document.getElementById("orderButton")
-  .addEventListener("click",placeOrder);
+document.getElementById("topOrder").addEventListener("click",scrollToOrder);
+document.getElementById("heroOrder").addEventListener("click",scrollToOrder);
 
 function placeOrder(){
   const name = document.getElementById("customer").value.trim();
@@ -398,12 +356,10 @@ function placeOrder(){
     alert("దయచేసి అన్ని వివరాలు నమోదు చేయండి");
     return;
   }
-
   if(!/^[6-9][0-9]{9}$/.test(phone)){
     alert("సరైన 10 అంకెల మొబైల్ నంబర్ ఇవ్వండి");
     return;
   }
-
   if(qty <= 0 || !Number.isFinite(qty)){
     alert("సరైన Quantity నమోదు చేయండి");
     return;
@@ -411,7 +367,6 @@ function placeOrder(){
 
   const rate = prices[product];
   const total = qty * rate;
-
   const message =
 `🐔 ABHIJITH CHICKEN HUB ORDER
 Customer: ${name}
@@ -426,15 +381,16 @@ Payment: ${payment}`;
   const whatsappNumber = "919866308050";
   const url = "https://wa.me/" + whatsappNumber +
     "?text=" + encodeURIComponent(message);
-
   window.open(url,"_blank");
 }
+
+document.getElementById("orderButton").addEventListener("click",placeOrder);
 
 displayProducts();
 loadPrices();
 listenForPriceChanges();
+checkOwnerSession();
 
 </script>
-
 </body>
 </html>
