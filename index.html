@@ -40,6 +40,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .owner-message{font-size:14px;margin-top:12px;overflow-wrap:anywhere}
 #ownerDashboard{display:none}
 #orderMessage{font-size:14px;margin-top:12px;line-height:1.6;overflow-wrap:anywhere}
+#ownerLogoutBtn{background:#b42318;margin-left:8px}
 footer{background:#064e3b;color:#d1fae5;text-align:center;padding:25px 12px;margin-top:30px}
 @media(max-width:700px){
 .products{grid-template-columns:repeat(2,1fr)}
@@ -137,18 +138,22 @@ WhatsApp ద్వారా ఆర్డర్ చేయండి
 <label>Password</label>
 <input id="ownerPassword" type="password" placeholder="Password">
 
-<button class="admin-btn" id="openPriceTable" onclick="window.location.href='/owner/index.html'">
-  Open Price Table
-</button>
+<button class="admin-btn" id="ownerLoginBtn">Owner Login</button>
 
 <p class="owner-message" id="ownerMessage" aria-live="polite"></p>
+</div>
 
 <div id="ownerDashboard">
 <h3>✅ Owner Login Successful</h3>
-<p>స్వాగతం! మీ ధరలను Supabaseలో మార్చవచ్చు.</p>
-<button class="admin-btn" id="openPriceTable">Open Price Table</button>
+<p>స్వాగతం! మీ ధరలను నిర్వహించవచ్చు.</p>
+
+<button class="admin-btn" id="openPriceTable">
+Open Price Table
+</button>
+
 <button id="ownerLogoutBtn">Logout</button>
 </div>
+
 </section>
 
 </main>
@@ -271,7 +276,6 @@ function listenForPriceChanges(){
     .subscribe();
 }
 
-// Products table నుంచి Product IDs తీసుకోవడం
 async function loadProductIds(){
   const {data,error} = await supabase
     .from("products")
@@ -291,10 +295,15 @@ async function loadProductIds(){
   console.log("Product IDs loaded:",Object.keys(productIds));
 }
 
-// Owner Login
+// Owner Login and Permission Check
 async function checkOwnerSession(){
-  const {data:{session}} = await supabase.auth.getSession();
-  if(!session) return;
+  const {data:{session},error:sessionError} =
+    await supabase.auth.getSession();
+
+  if(sessionError || !session){
+    showOwnerLogin();
+    return;
+  }
 
   const {data:profile,error} = await supabase
     .from("owner_profiles")
@@ -302,9 +311,11 @@ async function checkOwnerSession(){
     .eq("user_id",session.user.id)
     .maybeSingle();
 
-  if(error || !profile || !["owner","staff"].includes(profile.role)){
+  if(error || !profile || profile.role !== "owner"){
     await supabase.auth.signOut();
-    ownerMessage.textContent = "ఈ అకౌంట్‌కు Owner/Staff అనుమతి లేదు.";
+    showOwnerLogin();
+    ownerMessage.textContent =
+      "ఈ అకౌంట్‌కు Owner అనుమతి లేదు.";
     return;
   }
 
@@ -325,13 +336,14 @@ function showOwnerLogin(){
 async function ownerLogin(){
   const email = document.getElementById("ownerEmail").value.trim();
   const password = document.getElementById("ownerPassword").value;
+  const loginButton = document.getElementById("ownerLoginBtn");
 
   if(!email || !password){
-    ownerMessage.textContent = "Email మరియు Password నమోదు చేయండి.";
+    ownerMessage.textContent =
+      "Email మరియు Password నమోదు చేయండి.";
     return;
   }
 
-  const loginButton = document.getElementById("ownerLoginBtn");
   loginButton.disabled = true;
   ownerMessage.textContent = "లాగిన్ అవుతోంది...";
 
@@ -353,9 +365,10 @@ async function ownerLogin(){
     .eq("user_id",data.user.id)
     .maybeSingle();
 
-  if(profileError || !profile || !["owner","staff"].includes(profile.role)){
+  if(profileError || !profile || profile.role !== "owner"){
     await supabase.auth.signOut();
-    ownerMessage.textContent = "ఈ అకౌంట్‌కు Owner/Staff అనుమతి లేదు.";
+    ownerMessage.textContent =
+      "ఈ అకౌంట్‌కు Owner అనుమతి లేదు.";
     return;
   }
 
@@ -364,43 +377,61 @@ async function ownerLogin(){
 }
 
 async function ownerLogout(){
-  await supabase.auth.signOut();
+  const {error} = await supabase.auth.signOut();
+
+  if(error){
+    ownerMessage.textContent = "Logout కాలేదు: " + error.message;
+    return;
+  }
+
   showOwnerLogin();
-  ownerMessage.textContent = "లాగ్ అవుట్ అయ్యారు.";
+  ownerMessage.textContent = "మీరు విజయవంతంగా Logout అయ్యారు.";
 }
 
-document.getElementById("ownerLoginBtn").addEventListener("click",ownerLogin);
-document.getElementById("ownerLogoutBtn").addEventListener("click",ownerLogout);
+// Owner Login Button
+document.getElementById("ownerLoginBtn")
+  .addEventListener("click",ownerLogin);
 
-document.getElementById("openPriceTable").addEventListener("click",()=>{
-  window.open(
-    "https://supabase.com/dashboard/project/qgrsxemkkqjrtewxobqt/editor",
-    "_blank",
-    "noopener"
-  );
-});
+// Owner Dashboard -> Website Owner Page
+document.getElementById("openPriceTable")
+  .addEventListener("click",()=>{
+    window.location.href = "/owner/index.html";
+  });
+
+// Owner Logout
+document.getElementById("ownerLogoutBtn")
+  .addEventListener("click",ownerLogout);
 
 // Delivery Address show/hide
 function updateAddressVisibility(){
   const delivery = document.getElementById("delivery").value;
   const box = document.getElementById("addressBox");
 
-  box.style.display = delivery === "Home Delivery" ? "block" : "none";
+  box.style.display =
+    delivery === "Home Delivery" ? "block" : "none";
 }
 
-document.getElementById("delivery").addEventListener("change",updateAddressVisibility);
+document.getElementById("delivery")
+  .addEventListener("change",updateAddressVisibility);
 
-document.getElementById("product").addEventListener("change",updateTotal);
-document.getElementById("qty").addEventListener("input",updateTotal);
+document.getElementById("product")
+  .addEventListener("change",updateTotal);
+
+document.getElementById("qty")
+  .addEventListener("input",updateTotal);
 
 function scrollToOrder(){
-  document.getElementById("order").scrollIntoView({behavior:"smooth"});
+  document.getElementById("order")
+    .scrollIntoView({behavior:"smooth"});
 }
 
-document.getElementById("topOrder").addEventListener("click",scrollToOrder);
-document.getElementById("heroOrder").addEventListener("click",scrollToOrder);
+document.getElementById("topOrder")
+  .addEventListener("click",scrollToOrder);
 
-// Order Number తయారీ
+document.getElementById("heroOrder")
+  .addEventListener("click",scrollToOrder);
+
+// Order Number
 function generateOrderNumber(){
   const now = new Date();
   const datePart = now.toISOString().slice(0,10).replaceAll("-","");
@@ -410,7 +441,6 @@ function generateOrderNumber(){
 
 // Customer Order Save + WhatsApp
 async function placeOrder(){
-
   const button = document.getElementById("orderButton");
 
   const name = document.getElementById("customer").value.trim();
@@ -478,7 +508,6 @@ async function placeOrder(){
     note: "Website Order"
   };
 
-  // Async operationకు ముందు WhatsApp tab తెరవడానికి ప్రయత్నం
   const whatsappTab = window.open("about:blank","_blank");
 
   button.disabled = true;
@@ -497,8 +526,7 @@ async function placeOrder(){
 
       orderMessage.style.color = "#dc2626";
       orderMessage.textContent =
-        "ఆర్డర్ Databaseలో సేవ్ కాలేదు: " + error.message +
-        ". దయచేసి ఈ వివరాన్ని షాప్‌కు తెలియజేయండి.";
+        "ఆర్డర్ Databaseలో సేవ్ కాలేదు: " + error.message;
       return;
     }
 
@@ -531,7 +559,7 @@ Order saved successfully.`;
       window.location.href = url;
     }
 
-  } catch(error){
+  }catch(error){
     console.error(error);
 
     if(whatsappTab) whatsappTab.close();
@@ -539,7 +567,7 @@ Order saved successfully.`;
     orderMessage.style.color = "#dc2626";
     orderMessage.textContent =
       "సాంకేతిక సమస్య వల్ల ఆర్డర్ సేవ్ కాలేదు. మళ్లీ ప్రయత్నించండి.";
-  } finally {
+  }finally{
     button.disabled = false;
     button.textContent = "WhatsApp ద్వారా ఆర్డర్ చేయండి";
   }
@@ -548,6 +576,7 @@ Order saved successfully.`;
 document.getElementById("orderButton")
   .addEventListener("click",placeOrder);
 
+// Initial Setup
 displayProducts();
 updateAddressVisibility();
 loadPrices();
