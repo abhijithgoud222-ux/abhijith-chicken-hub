@@ -19,14 +19,11 @@ function message(text) {
   if (!box) {
     box = document.createElement("p");
     box.id = "ownerMessage";
-    box.style.cssText =
-      "padding:12px;margin:12px 0;font-weight:bold;";
+    box.style.cssText = "padding:12px;margin:12px 0;font-weight:bold;";
     const header = document.querySelector(".header");
-    if (header) {
-      header.after(box);
-    } else {
-      document.body.prepend(box);
-    }
+
+    if (header) header.after(box);
+    else document.body.prepend(box);
   }
 
   box.textContent = text;
@@ -58,28 +55,35 @@ function addLogoutButton() {
 
   const header = document.querySelector(".header");
 
-  if (header) {
-    header.appendChild(button);
-  } else {
-    document.body.prepend(button);
-  }
+  if (header) header.appendChild(button);
+  else document.body.prepend(button);
 }
 
+// LOGOUT
 async function logoutOwner() {
+  const button = document.getElementById("ownerLogout");
+
+  if (button) {
+    button.disabled = true;
+    button.textContent = "Logging out...";
+  }
+
   const { error } = await supabase.auth.signOut();
 
   if (error) {
     message("Logout కాలేదు: " + error.message);
+
+    if (button) {
+      button.disabled = false;
+      button.textContent = "Logout";
+    }
     return;
   }
 
-  document.getElementById("ownerLogout")?.remove();
-  document.getElementById("ownerLogin")?.remove();
-
-  createLoginForm();
-  message("మీరు విజయవంతంగా Logout అయ్యారు.");
+  window.location.replace("https://abhijithchickenhub.in/");
 }
 
+// OWNER LOGIN FORM
 function createLoginForm() {
   if (document.getElementById("ownerLogin")) return;
 
@@ -95,37 +99,25 @@ function createLoginForm() {
   `;
 
   const header = document.querySelector(".header");
-  if (header) {
-    header.after(section);
-  } else {
-    document.body.prepend(section);
-  }
+
+  if (header) header.after(section);
+  else document.body.prepend(section);
 
   document.getElementById("ownerLoginButton")
     .addEventListener("click", loginOwner);
 }
 
-async function logoutOwner() {
-  const button = document.getElementById("ownerLogout");
+// CHECK OWNER
+async function checkOwner() {
+  const { data: { session }, error: sessionError } =
+    await supabase.auth.getSession();
 
-  if (button) {
-    button.disabled = true;
-    button.textContent = "Logging out...";
-  }
-
-  const { error } = await supabase.auth.signOut();
-
-  if (error) {
-    message("Logout కాలేదు: " + error.message);
-    if (button) {
-      button.disabled = false;
-      button.textContent = "Logout";
-    }
+  if (sessionError || !session) {
+    document.getElementById("ownerLogout")?.remove();
+    createLoginForm();
+    message("దయచేసి Owner Login చేయండి.");
     return;
   }
-
-  window.location.replace("https://abhijithchickenhub.in/");
-}
 
   const { data: profile, error } = await supabase
     .from("owner_profiles")
@@ -150,16 +142,15 @@ async function logoutOwner() {
   await loadOrders();
 }
 
-async function logoutOwner() {
-  const { error } = await supabase.auth.signOut();
+// LOGIN
+async function loginOwner() {
+  const email = document.getElementById("ownerEmail").value.trim();
+  const password = document.getElementById("ownerPassword").value;
 
-  if (error) {
-    message("Logout కాలేదు: " + error.message);
+  if (!email || !password) {
+    message("Email, Password నమోదు చేయండి.");
     return;
   }
-
-  window.location.replace("https://abhijithchickenhub.in/");
-}
 
   const { error } = await supabase.auth.signInWithPassword({
     email,
@@ -174,6 +165,7 @@ async function logoutOwner() {
   await checkOwner();
 }
 
+// LOAD PRICES
 async function loadPrices() {
   const { data, error } = await supabase
     .from("chicken_prices")
@@ -185,28 +177,23 @@ async function loadPrices() {
   }
 
   if (!data || data.length === 0) {
-    message("ధరలు కనిపించడం లేదు. Supabase SELECT Permission తనిఖీ చేయాలి.");
+    message("ధరలు కనిపించడం లేదు. SELECT Permission తనిఖీ చేయాలి.");
     return;
   }
 
   products.forEach(product => {
-    const row = data.find(
-      item => item.product_name === product.name
-    );
-
+    const row = data.find(item => item.product_name === product.name);
     const input = document.getElementById(product.id);
 
-    if (input && row) {
-      input.value = row.price;
-    }
+    if (input && row) input.value = row.price;
   });
 
   message("ధరలు విజయవంతంగా లోడ్ అయ్యాయి.");
 }
 
+// SAVE PRICES
 async function savePrices() {
-  const { data: { session } } =
-    await supabase.auth.getSession();
+  const { data: { session } } = await supabase.auth.getSession();
 
   if (!session) {
     message("ముందుగా Owner Login చేయండి.");
@@ -239,9 +226,7 @@ async function savePrices() {
   }
 
   for (const product of products) {
-    const price = Number(
-      document.getElementById(product.id).value
-    );
+    const price = Number(document.getElementById(product.id).value);
 
     const { data, error } = await supabase
       .from("chicken_prices")
@@ -264,6 +249,7 @@ async function savePrices() {
   message("అన్ని చికెన్ ధరలు విజయవంతంగా సేవ్ అయ్యాయి!");
 }
 
+// DISPLAY ORDERS
 function showOrderList(element, orders) {
   if (!element) return;
 
@@ -302,6 +288,7 @@ function showOrderList(element, orders) {
   });
 }
 
+// LOAD TODAY'S ORDERS AND HISTORY
 async function loadOrders() {
   const todayContainer = document.getElementById("orders");
   const historyContainer = document.getElementById("orderHistory");
@@ -321,8 +308,7 @@ async function loadOrders() {
 
   if (error) {
     if (todayContainer) {
-      todayContainer.textContent =
-        "ఆర్డర్లు లోడ్ కాలేదు: " + error.message;
+      todayContainer.textContent = "ఆర్డర్లు లోడ్ కాలేదు: " + error.message;
     }
 
     if (historyContainer) {
@@ -332,6 +318,7 @@ async function loadOrders() {
   }
 
   const now = new Date();
+
   const start = new Date(
     now.getFullYear(),
     now.getMonth(),
@@ -353,6 +340,7 @@ async function loadOrders() {
   showOrderList(historyContainer, data || []);
 }
 
+// PAGE START
 document.addEventListener("DOMContentLoaded", () => {
   const button = document.querySelector(".save-button");
 
