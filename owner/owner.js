@@ -37,21 +37,13 @@ function addLogoutButton() {
     button.id = "ownerLogout";
     button.textContent = "Logout";
 
-    button.style.cssText = `
-      display:block;
-      background:#b42318;
-      color:white;
-      padding:14px 25px;
-      border:0;
-      border-radius:10px;
-      margin:15px 0;
-      font-size:18px;
-      font-weight:bold;
-      cursor:pointer;
-    `;
-
-    button.addEventListener("click", logoutOwner);
+    const header = document.querySelector(".header");
+    if (header) header.appendChild(button);
+    else document.body.prepend(button);
   }
+
+  button.onclick = logoutOwner;
+}
 
   const header = document.querySelector(".header");
 
