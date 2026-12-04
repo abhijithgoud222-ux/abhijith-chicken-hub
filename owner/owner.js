@@ -150,14 +150,16 @@ async function logoutOwner() {
   await loadOrders();
 }
 
-async function loginOwner() {
-  const email = document.getElementById("ownerEmail").value.trim();
-  const password = document.getElementById("ownerPassword").value;
+async function logoutOwner() {
+  const { error } = await supabase.auth.signOut();
 
-  if (!email || !password) {
-    message("Email, Password నమోదు చేయండి.");
+  if (error) {
+    message("Logout కాలేదు: " + error.message);
     return;
   }
+
+  window.location.replace("https://abhijithchickenhub.in/");
+}
 
   const { error } = await supabase.auth.signInWithPassword({
     email,
