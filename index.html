@@ -14,7 +14,9 @@ body{margin:0;font-family:Arial,sans-serif;background:#f4f8f5;color:var(--text)}
 header{background:linear-gradient(135deg,#064e3b,#059669);color:white;padding:18px 16px}
 .nav{max-width:1100px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .brand{font-size:21px;font-weight:800}
-.nav button{background:white;color:var(--dark);padding:10px 15px;border-radius:25px}
+.nav-actions{display:flex;gap:8px;align-items:center}
+.nav button{background:white;color:var(--dark);padding:10px 15px}
+.delivery-link{display:inline-block;background:#f59e0b;color:#172b24;padding:10px 13px;border-radius:25px;text-decoration:none;font-weight:700;font-size:14px;white-space:nowrap}
 .hero{max-width:1100px;margin:20px auto;padding:30px 22px;border-radius:22px;background:linear-gradient(120deg,#064e3b,#10b981);color:white;display:flex;align-items:center;justify-content:space-between;gap:15px;overflow:hidden}
 .hero h1{font-size:clamp(28px,5vw,46px);margin:0 0 12px}
 .hero p{font-size:17px;line-height:1.6}
@@ -42,6 +44,10 @@ button:disabled{opacity:.5;cursor:not-allowed}
 #ownerDashboard{display:none}
 #orderMessage{font-size:14px;margin-top:12px;line-height:1.6;overflow-wrap:anywhere}
 #ownerLogoutBtn{background:#b42318;margin-left:8px}
+#locationBox{background:#f0fdf4;border:1px solid #bbf7d0;padding:14px;border-radius:12px;margin-top:12px}
+#locationButton{width:100%;background:#047857;color:white;margin-top:8px}
+#locationStatus{font-size:13px;line-height:1.5;margin-top:9px;overflow-wrap:anywhere}
+.location-help{font-size:12px;color:#52645a;line-height:1.5}
 footer{background:#064e3b;color:#d1fae5;text-align:center;padding:25px 12px;margin-top:30px}
 @media(max-width:700px){
 .products{grid-template-columns:repeat(2,1fr)}
@@ -49,6 +55,9 @@ footer{background:#064e3b;color:#d1fae5;text-align:center;padding:25px 12px;marg
 .hero-art{font-size:65px}
 .grid2{grid-template-columns:1fr}
 .brand{font-size:17px}
+.nav{flex-wrap:wrap}
+.nav-actions{width:100%;justify-content:space-between}
+.delivery-link{font-size:12px;padding:9px 10px}
 }
 </style>
 </head>
@@ -58,7 +67,10 @@ footer{background:#064e3b;color:#d1fae5;text-align:center;padding:25px 12px;marg
 <header>
 <div class="nav">
 <div class="brand">🐔 Abhijith Chicken Hub</div>
+<div class="nav-actions">
+<a href="/delivery/" class="delivery-link">🚴 Delivery Boy Login</a>
 <button id="topOrder">🛒 Order Now</button>
+</div>
 </div>
 </header>
 
@@ -112,6 +124,15 @@ footer{background:#064e3b;color:#d1fae5;text-align:center;padding:25px 12px;marg
 <div id="addressBox">
 <label>Delivery Address / చిరునామా</label>
 <input id="address" maxlength="500" placeholder="ఇంటి నంబర్, వీధి, ప్రాంతం">
+
+<div id="locationBox">
+<strong>📍 మీ Live Location పంపండి</strong>
+<p class="location-help">
+మీ ప్రస్తుత లొకేషన్‌ను తీసుకోవడానికి బటన్ నొక్కండి. మీ అనుమతి అడిగినప్పుడు Allow ఎంచుకోండి.
+</p>
+<button type="button" id="locationButton">📍 Use My Current Location</button>
+<p id="locationStatus" aria-live="polite">ఇంకా లొకేషన్ ఎంచుకోలేదు.</p>
+</div>
 </div>
 
 <label>Payment Method</label>
@@ -158,7 +179,6 @@ Open Price Table
 
 <button id="ownerLogoutBtn">Logout</button>
 </div>
-
 </section>
 
 </main>
@@ -196,6 +216,11 @@ const emojis = {
 
 let prices = {...defaultPrices};
 let productIds = {};
+
+// Customer GPS location
+let customerLatitude = null;
+let customerLongitude = null;
+let customerMapsUrl = null;
 
 const productsDiv = document.getElementById("products");
 const loading = document.getElementById("loading");
@@ -443,17 +468,95 @@ document.getElementById("openPriceTable")
 document.getElementById("ownerLogoutBtn")
   .addEventListener("click",ownerLogout);
 
-// DELIVERY ADDRESS
+// DELIVERY ADDRESS VISIBILITY
 function updateAddressVisibility(){
   const delivery = document.getElementById("delivery").value;
   const box = document.getElementById("addressBox");
 
   box.style.display =
     delivery === "Home Delivery" ? "block" : "none";
+
+  if(delivery === "Shop Pickup"){
+    customerLatitude = null;
+    customerLongitude = null;
+    customerMapsUrl = null;
+    document.getElementById("locationStatus").textContent =
+      "Shop Pickup కోసం లొకేషన్ అవసరం లేదు.";
+  }
 }
 
 document.getElementById("delivery")
   .addEventListener("change",updateAddressVisibility);
+
+// GET CUSTOMER LIVE LOCATION
+function getCustomerLocation(){
+  const button = document.getElementById("locationButton");
+  const status = document.getElementById("locationStatus");
+
+  if(!navigator.geolocation){
+    status.style.color = "#dc2626";
+    status.textContent =
+      "ఈ బ్రౌజర్‌లో GPS Location సపోర్ట్ లేదు. చిరునామా టైప్ చేయండి.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "లొకేషన్ తీసుకుంటున్నాం...";
+  status.style.color = "#92400e";
+  status.textContent = "మీ ఫోన్ GPS లొకేషన్ కోసం వేచి ఉండండి...";
+
+  navigator.geolocation.getCurrentPosition(
+    function(position){
+      customerLatitude = position.coords.latitude;
+      customerLongitude = position.coords.longitude;
+
+      customerMapsUrl =
+        "https://www.google.com/maps?q=" +
+        customerLatitude + "," + customerLongitude;
+
+      status.style.color = "#047857";
+      status.innerHTML =
+        "✅ మీ Live Location విజయవంతంగా తీసుకున్నాం.<br>" +
+        '<a href="' + customerMapsUrl +
+        '" target="_blank" rel="noopener">📍 Google Mapsలో చూడండి</a>';
+
+      button.disabled = false;
+      button.textContent = "📍 Update My Location";
+    },
+    function(error){
+      customerLatitude = null;
+      customerLongitude = null;
+      customerMapsUrl = null;
+
+      status.style.color = "#dc2626";
+
+      if(error.code === 1){
+        status.textContent =
+          "లొకేషన్ అనుమతి ఇవ్వలేదు. Browser Settingsలో Location Allow చేయండి లేదా చిరునామా టైప్ చేయండి.";
+      }else if(error.code === 2){
+        status.textContent =
+          "లొకేషన్ అందుబాటులో లేదు. GPS ఆన్ చేసి మళ్లీ ప్రయత్నించండి.";
+      }else if(error.code === 3){
+        status.textContent =
+          "లొకేషన్ తీసుకోవడానికి సమయం ముగిసింది. మళ్లీ ప్రయత్నించండి.";
+      }else{
+        status.textContent =
+          "లొకేషన్ తీసుకోలేకపోయాం. చిరునామా టైప్ చేయండి.";
+      }
+
+      button.disabled = false;
+      button.textContent = "📍 Try Again";
+    },
+    {
+      enableHighAccuracy:true,
+      timeout:20000,
+      maximumAge:0
+    }
+  );
+}
+
+document.getElementById("locationButton")
+  .addEventListener("click",getCustomerLocation);
 
 document.getElementById("product")
   .addEventListener("change",updateTotal);
@@ -510,8 +613,9 @@ async function placeOrder(){
     return;
   }
 
-  if(delivery === "Home Delivery" && !address){
-    alert("Home Delivery కోసం మీ చిరునామా నమోదు చేయండి");
+  if(delivery === "Home Delivery" && !address &&
+     customerLatitude === null){
+    alert("Home Delivery కోసం చిరునామా నమోదు చేయండి లేదా Live Location పంపండి.");
     return;
   }
 
@@ -546,7 +650,10 @@ async function placeOrder(){
     fulfilment: delivery,
     address: address || null,
     payment_method: payment,
-    note: "Website Order"
+    note: "Website Order",
+    latitude: delivery === "Home Delivery" ? customerLatitude : null,
+    longitude: delivery === "Home Delivery" ? customerLongitude : null,
+    maps_url: delivery === "Home Delivery" ? customerMapsUrl : null
   };
 
   const whatsappTab = window.open("about:blank","_blank");
@@ -583,6 +690,7 @@ Rate: ₹${rate}/KG
 Total: ₹${total}
 Delivery: ${delivery}
 ${address ? "Address: " + address : ""}
+${customerMapsUrl && delivery === "Home Delivery" ? "Customer Location: " + customerMapsUrl : ""}
 Payment: ${payment}
 
 Order saved successfully.`;
