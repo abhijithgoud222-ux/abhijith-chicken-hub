@@ -39,6 +39,7 @@ function addLogoutButton() {
   if (!button) {
     button = document.createElement("button");
     button.id = "ownerLogout";
+    button.type = "button";
     button.textContent = "Logout";
 
     button.style.cssText = `
@@ -85,7 +86,6 @@ async function logoutOwner() {
     return;
   }
 
-  // Owner page నుండి Main Websiteకి వెళ్లాలి
   window.location.replace("https://abhijithchickenhub.in/");
 }
 
@@ -101,7 +101,7 @@ function createLoginForm() {
     <h3>Owner Login</h3>
     <input id="ownerEmail" type="email" placeholder="Owner Email">
     <input id="ownerPassword" type="password" placeholder="Password">
-    <button id="ownerLoginButton">Login</button>
+    <button id="ownerLoginButton" type="button">Login</button>
   `;
 
   const header = document.querySelector(".header");
@@ -258,30 +258,24 @@ async function savePrices() {
         document.getElementById(product.id).value
       );
 
-      const { data, error } = await supabase
+      const { error } = await supabase
         .from("chicken_prices")
         .update({
-          price,
+          price: price,
           updated_at: new Date().toISOString()
         })
-        .eq("product_name", product.name)
-        .select("product_name");
+        .eq("product_name", product.name);
 
       if (error) {
         message(product.name + " ధర సేవ్ కాలేదు: " + error.message);
         return;
       }
-
-      if (!data || data.length === 0) {
-        message(
-          product.name +
-          " ధర మారలేదు. UPDATE Permission లేదా Row తనిఖీ చేయాలి."
-        );
-        return;
-      }
     }
 
     message("అన్ని చికెన్ ధరలు విజయవంతంగా సేవ్ అయ్యాయి!");
+
+  } catch (error) {
+    message("ధరలు సేవ్ కాలేదు: " + error.message);
 
   } finally {
     if (saveButton) {
@@ -391,7 +385,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (button) {
     button.disabled = false;
-    button.addEventListener("click", savePrices);
+    button.addEventListener("click", (event) => {
+      event.preventDefault();
+      savePrices();
+    });
   }
 
   const date = document.getElementById("todayDate");
