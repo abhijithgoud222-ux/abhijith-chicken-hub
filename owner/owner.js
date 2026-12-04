@@ -105,16 +105,27 @@ function createLoginForm() {
     .addEventListener("click", loginOwner);
 }
 
-async function checkOwner() {
-  const { data: { session }, error: sessionError } =
-    await supabase.auth.getSession();
+async function logoutOwner() {
+  const button = document.getElementById("ownerLogout");
 
-  if (sessionError || !session) {
-    document.getElementById("ownerLogout")?.remove();
-    createLoginForm();
-    message("దయచేసి Owner Login చేయండి.");
+  if (button) {
+    button.disabled = true;
+    button.textContent = "Logging out...";
+  }
+
+  const { error } = await supabase.auth.signOut();
+
+  if (error) {
+    message("Logout కాలేదు: " + error.message);
+    if (button) {
+      button.disabled = false;
+      button.textContent = "Logout";
+    }
     return;
   }
+
+  window.location.replace("https://abhijithchickenhub.in/");
+}
 
   const { data: profile, error } = await supabase
     .from("owner_profiles")
