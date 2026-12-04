@@ -13,13 +13,16 @@ const products = [
   { id: "boneless", name: "Boneless Chicken" }
 ];
 
+// MESSAGE
 function message(text) {
   let box = document.getElementById("ownerMessage");
 
   if (!box) {
     box = document.createElement("p");
     box.id = "ownerMessage";
-    box.style.cssText = "padding:12px;margin:12px 0;font-weight:bold;";
+    box.style.cssText =
+      "padding:12px;margin:12px 0;font-weight:bold;";
+
     const header = document.querySelector(".header");
 
     if (header) header.after(box);
@@ -29,6 +32,7 @@ function message(text) {
   box.textContent = text;
 }
 
+// LOGOUT BUTTON
 function addLogoutButton() {
   let button = document.getElementById("ownerLogout");
 
@@ -37,21 +41,26 @@ function addLogoutButton() {
     button.id = "ownerLogout";
     button.textContent = "Logout";
 
+    button.style.cssText = `
+      display:block;
+      background:#b42318;
+      color:white;
+      padding:14px 25px;
+      border:0;
+      border-radius:10px;
+      margin:15px 0;
+      font-size:18px;
+      font-weight:bold;
+      cursor:pointer;
+    `;
+
     const header = document.querySelector(".header");
+
     if (header) header.appendChild(button);
     else document.body.prepend(button);
   }
 
   button.onclick = logoutOwner;
-}
-
-  const header = document.querySelector(".header");
-
-if (header) header.appendChild(button);
-else document.body.prepend(button);
-
-if (header) header.appendChild(button);
-else document.body.prepend(button);
 }
 
 // LOGOUT
@@ -72,13 +81,15 @@ async function logoutOwner() {
       button.disabled = false;
       button.textContent = "Logout";
     }
+
     return;
   }
 
+  // Owner page నుండి Main Websiteకి వెళ్లాలి
   window.location.replace("https://abhijithchickenhub.in/");
 }
 
-// OWNER LOGIN FORM
+// LOGIN FORM
 function createLoginForm() {
   if (document.getElementById("ownerLogin")) return;
 
@@ -104,8 +115,10 @@ function createLoginForm() {
 
 // CHECK OWNER
 async function checkOwner() {
-  const { data: { session }, error: sessionError } =
-    await supabase.auth.getSession();
+  const {
+    data: { session },
+    error: sessionError
+  } = await supabase.auth.getSession();
 
   if (sessionError || !session) {
     document.getElementById("ownerLogout")?.remove();
@@ -122,8 +135,10 @@ async function checkOwner() {
 
   if (error || !profile || profile.role !== "owner") {
     await supabase.auth.signOut();
+
     document.getElementById("ownerLogout")?.remove();
     createLoginForm();
+
     message("Owner Permission లేదు. Owner Accountతో Login చేయండి.");
     return;
   }
@@ -139,8 +154,11 @@ async function checkOwner() {
 
 // LOGIN
 async function loginOwner() {
-  const email = document.getElementById("ownerEmail").value.trim();
-  const password = document.getElementById("ownerPassword").value;
+  const email =
+    document.getElementById("ownerEmail")?.value.trim();
+
+  const password =
+    document.getElementById("ownerPassword")?.value;
 
   if (!email || !password) {
     message("Email, Password నమోదు చేయండి.");
@@ -177,10 +195,15 @@ async function loadPrices() {
   }
 
   products.forEach(product => {
-    const row = data.find(item => item.product_name === product.name);
+    const row = data.find(
+      item => item.product_name === product.name
+    );
+
     const input = document.getElementById(product.id);
 
-    if (input && row) input.value = row.price;
+    if (input && row) {
+      input.value = row.price;
+    }
   });
 
   message("ధరలు విజయవంతంగా లోడ్ అయ్యాయి.");
@@ -188,7 +211,9 @@ async function loadPrices() {
 
 // SAVE PRICES
 async function savePrices() {
-  const { data: { session } } = await supabase.auth.getSession();
+  const {
+    data: { session }
+  } = await supabase.auth.getSession();
 
   if (!session) {
     message("ముందుగా Owner Login చేయండి.");
@@ -211,7 +236,7 @@ async function savePrices() {
 
     if (
       !input ||
-      input.value === "" ||
+      input.value.trim() === "" ||
       !Number.isFinite(Number(input.value)) ||
       Number(input.value) <= 0
     ) {
@@ -220,28 +245,50 @@ async function savePrices() {
     }
   }
 
-  for (const product of products) {
-    const price = Number(document.getElementById(product.id).value);
+  const saveButton = document.querySelector(".save-button");
 
-    const { data, error } = await supabase
-      .from("chicken_prices")
-      .update({
-        price,
-        updated_at: new Date().toISOString()
-      })
-      .eq("product_name", product.name)
-      .select("product_name");
-
-    if (error || !data || data.length === 0) {
-      message(
-        product.name + " ధర సేవ్ కాలేదు. " +
-        (error?.message || "Row లేదా Permission తనిఖీ చేయండి.")
-      );
-      return;
-    }
+  if (saveButton) {
+    saveButton.disabled = true;
+    saveButton.textContent = "Saving...";
   }
 
-  message("అన్ని చికెన్ ధరలు విజయవంతంగా సేవ్ అయ్యాయి!");
+  try {
+    for (const product of products) {
+      const price = Number(
+        document.getElementById(product.id).value
+      );
+
+      const { data, error } = await supabase
+        .from("chicken_prices")
+        .update({
+          price,
+          updated_at: new Date().toISOString()
+        })
+        .eq("product_name", product.name)
+        .select("product_name");
+
+      if (error) {
+        message(product.name + " ధర సేవ్ కాలేదు: " + error.message);
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        message(
+          product.name +
+          " ధర మారలేదు. UPDATE Permission లేదా Row తనిఖీ చేయాలి."
+        );
+        return;
+      }
+    }
+
+    message("అన్ని చికెన్ ధరలు విజయవంతంగా సేవ్ అయ్యాయి!");
+
+  } finally {
+    if (saveButton) {
+      saveButton.disabled = false;
+      saveButton.textContent = "Save Prices";
+    }
+  }
 }
 
 // DISPLAY ORDERS
@@ -303,12 +350,15 @@ async function loadOrders() {
 
   if (error) {
     if (todayContainer) {
-      todayContainer.textContent = "ఆర్డర్లు లోడ్ కాలేదు: " + error.message;
+      todayContainer.textContent =
+        "ఆర్డర్లు లోడ్ కాలేదు: " + error.message;
     }
 
     if (historyContainer) {
-      historyContainer.textContent = "ఆర్డర్లు లోడ్ కాలేదు.";
+      historyContainer.textContent =
+        "ఆర్డర్లు లోడ్ కాలేదు: " + error.message;
     }
+
     return;
   }
 
