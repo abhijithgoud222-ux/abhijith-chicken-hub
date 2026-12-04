@@ -9,60 +9,21 @@
 
 <style>
 *{box-sizing:border-box}
-body{
-  margin:0;
-  padding:16px;
-  font-family:Arial,sans-serif;
-  background:#f1f7f3;
-  color:#17352a;
-}
+body{margin:0;padding:16px;font-family:Arial,sans-serif;background:#f1f7f3;color:#17352a}
 .container{max-width:600px;margin:auto}
-.header{
-  background:#065f46;
-  color:white;
-  padding:22px;
-  border-radius:15px;
-  text-align:center;
-}
-.card{
-  background:white;
-  padding:18px;
-  margin-top:16px;
-  border-radius:14px;
-  box-shadow:0 3px 12px #0000000d;
-}
-input{
-  width:100%;
-  padding:13px;
-  margin:8px 0;
-  border:1px solid #ccd9d0;
-  border-radius:8px;
-  font-size:16px;
-}
-button{
-  width:100%;
-  padding:13px;
-  margin-top:10px;
-  border:0;
-  border-radius:9px;
-  background:#08734f;
-  color:white;
-  font-size:16px;
-  font-weight:bold;
-}
+.header{background:#065f46;color:white;padding:22px;border-radius:15px;text-align:center}
+.card{background:white;padding:18px;margin-top:16px;border-radius:14px;box-shadow:0 3px 12px #0000000d}
+input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd9d0;border-radius:8px;font-size:16px}
+button{width:100%;padding:13px;margin-top:10px;border:0;border-radius:9px;background:#08734f;color:white;font-size:16px;font-weight:bold}
 button:disabled{opacity:.5}
 .logout{background:#b42318}
-.order{
-  border:1px solid #dce9df;
-  padding:14px;
-  margin-top:12px;
-  border-radius:10px;
-}
+.order{border:1px solid #dce9df;padding:14px;margin-top:12px;border-radius:10px}
 .order p{margin:8px 0;overflow-wrap:anywhere}
 .status{color:#08734f;font-weight:bold}
 #dashboard{display:none}
 #message{font-weight:bold;overflow-wrap:anywhere}
-.small{font-size:13px;color:#64756b}
+.small{font-size:13px;color:#64756b;line-height:1.5}
+.map-button{display:block;text-align:center;text-decoration:none;background:#e0f2fe;color:#075985;padding:12px;border-radius:9px;margin-top:10px;font-weight:bold}
 </style>
 </head>
 
@@ -76,10 +37,8 @@ button:disabled{opacity:.5}
 
 <section class="card" id="loginSection">
   <h3>Delivery Boy Login</h3>
-  <input id="email" type="email"
-    placeholder="Email Address">
-  <input id="password" type="password"
-    placeholder="Password">
+  <input id="email" type="email" placeholder="Email Address">
+  <input id="password" type="password" placeholder="Password">
   <button id="loginButton">Login</button>
   <p id="loginMessage"></p>
 </section>
@@ -89,9 +48,7 @@ button:disabled{opacity:.5}
     <h3>Welcome, <span id="agentName"></span></h3>
     <p id="agentPhone"></p>
     <button id="locationButton">📍 Start Live Location</button>
-    <p id="locationMessage" class="small">
-      GPS ఇంకా ప్రారంభం కాలేదు.
-    </p>
+    <p id="locationMessage" class="small">GPS ఇంకా ప్రారంభం కాలేదు.</p>
     <button class="logout" id="logoutButton">Logout</button>
   </div>
 
@@ -170,7 +127,42 @@ async function login(){
   }
 }
 
+// CUSTOMER MAP LINK
+function getCustomerMapUrl(order){
+  if(
+    Number.isFinite(Number(order.latitude)) &&
+    order.latitude !== null &&
+    order.longitude !== null
+  ){
+    return "https://www.google.com/maps/dir/?api=1&destination=" +
+      encodeURIComponent(order.latitude + "," + order.longitude);
+  }
+
+  if(order.maps_url){
+    try{
+      const url = new URL(order.maps_url);
+      if(url.protocol === "https:" &&
+         (url.hostname === "www.google.com" ||
+          url.hostname === "maps.google.com" ||
+          url.hostname === "google.com")){
+        return url.href;
+      }
+    }catch(error){
+      console.warn("Invalid customer maps URL");
+    }
+  }
+
+  if(order.address){
+    return "https://www.google.com/maps/search/?api=1&query=" +
+      encodeURIComponent(order.address);
+  }
+
+  return null;
+}
+
 async function loadOrders(){
+  if(!agent) return;
+
   const box = el("orders");
   box.textContent = "ఆర్డర్లు లోడ్ అవుతున్నాయి...";
 
@@ -194,7 +186,7 @@ async function loadOrders(){
 
   const {data:orders,error:orderError} = await supabase
     .from("customer_orders")
-    .select("id,order_number,customer_name,customer_phone,quantity,total_amount,fulfilment,address,status")
+    .select("id,order_number,customer_name,customer_phone,quantity,total_amount,fulfilment,address,status,latitude,longitude,maps_url")
     .in("id",orderIds);
 
   if(orderError){
@@ -227,6 +219,27 @@ async function loadOrders(){
       p.textContent = value;
       card.appendChild(p);
     });
+
+    // CUSTOMER LOCATION MAP BUTTON
+    if(order.fulfilment === "Home Delivery"){
+      const mapUrl = getCustomerMapUrl(order);
+
+      if(mapUrl){
+        const mapLink = document.createElement("a");
+        mapLink.className = "map-button";
+        mapLink.href = mapUrl;
+        mapLink.target = "_blank";
+        mapLink.rel = "noopener";
+        mapLink.textContent = "📍 Navigate to Customer Location";
+        card.appendChild(mapLink);
+      }else{
+        const noMap = document.createElement("p");
+        noMap.className = "small";
+        noMap.textContent =
+          "Customer GPS Location ఇవ్వలేదు. చిరునామా ఆధారంగా వెతకండి.";
+        card.appendChild(noMap);
+      }
+    }
 
     const statusSelect = document.createElement("select");
     statusSelect.style.cssText =
@@ -269,6 +282,10 @@ async function loadOrders(){
       if(error){
         alert("Status మార్చలేదు: " + error.message);
       } else {
+        if(newStatus === "Out for Delivery"){
+          startLocation();
+        }
+
         alert("Order Status Updated!");
         await loadOrders();
       }
@@ -281,7 +298,10 @@ async function loadOrders(){
   });
 }
 
+// DELIVERY BOY LIVE GPS
 async function startLocation(){
+  if(!agent) return;
+
   if(!navigator.geolocation){
     el("locationMessage").textContent =
       "ఈ బ్రౌజర్ GPSకు మద్దతు ఇవ్వడం లేదు.";
