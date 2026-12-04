@@ -47,6 +47,9 @@ function addLogoutButton() {
 
   const header = document.querySelector(".header");
 
+if (header) header.appendChild(button);
+else document.body.prepend(button);
+
   if (header) header.appendChild(button);
   else document.body.prepend(button);
 }
