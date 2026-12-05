@@ -16,8 +16,10 @@ const products = [
 ];
 
 let ownerVerified = false;
+let ownerUserId = null;
 let realtimeChannel = null;
 let refreshTimer = null;
+let loadingOrders = false;
 
 function message(text) {
   let box = document.getElementById("ownerMessage");
@@ -25,13 +27,44 @@ function message(text) {
   if (!box) {
     box = document.createElement("p");
     box.id = "ownerMessage";
-    box.style.cssText = "padding:12px;margin:12px 0;font-weight:bold;";
+    box.style.cssText =
+      "padding:12px;margin:12px 0;font-weight:bold;overflow-wrap:anywhere;";
+
     const header = document.querySelector(".header");
     if (header) header.after(box);
     else document.body.prepend(box);
   }
 
   box.textContent = text;
+}
+
+function showOwnerIdentity(session) {
+  let box = document.getElementById("ownerIdentity");
+
+  if (!box) {
+    box = document.createElement("section");
+    box.id = "ownerIdentity";
+    box.style.cssText =
+      "background:#e8f5e9;padding:12px;margin:12px 0;border-radius:10px;overflow-wrap:anywhere;";
+
+    const header = document.querySelector(".header");
+    if (header) header.after(box);
+    else document.body.prepend(box);
+  }
+
+  box.replaceChildren();
+
+  const heading = document.createElement("strong");
+  heading.textContent = "Owner Login Details";
+  box.appendChild(heading);
+
+  const id = document.createElement("p");
+  id.textContent = "User ID: " + session.user.id;
+  box.appendChild(id);
+
+  const email = document.createElement("p");
+  email.textContent = "Email: " + (session.user.email || "Not available");
+  box.appendChild(email);
 }
 
 function addLogoutButton() {
@@ -70,17 +103,23 @@ async function logoutOwner() {
     realtimeChannel = null;
   }
 
+  clearTimeout(refreshTimer);
+
   const { error } = await supabase.auth.signOut();
 
   if (error) {
     message("Logout కాలేదు: " + error.message);
+
     if (button) {
       button.disabled = false;
       button.textContent = "Logout";
     }
+
     return;
   }
 
+  ownerVerified = false;
+  ownerUserId = null;
   window.location.replace("https://abhijithchickenhub.in/");
 }
 
@@ -91,19 +130,32 @@ function createLoginForm() {
   section.className = "dashboard-card";
   section.id = "ownerLogin";
 
-  section.innerHTML = `
-    <h3>Owner Login</h3>
-    <input id="ownerEmail" type="email" placeholder="Owner Email">
-    <input id="ownerPassword" type="password" placeholder="Password">
-    <button id="ownerLoginButton" type="button">Login</button>
-  `;
+  const heading = document.createElement("h3");
+  heading.textContent = "Owner Login";
+
+  const email = document.createElement("input");
+  email.id = "ownerEmail";
+  email.type = "email";
+  email.placeholder = "Owner Email";
+  email.autocomplete = "username";
+
+  const password = document.createElement("input");
+  password.id = "ownerPassword";
+  password.type = "password";
+  password.placeholder = "Password";
+  password.autocomplete = "current-password";
+
+  const button = document.createElement("button");
+  button.id = "ownerLoginButton";
+  button.type = "button";
+  button.textContent = "Login";
+  button.addEventListener("click", loginOwner);
+
+  section.append(heading, email, password, button);
 
   const header = document.querySelector(".header");
   if (header) header.after(section);
   else document.body.prepend(section);
-
-  document.getElementById("ownerLoginButton")
-    .addEventListener("click", loginOwner);
 }
 
 async function checkOwner() {
@@ -113,9 +165,11 @@ async function checkOwner() {
   } = await supabase.auth.getSession();
 
   ownerVerified = false;
+  ownerUserId = null;
 
   if (sessionError || !session) {
     document.getElementById("ownerLogout")?.remove();
+    document.getElementById("ownerIdentity")?.remove();
     createLoginForm();
     message("దయచేసి Owner Login చేయండి.");
     return;
@@ -129,16 +183,25 @@ async function checkOwner() {
 
   if (error || !profile || profile.role !== "owner") {
     await supabase.auth.signOut();
+
     document.getElementById("ownerLogout")?.remove();
+    document.getElementById("ownerIdentity")?.remove();
+
     createLoginForm();
-    message("Owner Permission లేదు. Owner Accountతో Login చేయండి.");
+    message(
+      "Owner Permission తనిఖీ విఫలమైంది: " +
+      (error?.message || "ఈ Accountకు Owner Role లేదు.")
+    );
     return;
   }
 
   ownerVerified = true;
+  ownerUserId = session.user.id;
 
   document.getElementById("ownerLogin")?.remove();
+
   addLogoutButton();
+  showOwnerIdentity(session);
 
   message("Owner Login Successful");
 
@@ -264,11 +327,13 @@ function addActionButton(parent, text, color, callback) {
   const button = document.createElement("button");
   button.type = "button";
   button.textContent = text;
+
   button.style.cssText = `
     display:block;width:100%;padding:12px;margin-top:8px;
     border:0;border-radius:8px;color:white;
     background:${color};font-weight:bold;cursor:pointer;
   `;
+
   button.addEventListener("click", () => callback(button));
   parent.appendChild(button);
 }
@@ -279,11 +344,11 @@ async function updateOrderStatus(order, newStatus, button) {
     return;
   }
 
-  const confirmText = newStatus === "Cancelled"
-    ? "ఈ ఆర్డర్‌ను Cancel చేయాలనుకుంటున్నారా?"
-    : "Order Status " + newStatus + " గా మార్చాలా?";
-
-  if (!window.confirm(confirmText)) return;
+  if (!window.confirm(
+    newStatus === "Cancelled"
+      ? "ఈ ఆర్డర్‌ను Cancel చేయాలనుకుంటున్నారా?"
+      : "Order Status " + newStatus + " గా మార్చాలా?"
+  )) return;
 
   button.disabled = true;
   button.textContent = "Updating...";
@@ -301,12 +366,13 @@ async function updateOrderStatus(order, newStatus, button) {
 
     if (!data) {
       throw new Error(
-        "Order Update కాలేదు. Owner UPDATE/SELECT RLS Permission తనిఖీ చేయండి."
+        "Update చేయడానికి అనుమతి లేదు లేదా Shop Membership లేదు. " +
+        "User ID మరియు RLS Permission తనిఖీ చేయాలి."
       );
     }
 
     message(
-      "✅ " + order.order_number + " Status: " + newStatus
+      "✅ " + order.order_number + " Status: " + data.status
     );
 
     await loadOrders();
@@ -378,7 +444,9 @@ function showOrderList(element, orders) {
 }
 
 async function loadOrders() {
-  if (!ownerVerified) return;
+  if (!ownerVerified || loadingOrders) return;
+
+  loadingOrders = true;
 
   const todayContainer = document.getElementById("orders");
   const historyContainer = document.getElementById("orderHistory");
@@ -386,35 +454,48 @@ async function loadOrders() {
   if (todayContainer) todayContainer.textContent = "ఆర్డర్లు లోడ్ అవుతున్నాయి...";
   if (historyContainer) historyContainer.textContent = "పాత ఆర్డర్లు లోడ్ అవుతున్నాయి...";
 
-  const { data, error } = await supabase
-    .from("customer_orders")
-    .select("*")
-    .eq("shop_id", SHOP_ID)
-    .order("created_at", { ascending: false });
+  try {
+    const { data, error } = await supabase
+      .from("customer_orders")
+      .select("*")
+      .eq("shop_id", SHOP_ID)
+      .order("created_at", { ascending: false });
 
-  if (error) {
-    if (todayContainer) todayContainer.textContent = "ఆర్డర్లు లోడ్ కాలేదు: " + error.message;
-    if (historyContainer) historyContainer.textContent = "ఆర్డర్లు లోడ్ కాలేదు: " + error.message;
-    return;
+    if (error) throw error;
+
+    const now = new Date();
+
+    const indiaDate = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Kolkata",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }).format(now);
+
+    const todaysOrders = (data || []).filter(order => {
+      const orderDate = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Kolkata",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).format(new Date(order.created_at));
+
+      return orderDate === indiaDate;
+    });
+
+    showOrderList(todayContainer, todaysOrders);
+    showOrderList(historyContainer, data || []);
+  } catch (error) {
+    if (todayContainer) {
+      todayContainer.textContent = "ఆర్డర్లు లోడ్ కాలేదు: " + error.message;
+    }
+
+    if (historyContainer) {
+      historyContainer.textContent = "ఆర్డర్లు లోడ్ కాలేదు: " + error.message;
+    }
+  } finally {
+    loadingOrders = false;
   }
-
-  const now = new Date();
-
-  const start = new Date(
-    now.getFullYear(), now.getMonth(), now.getDate()
-  );
-
-  const end = new Date(
-    now.getFullYear(), now.getMonth(), now.getDate() + 1
-  );
-
-  const todaysOrders = (data || []).filter(order => {
-    const date = new Date(order.created_at);
-    return date >= start && date < end;
-  });
-
-  showOrderList(todayContainer, todaysOrders);
-  showOrderList(historyContainer, data || []);
 }
 
 function startOrderRealtime() {
@@ -435,12 +516,14 @@ function startOrderRealtime() {
       },
       () => {
         clearTimeout(refreshTimer);
-        refreshTimer = setTimeout(() => loadOrders(), 500);
+        refreshTimer = setTimeout(() => loadOrders(), 700);
       }
     )
     .subscribe(status => {
       if (status === "SUBSCRIBED") {
         message("✅ Owner Orders Realtime Connected");
+      } else if (status === "CHANNEL_ERROR") {
+        message("Realtime Connection Error. Manual Refresh ఉపయోగించండి.");
       }
     });
 }
