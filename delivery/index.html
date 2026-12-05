@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="te">
 <head>
@@ -38,6 +39,7 @@ button:disabled{opacity:.48;cursor:not-allowed}
 </head>
 <body>
 <div class="container">
+
 <header class="header">
 <h2>🐔 Abhijith Chicken Hub</h2>
 <div>Delivery Partner Panel</div>
@@ -52,31 +54,44 @@ button:disabled{opacity:.48;cursor:not-allowed}
 </section>
 
 <main id="dashboard">
+
 <section class="card">
 <div class="topline">
 <h3>Welcome, <span id="agentName"></span></h3>
 <span id="availabilityBadge" class="status">Offline</span>
 </div>
+
 <p id="agentPhone" class="small"></p>
+
 <div class="grid">
 <button id="onlineButton">Go Online</button>
 <button id="offlineButton" class="danger">Go Offline</button>
 </div>
+
 <p id="locationMessage" class="small" aria-live="polite">GPS ఇంకా ప్రారంభం కాలేదు.</p>
 <p id="availabilityMessage" class="message" aria-live="polite"></p>
+
 <button id="logoutButton" class="secondary">Logout</button>
 </section>
 
 <section class="card">
 <h3>My Assigned Orders</h3>
-<p class="small">Onlineలో ఉన్నప్పుడు కొత్త Ready Home Delivery Orders ఆటోమేటిక్‌గా వెతుకుతాం. గరిష్ఠంగా 3 Active Orders. GPS అవసరం.</p>
+
+<p class="small">
+Onlineలో ఉన్నప్పుడు కొత్త Ready Home Delivery Orders ఆటోమేటిక్‌గా వెతుకుతాం.
+గరిష్ఠంగా 3 Active Orders. GPS అవసరం.
+</p>
+
 <button id="assignButton">📍 Find Nearest Ready Order (Manual)</button>
 <button id="refreshButton" class="secondary">Refresh Orders</button>
+
 <p id="ordersMessage" class="small" aria-live="polite"></p>
 <div id="orders">ఆర్డర్లు లోడ్ అవుతున్నాయి...</div>
 </section>
+
 </main>
 </div>
-<script type="module" src="./delivery.js?v=1"></script>
+
+<script type="module" src="./delivery.js?v=2"></script>
 </body>
 </html>
