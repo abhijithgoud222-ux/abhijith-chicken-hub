@@ -559,3 +559,73 @@ function renderOrders() {
     box.appendChild(card);
   });
   updateOrderAges();
+  
+}
+
+// Login button
+$("loginButton").addEventListener("click", login);
+
+// Online button
+$("onlineButton").addEventListener("click", () => {
+  setOnline(true);
+});
+
+// Offline button
+$("offlineButton").addEventListener("click", () => {
+  setOnline(false);
+});
+
+// Find nearest order
+$("assignButton").addEventListener("click", assignNearest);
+
+// Refresh orders
+$("refreshButton").addEventListener("click", loadOrders);
+
+// Logout button
+$("logoutButton").addEventListener("click", async () => {
+  try {
+    stopAutoAssignment();
+    stopOrderUpdates();
+    stopGps();
+
+    await supabase.auth.signOut();
+
+    agent = null;
+    currentOrders = [];
+    isOnline = false;
+
+    showDashboard(false);
+    say("loginMessage", "మీరు Logout అయ్యారు.");
+    say("availabilityMessage", "");
+    say("ordersMessage", "");
+
+  } catch (e) {
+    alert("Logout సమస్య: " + e.message);
+  }
+});
+
+// Restore existing login session
+async function restoreSession() {
+  try {
+    const { data, error } = await supabase.auth.getSession();
+
+    if (error) throw error;
+
+    if (data.session && data.session.user) {
+      await loadAgent(data.session.user.id);
+      showDashboard(true);
+      await loadOrders();
+      startOrderUpdates();
+
+      if (agent.is_available) {
+        await startGps();
+        startAutoAssignment();
+      }
+    }
+  } catch (e) {
+    console.error("Session Restore Error:", e.message);
+    say("loginMessage", "మళ్లీ Login చేయండి: " + e.message);
+  }
+}
+
+restoreSession();
