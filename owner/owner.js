@@ -38,34 +38,6 @@ function message(text) {
   box.textContent = text;
 }
 
-function showOwnerIdentity(session) {
-  let box = document.getElementById("ownerIdentity");
-
-  if (!box) {
-    box = document.createElement("section");
-    box.id = "ownerIdentity";
-    box.style.cssText =
-      "background:#e8f5e9;padding:12px;margin:12px 0;border-radius:10px;overflow-wrap:anywhere;";
-
-    const header = document.querySelector(".header");
-    if (header) header.after(box);
-    else document.body.prepend(box);
-  }
-
-  box.replaceChildren();
-
-  const heading = document.createElement("strong");
-  heading.textContent = "Owner Login Details";
-  box.appendChild(heading);
-
-  const id = document.createElement("p");
-  id.textContent = "User ID: " + session.user.id;
-  box.appendChild(id);
-
-  const email = document.createElement("p");
-  email.textContent = "Email: " + (session.user.email || "Not available");
-  box.appendChild(email);
-}
 
 function addLogoutButton() {
   let button = document.getElementById("ownerLogout");
@@ -169,7 +141,6 @@ async function checkOwner() {
 
   if (sessionError || !session) {
     document.getElementById("ownerLogout")?.remove();
-    document.getElementById("ownerIdentity")?.remove();
     createLoginForm();
     message("దయచేసి Owner Login చేయండి.");
     return;
@@ -185,7 +156,6 @@ async function checkOwner() {
     await supabase.auth.signOut();
 
     document.getElementById("ownerLogout")?.remove();
-    document.getElementById("ownerIdentity")?.remove();
 
     createLoginForm();
     message(
@@ -201,7 +171,6 @@ async function checkOwner() {
   document.getElementById("ownerLogin")?.remove();
 
   addLogoutButton();
-  showOwnerIdentity(session);
 
   message("Owner Login Successful");
 
@@ -371,9 +340,7 @@ async function updateOrderStatus(order, newStatus, button) {
       );
     }
 
-    message(
-      "✅ " + order.order_number + " Status: " + data.status
-    );
+    message("✅ Order Status Updated Successfully");
 
     await loadOrders();
   } catch (error) {
