@@ -629,3 +629,99 @@ async function restoreSession() {
 }
 
 restoreSession();
+
+
+// Close renderOrders() function
+}
+
+// Login button connection
+$("loginButton").addEventListener("click", login);
+
+$("password").addEventListener("keydown", event => {
+  if (event.key === "Enter") login();
+});
+
+// Dashboard button connections
+$("onlineButton").addEventListener("click", () => setOnline(true));
+$("offlineButton").addEventListener("click", () => setOnline(false));
+$("assignButton").addEventListener("click", assignNearest);
+$("refreshButton").addEventListener("click", loadOrders);
+
+// Logout
+async function logout() {
+  try {
+    if (currentOrders.some(item => activeStatus(item.status))) {
+      alert("Active Orders ఉన్నప్పుడు Logout చేయలేరు. ముందుగా వాటిని పూర్తి చేయండి.");
+      return;
+    }
+
+    stopAutoAssignment();
+    stopOrderUpdates();
+    stopGps();
+
+    if (isOnline) {
+      await callRpc("agent_set_availability", { p_is_available: false });
+    }
+
+    await supabase.auth.signOut();
+
+    agent = null;
+    currentOrders = [];
+    isOnline = false;
+    showDashboard(false);
+    say("loginMessage", "Logout విజయవంతమైంది.");
+  } catch (error) {
+    alert("Logout సమస్య: " + error.message);
+  }
+}
+
+$("logoutButton").addEventListener("click", logout);
+
+// Restore a previously authenticated session when the page opens
+async function restoreSession() {
+  try {
+    const { data, error } = await supabase.auth.getSession();
+    if (error) throw error;
+
+    if (!data.session || !data.session.user) {
+      showDashboard(false);
+      return;
+    }
+
+    await loadAgent(data.session.user.id);
+    showDashboard(true);
+    await loadOrders();
+    startOrderUpdates();
+
+    if (agent && agent.is_available) {
+      await startGps();
+      startAutoAssignment();
+    }
+
+    say("availabilityMessage", "మునుపటి Login తిరిగి ప్రారంభమైంది.");
+  } catch (error) {
+    console.error("Session restore error:", error);
+    agent = null;
+    showDashboard(false);
+    say("loginMessage", "Session సమస్య: " + error.message);
+  }
+}
+
+// Keep the screen in sync when Supabase signs the user out
+supabase.auth.onAuthStateChange(event => {
+  if (event === "SIGNED_OUT") {
+    stopAutoAssignment();
+    stopOrderUpdates();
+    stopGps();
+    agent = null;
+    currentOrders = [];
+    isOnline = false;
+    showDashboard(false);
+  }
+});
+
+// Update order age text every minute
+setInterval(updateOrderAges, 60000);
+
+// Start the app
+restoreSession();
