@@ -1,0 +1,230 @@
+
+<!doctype html>
+<html lang="te">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#064e3b">
+<title>Abhijith Chicken Hub | Delivery Partner</title>
+
+<style>
+:root{
+  --green:#065f46;
+  --green2:#08734f;
+  --bg:#f2f7f4;
+  --ink:#17352a;
+  --muted:#64756b;
+  --line:#dce9df;
+  --red:#b42318;
+  --blue:#075985;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;padding:12px;
+  font-family:Arial,sans-serif;
+  background:var(--bg);color:var(--ink)
+}
+.container{max-width:680px;margin:auto}
+.header{
+  background:linear-gradient(135deg,#064e3b,#08734f);
+  color:white;padding:20px;border-radius:16px;
+  text-align:center
+}
+.card{
+  background:white;padding:16px;margin-top:13px;
+  border-radius:14px;
+  box-shadow:0 3px 12px #0000000b
+}
+h2,h3,h4{margin-top:0}
+input,select,textarea{
+  width:100%;padding:13px;margin:7px 0;
+  border:1px solid #ccd9d0;border-radius:9px;
+  font-size:16px;background:white;color:var(--ink)
+}
+button{
+  width:100%;padding:13px;margin-top:9px;
+  border:0;border-radius:9px;
+  background:var(--green2);color:white;
+  font-size:15px;font-weight:700;cursor:pointer
+}
+button:disabled{opacity:.48;cursor:not-allowed}
+.secondary{background:#e5f2eb;color:var(--green)}
+.danger{background:var(--red)}
+.blue{background:var(--blue)}
+.small{font-size:13px;color:var(--muted);line-height:1.5}
+.message{font-weight:700;overflow-wrap:anywhere;line-height:1.5}
+.order{
+  border:1px solid var(--line);
+  padding:14px;margin-top:12px;border-radius:12px
+}
+.order p{margin:7px 0;overflow-wrap:anywhere}
+.status{
+  display:inline-block;padding:5px 9px;
+  border-radius:20px;background:#e5f2eb;
+  color:var(--green);font-weight:700;font-size:13px
+}
+.map{
+  display:block;text-align:center;text-decoration:none;
+  background:#e0f2fe;color:var(--blue);
+  padding:12px;border-radius:9px;margin-top:10px;
+  font-weight:bold
+}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid button{margin-top:6px}
+#dashboard{display:none}
+.topline{
+  display:flex;align-items:center;
+  justify-content:space-between;gap:8px;flex-wrap:wrap
+}
+.order-time{
+  background:#f0fdf4;border:1px solid #bbf7d0;
+  padding:10px;border-radius:9px;margin:10px 0
+}
+.order-time p{margin:4px 0}
+.order-age{font-weight:700;color:#08734f}
+.amount-warning{color:#b42318;font-weight:700}
+.section-title{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.old-panel{display:none}
+.date-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tab-button{background:#e5f2eb;color:var(--green)}
+.tab-button.active{background:var(--green);color:white}
+.empty{
+  text-align:center;padding:24px 12px;
+  color:var(--muted);background:#f8faf9;
+  border-radius:10px;margin-top:12px
+}
+#oldOrders{min-height:50px}
+@media(max-width:420px){
+  body{padding:9px}
+  .card{padding:13px}
+  .grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header class="header">
+  <h2>🐔 Abhijith Chicken Hub</h2>
+  <div>Delivery Partner Panel</div>
+</header>
+
+<!-- LOGIN -->
+<section class="card" id="loginSection">
+  <h3>Delivery Boy Login</h3>
+  <input id="email" type="email" autocomplete="username"
+         placeholder="Email Address">
+  <input id="password" type="password"
+         autocomplete="current-password"
+         placeholder="Password">
+  <button id="loginButton">Login</button>
+  <p id="loginMessage" class="message" aria-live="polite"></p>
+</section>
+
+<!-- DASHBOARD -->
+<main id="dashboard">
+
+  <!-- AGENT DETAILS -->
+  <section class="card">
+    <div class="topline">
+      <h3>Welcome, <span id="agentName"></span></h3>
+      <span id="availabilityBadge" class="status">Offline</span>
+    </div>
+
+    <p id="agentPhone" class="small"></p>
+
+    <div class="grid">
+      <button id="onlineButton">Go Online</button>
+      <button id="offlineButton" class="danger">Go Offline</button>
+    </div>
+
+    <p id="locationMessage" class="small">
+      GPS ఇంకా ప్రారంభం కాలేదు.
+    </p>
+    <p id="availabilityMessage" class="message"></p>
+
+    <button id="logoutButton" class="secondary">Logout</button>
+  </section>
+
+  <!-- ACTIVE ORDERS -->
+  <section class="card">
+    <div class="section-title">
+      <h3>📦 Active Orders</h3>
+      <span class="status">Pending</span>
+    </div>
+
+    <p class="small">
+      ఇంకా డెలివరీ పూర్తి కాని ఆర్డర్లు మాత్రమే ఇక్కడ కనిపిస్తాయి.
+    </p>
+
+    <button id="assignButton">
+      📍 Find Nearest Ready Order
+    </button>
+
+    <button id="refreshButton" class="secondary">
+      Refresh Orders
+    </button>
+
+    <p id="ordersMessage" class="small" aria-live="polite"></p>
+
+    <div id="orders">
+      ఆర్డర్లు లోడ్ అవుతున్నాయి...
+    </div>
+  </section>
+
+  <!-- OLD ORDERS -->
+  <section class="card">
+    <button id="oldOrdersToggle" class="secondary">
+      📅 Old Orders / Order History
+    </button>
+
+    <div id="oldOrdersPanel" class="old-panel">
+
+      <h3>📚 Old Orders</h3>
+
+      <p class="small">
+        పూర్తయినవి, క్యాన్సిల్ అయినవి, Failed Delivery
+        ఆర్డర్లు ఇక్కడ చూడవచ్చు.
+      </p>
+
+      <div class="date-row">
+        <button id="todayButton" class="tab-button active">
+          Today
+        </button>
+        <button id="yesterdayButton" class="tab-button">
+          Yesterday
+        </button>
+      </div>
+
+      <label for="oldOrderDate" class="small">
+        క్యాలెండర్ ద్వారా తేదీ ఎంచుకోండి
+      </label>
+      <input id="oldOrderDate" type="date">
+
+      <label for="oldOrderSearch" class="small">
+        ఆర్డర్ నంబర్ / కస్టమర్ పేరు / మొబైల్
+      </label>
+      <input id="oldOrderSearch" type="search"
+             placeholder="Search Old Orders">
+
+      <button id="searchOldOrdersButton" class="blue">
+        🔍 Search Orders
+      </button>
+
+      <div id="oldOrdersMessage" class="small"
+           aria-live="polite"></div>
+
+      <div id="oldOrders">
+        తేదీ ఎంచుకుని పాత ఆర్డర్లను చూడండి.
+      </div>
+
+    </div>
+  </section>
+
+</main>
+</div>
+
+<script type="module" src="./delivery-new.js?v=1"></script>
+</body>
+</html>
