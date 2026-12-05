@@ -1,6 +1,8 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
+const SHOP_ID = "7cd7b962-67b5-4f40-a9a0-673fbe96cff8";
+
 const supabase = createClient(
   "https://qgrsxemkkqjrtewxobqt.supabase.co",
   "sb_publishable_O3bV2fyqcnZMW9m5xcwtLQ_EhNkluJy"
@@ -13,18 +15,18 @@ const products = [
   { id: "boneless", name: "Boneless Chicken" }
 ];
 
-// MESSAGE
+let ownerVerified = false;
+let realtimeChannel = null;
+let refreshTimer = null;
+
 function message(text) {
   let box = document.getElementById("ownerMessage");
 
   if (!box) {
     box = document.createElement("p");
     box.id = "ownerMessage";
-    box.style.cssText =
-      "padding:12px;margin:12px 0;font-weight:bold;";
-
+    box.style.cssText = "padding:12px;margin:12px 0;font-weight:bold;";
     const header = document.querySelector(".header");
-
     if (header) header.after(box);
     else document.body.prepend(box);
   }
@@ -32,7 +34,6 @@ function message(text) {
   box.textContent = text;
 }
 
-// LOGOUT BUTTON
 function addLogoutButton() {
   let button = document.getElementById("ownerLogout");
 
@@ -41,22 +42,14 @@ function addLogoutButton() {
     button.id = "ownerLogout";
     button.type = "button";
     button.textContent = "Logout";
-
     button.style.cssText = `
-      display:block;
-      background:#b42318;
-      color:white;
-      padding:14px 25px;
-      border:0;
-      border-radius:10px;
-      margin:15px 0;
-      font-size:18px;
-      font-weight:bold;
+      display:block;background:#b42318;color:white;
+      padding:14px 25px;border:0;border-radius:10px;
+      margin:15px 0;font-size:18px;font-weight:bold;
       cursor:pointer;
     `;
 
     const header = document.querySelector(".header");
-
     if (header) header.appendChild(button);
     else document.body.prepend(button);
   }
@@ -64,7 +57,6 @@ function addLogoutButton() {
   button.onclick = logoutOwner;
 }
 
-// LOGOUT
 async function logoutOwner() {
   const button = document.getElementById("ownerLogout");
 
@@ -73,23 +65,25 @@ async function logoutOwner() {
     button.textContent = "Logging out...";
   }
 
+  if (realtimeChannel) {
+    await supabase.removeChannel(realtimeChannel);
+    realtimeChannel = null;
+  }
+
   const { error } = await supabase.auth.signOut();
 
   if (error) {
     message("Logout కాలేదు: " + error.message);
-
     if (button) {
       button.disabled = false;
       button.textContent = "Logout";
     }
-
     return;
   }
 
   window.location.replace("https://abhijithchickenhub.in/");
 }
 
-// LOGIN FORM
 function createLoginForm() {
   if (document.getElementById("ownerLogin")) return;
 
@@ -105,7 +99,6 @@ function createLoginForm() {
   `;
 
   const header = document.querySelector(".header");
-
   if (header) header.after(section);
   else document.body.prepend(section);
 
@@ -113,12 +106,13 @@ function createLoginForm() {
     .addEventListener("click", loginOwner);
 }
 
-// CHECK OWNER
 async function checkOwner() {
   const {
     data: { session },
     error: sessionError
   } = await supabase.auth.getSession();
+
+  ownerVerified = false;
 
   if (sessionError || !session) {
     document.getElementById("ownerLogout")?.remove();
@@ -135,35 +129,36 @@ async function checkOwner() {
 
   if (error || !profile || profile.role !== "owner") {
     await supabase.auth.signOut();
-
     document.getElementById("ownerLogout")?.remove();
     createLoginForm();
-
     message("Owner Permission లేదు. Owner Accountతో Login చేయండి.");
     return;
   }
 
-  document.getElementById("ownerLogin")?.remove();
+  ownerVerified = true;
 
+  document.getElementById("ownerLogin")?.remove();
   addLogoutButton();
+
   message("Owner Login Successful");
 
   await loadPrices();
   await loadOrders();
+  startOrderRealtime();
 }
 
-// LOGIN
 async function loginOwner() {
-  const email =
-    document.getElementById("ownerEmail")?.value.trim();
-
-  const password =
-    document.getElementById("ownerPassword")?.value;
+  const email = document.getElementById("ownerEmail")?.value.trim();
+  const password = document.getElementById("ownerPassword")?.value;
 
   if (!email || !password) {
     message("Email, Password నమోదు చేయండి.");
     return;
   }
+
+  const button = document.getElementById("ownerLoginButton");
+  button.disabled = true;
+  button.textContent = "Login అవుతోంది...";
 
   const { error } = await supabase.auth.signInWithPassword({
     email,
@@ -172,13 +167,14 @@ async function loginOwner() {
 
   if (error) {
     message("Login Failed: " + error.message);
+    button.disabled = false;
+    button.textContent = "Login";
     return;
   }
 
   await checkOwner();
 }
 
-// LOAD PRICES
 async function loadPrices() {
   const { data, error } = await supabase
     .from("chicken_prices")
@@ -195,39 +191,18 @@ async function loadPrices() {
   }
 
   products.forEach(product => {
-    const row = data.find(
-      item => item.product_name === product.name
-    );
-
+    const row = data.find(item => item.product_name === product.name);
     const input = document.getElementById(product.id);
 
-    if (input && row) {
-      input.value = row.price;
-    }
+    if (input && row) input.value = row.price;
   });
 
   message("ధరలు విజయవంతంగా లోడ్ అయ్యాయి.");
 }
 
-// SAVE PRICES
 async function savePrices() {
-  const {
-    data: { session }
-  } = await supabase.auth.getSession();
-
-  if (!session) {
+  if (!ownerVerified) {
     message("ముందుగా Owner Login చేయండి.");
-    return;
-  }
-
-  const { data: profile, error: profileError } = await supabase
-    .from("owner_profiles")
-    .select("role")
-    .eq("user_id", session.user.id)
-    .maybeSingle();
-
-  if (profileError || !profile || profile.role !== "owner") {
-    message("ధరలు మార్చడానికి Owner Permission అవసరం.");
     return;
   }
 
@@ -254,29 +229,22 @@ async function savePrices() {
 
   try {
     for (const product of products) {
-      const price = Number(
-        document.getElementById(product.id).value
-      );
+      const price = Number(document.getElementById(product.id).value);
 
       const { error } = await supabase
         .from("chicken_prices")
         .update({
-          price: price,
+          price,
           updated_at: new Date().toISOString()
         })
         .eq("product_name", product.name);
 
-      if (error) {
-        message(product.name + " ధర సేవ్ కాలేదు: " + error.message);
-        return;
-      }
+      if (error) throw error;
     }
 
     message("అన్ని చికెన్ ధరలు విజయవంతంగా సేవ్ అయ్యాయి!");
-
   } catch (error) {
     message("ధరలు సేవ్ కాలేదు: " + error.message);
-
   } finally {
     if (saveButton) {
       saveButton.disabled = false;
@@ -285,7 +253,94 @@ async function savePrices() {
   }
 }
 
-// DISPLAY ORDERS
+function addText(parent, text) {
+  const p = document.createElement("p");
+  p.textContent = text;
+  parent.appendChild(p);
+  return p;
+}
+
+function addActionButton(parent, text, color, callback) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = text;
+  button.style.cssText = `
+    display:block;width:100%;padding:12px;margin-top:8px;
+    border:0;border-radius:8px;color:white;
+    background:${color};font-weight:bold;cursor:pointer;
+  `;
+  button.addEventListener("click", () => callback(button));
+  parent.appendChild(button);
+}
+
+async function updateOrderStatus(order, newStatus, button) {
+  if (!ownerVerified) {
+    message("Owner Permission లేదు.");
+    return;
+  }
+
+  const confirmText = newStatus === "Cancelled"
+    ? "ఈ ఆర్డర్‌ను Cancel చేయాలనుకుంటున్నారా?"
+    : "Order Status " + newStatus + " గా మార్చాలా?";
+
+  if (!window.confirm(confirmText)) return;
+
+  button.disabled = true;
+  button.textContent = "Updating...";
+
+  try {
+    const { data, error } = await supabase
+      .from("customer_orders")
+      .update({ status: newStatus })
+      .eq("id", order.id)
+      .eq("shop_id", SHOP_ID)
+      .select("id,status")
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (!data) {
+      throw new Error(
+        "Order Update కాలేదు. Owner UPDATE/SELECT RLS Permission తనిఖీ చేయండి."
+      );
+    }
+
+    message(
+      "✅ " + order.order_number + " Status: " + newStatus
+    );
+
+    await loadOrders();
+  } catch (error) {
+    message("Status Update కాలేదు: " + error.message);
+    button.disabled = false;
+    button.textContent = "మళ్లీ ప్రయత్నించండి";
+  }
+}
+
+function addOrderActions(card, order) {
+  const status = order.status || "New";
+
+  if (status === "New") {
+    addActionButton(card, "✅ Confirm Order", "#08734f",
+      button => updateOrderStatus(order, "Confirmed", button));
+  }
+
+  if (status === "Confirmed") {
+    addActionButton(card, "🍗 Preparing", "#075985",
+      button => updateOrderStatus(order, "Preparing", button));
+  }
+
+  if (status === "Preparing") {
+    addActionButton(card, "📍 Ready for Delivery", "#08734f",
+      button => updateOrderStatus(order, "Ready", button));
+  }
+
+  if (!["Delivered", "Cancelled"].includes(status)) {
+    addActionButton(card, "❌ Cancel Order", "#b42318",
+      button => updateOrderStatus(order, "Cancelled", button));
+  }
+}
+
 function showOrderList(element, orders) {
   if (!element) return;
 
@@ -299,75 +354,58 @@ function showOrderList(element, orders) {
   orders.forEach(order => {
     const card = document.createElement("div");
     card.className = "dashboard-card";
+    card.style.cssText = "margin:12px 0;border:1px solid #ddd;";
 
-    const details = [
-      "Order: " + (order.order_number || ""),
-      "Customer: " + (order.customer_name || ""),
-      "Phone: " + (order.customer_phone || ""),
-      "Quantity: " + (order.quantity ?? ""),
-      "Amount: ₹" + (order.total_amount ?? ""),
-      "Status: " + (order.status || "New"),
-      "Date: " + (
-        order.created_at
-          ? new Date(order.created_at).toLocaleString("en-IN")
-          : ""
-      )
-    ];
+    addText(card, "Order: " + (order.order_number || ""));
+    addText(card, "Customer: " + (order.customer_name || ""));
+    addText(card, "Phone: " + (order.customer_phone || ""));
+    addText(card, "Quantity: " + (order.quantity ?? ""));
+    addText(card, "Amount: ₹" + (order.total_amount ?? 0));
+    addText(card, "Status: " + (order.status || "New"));
 
-    details.forEach(line => {
-      const p = document.createElement("p");
-      p.textContent = line;
-      card.appendChild(p);
-    });
+    if (order.created_at) {
+      addText(
+        card,
+        "Date: " + new Date(order.created_at).toLocaleString("en-IN", {
+          timeZone: "Asia/Kolkata"
+        })
+      );
+    }
 
+    addOrderActions(card, order);
     element.appendChild(card);
   });
 }
 
-// LOAD TODAY'S ORDERS AND HISTORY
 async function loadOrders() {
+  if (!ownerVerified) return;
+
   const todayContainer = document.getElementById("orders");
   const historyContainer = document.getElementById("orderHistory");
 
-  if (todayContainer) {
-    todayContainer.textContent = "ఆర్డర్లు లోడ్ అవుతున్నాయి...";
-  }
-
-  if (historyContainer) {
-    historyContainer.textContent = "పాత ఆర్డర్లు లోడ్ అవుతున్నాయి...";
-  }
+  if (todayContainer) todayContainer.textContent = "ఆర్డర్లు లోడ్ అవుతున్నాయి...";
+  if (historyContainer) historyContainer.textContent = "పాత ఆర్డర్లు లోడ్ అవుతున్నాయి...";
 
   const { data, error } = await supabase
     .from("customer_orders")
     .select("*")
+    .eq("shop_id", SHOP_ID)
     .order("created_at", { ascending: false });
 
   if (error) {
-    if (todayContainer) {
-      todayContainer.textContent =
-        "ఆర్డర్లు లోడ్ కాలేదు: " + error.message;
-    }
-
-    if (historyContainer) {
-      historyContainer.textContent =
-        "ఆర్డర్లు లోడ్ కాలేదు: " + error.message;
-    }
-
+    if (todayContainer) todayContainer.textContent = "ఆర్డర్లు లోడ్ కాలేదు: " + error.message;
+    if (historyContainer) historyContainer.textContent = "ఆర్డర్లు లోడ్ కాలేదు: " + error.message;
     return;
   }
 
   const now = new Date();
 
   const start = new Date(
-    now.getFullYear(),
-    now.getMonth(),
-    now.getDate()
+    now.getFullYear(), now.getMonth(), now.getDate()
   );
 
   const end = new Date(
-    now.getFullYear(),
-    now.getMonth(),
-    now.getDate() + 1
+    now.getFullYear(), now.getMonth(), now.getDate() + 1
   );
 
   const todaysOrders = (data || []).filter(order => {
@@ -379,13 +417,40 @@ async function loadOrders() {
   showOrderList(historyContainer, data || []);
 }
 
-// PAGE START
+function startOrderRealtime() {
+  if (realtimeChannel) {
+    supabase.removeChannel(realtimeChannel);
+    realtimeChannel = null;
+  }
+
+  realtimeChannel = supabase
+    .channel("owner-orders-live")
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "customer_orders",
+        filter: "shop_id=eq." + SHOP_ID
+      },
+      () => {
+        clearTimeout(refreshTimer);
+        refreshTimer = setTimeout(() => loadOrders(), 500);
+      }
+    )
+    .subscribe(status => {
+      if (status === "SUBSCRIBED") {
+        message("✅ Owner Orders Realtime Connected");
+      }
+    });
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   const button = document.querySelector(".save-button");
 
   if (button) {
     button.disabled = false;
-    button.addEventListener("click", (event) => {
+    button.addEventListener("click", event => {
       event.preventDefault();
       savePrices();
     });
@@ -394,7 +459,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const date = document.getElementById("todayDate");
 
   if (date) {
-    date.textContent = new Date().toLocaleDateString("en-IN");
+    date.textContent = new Date().toLocaleDateString("en-IN", {
+      timeZone: "Asia/Kolkata"
+    });
   }
 
   checkOwner();
