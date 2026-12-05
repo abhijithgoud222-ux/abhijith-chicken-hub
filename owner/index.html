@@ -4,16 +4,42 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#065f46">
 
   <title>Abhijith Chicken Hub - Owner Dashboard</title>
 
-  <link rel="stylesheet" href="owner.css">
+  <link rel="stylesheet" href="./owner.css?v=6">
+
+  <style>
+    button {
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: bold;
+    }
+
+    .dashboard-card {
+      margin: 14px 0;
+    }
+
+    #ownerMessage,
+    #ownerIdentity {
+      overflow-wrap: anywhere;
+    }
+
+    #orders button,
+    #orderHistory button {
+      display: block !important;
+      width: 100% !important;
+      min-height: 44px;
+      margin-top: 10px;
+    }
+  </style>
 </head>
 
 <body>
 
   <header class="header">
-    <h2>Abhijith Chicken Hub</h2>
+    <h2>🐔 Abhijith Chicken Hub</h2>
     <p>Owner Dashboard</p>
     <p>
       ఈరోజు తేదీ:
@@ -21,7 +47,6 @@
     </p>
   </header>
 
-  <!-- Owner Login -->
   <main>
 
     <!-- Daily Prices -->
@@ -64,11 +89,15 @@
         placeholder="Boneless Rate"
       >
 
-      <button class="save-button" type="button" disabled>
+      <button
+        class="save-button"
+        type="button"
+        disabled
+      >
         Save Prices
       </button>
 
-      <p id="ownerMessage">
+      <p id="ownerMessage" aria-live="polite">
         Owner Login చేసిన తర్వాత ధరలు మార్చవచ్చు.
       </p>
     </section>
@@ -94,7 +123,10 @@
   </main>
 
   <!-- Owner JavaScript -->
- <script type="module" src="./owner.js?v=4"></script>
+  <script
+    type="module"
+    src="./owner.js?v=6"
+  ></script>
 
 </body>
 </html>
