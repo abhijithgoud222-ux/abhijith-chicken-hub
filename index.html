@@ -267,7 +267,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .upi-pay-now-btn{
   display:block;
   width:100%;
-  background:linear-gradient(135deg,#1a73e8,#0d47a1);
+  background:linear-gradient(135deg,#5f259f,#7c3aed);
   color:#fff;
   text-decoration:none;
   padding:14px;
@@ -275,7 +275,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
   font-size:16px;
   font-weight:800;
   margin-bottom:9px;
-  box-shadow:0 6px 18px rgba(26,115,232,.3);
+  box-shadow:0 6px 18px rgba(95,37,159,.3);
 }
 .upi-done-btn{
   width:100%;
@@ -437,7 +437,7 @@ footer{background:#064e3b;color:#d1fae5;text-align:center;padding:25px 12px 95px
   </div>
   <div class="toggle-card" data-val="UPI">
     <span class="toggle-icon">📱</span>
-    <span class="toggle-label">UPI / GPay / PhonePe</span>
+    <span class="toggle-label">UPI / PhonePe / GPay</span>
     <span class="toggle-sub">ఆన్‌లైన్ పేమెంట్</span>
   </div>
 </div>
@@ -517,22 +517,22 @@ Open Price Table
 <div id="upiPaymentModal">
   <div class="upi-sheet">
     <div style="font-size:13px;font-weight:800;color:#059669">✅ ఆర్డర్ సేవ్ అయింది! (<span id="upiOrderNum"></span>)</div>
-    <div class="upi-merchant">Abhijith chicken market</div>
+    <div class="upi-merchant">Abhijith Chicken Hub</div>
     <div class="upi-id-row">
-      <span class="upi-id-pill">8121225262@okbizaxis</span>
+      <span class="upi-id-pill">8121225262@ybl</span>
       <button type="button" id="copyUpiBtn" class="copy-upi-btn">📋 Copy UPI</button>
     </div>
     <div>
       <div class="upi-amt-badge" id="upiAmountText">₹0</div>
     </div>
     <p style="font-size:13px;color:#475569;margin:0 0 8px">
-      కింద బటన్ నొక్కి GPay / PhonePe / Paytm ద్వారా పే చేయండి లేదా QR స్కాన్ చేయండి:
+      కింద బటన్ నొక్కి PhonePe / GPay / Paytm ద్వారా పే చేయండి లేదా QR స్కాన్ చేయండి:
     </p>
     <div class="upi-qr-box">
       <img id="upiQrImage" src="" alt="UPI QR Code">
     </div>
     <a id="upiPayAppLink" href="#" class="upi-pay-now-btn">
-      📲 Pay Now via GPay / PhonePe / Paytm
+      📲 Pay Now via PhonePe / GPay / Paytm
     </a>
     <button type="button" id="upiSendWhatsappBtn" class="upi-done-btn">
       ✅ Payment Done — Send Order on WhatsApp
@@ -619,9 +619,9 @@ const SUPABASE_KEY = 'sb_publishable_O3bV2fyqcnZMW9m5xcwtLQ_EhNkluJy';
 const SHOP_ID = '7cd7b962-67b5-4f40-a9a0-673fbe96cff8';
 const WHATSAPP_NUMBER = '919866308050';
 
-// Google Pay Business Merchant UPI Config (Clean URI without Bank Decline)
-const MERCHANT_UPI_ID = '8121225262@okbizaxis';
-const MERCHANT_NAME = 'Abhijith chicken market';
+// PhonePe Primary SBI UPI Config
+const MERCHANT_UPI_ID = '8121225262@ybl';
+const MERCHANT_NAME = 'Abhijith Chicken Hub';
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -839,7 +839,7 @@ document.getElementById("copyUpiBtn").addEventListener("click", async () => {
   }
 });
 
-// Open Dynamic UPI Payment Sheet (Clean URI without Bank Decline)
+// Open Dynamic UPI Payment Sheet
 function openUpiPaymentSheet(orderNumber, amount, whatsappUrl) {
   pendingWhatsappUrl = whatsappUrl;
   const formattedAmt = Number(amount).toFixed(2);
