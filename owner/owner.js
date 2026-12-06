@@ -1,4 +1,3 @@
-
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const SHOP_ID = "7cd7b962-67b5-4f40-a9a0-673fbe96cff8";
@@ -38,6 +37,10 @@ function message(text) {
   box.textContent = text;
 }
 
+function setSavePricesEnabled(enabled) {
+  const saveButton = document.querySelector(".save-button");
+  if (saveButton) saveButton.disabled = !enabled;
+}
 
 function addLogoutButton() {
   let button = document.getElementById("ownerLogout");
@@ -92,6 +95,7 @@ async function logoutOwner() {
 
   ownerVerified = false;
   ownerUserId = null;
+  setSavePricesEnabled(false);
   window.location.replace("https://abhijithchickenhub.in/");
 }
 
@@ -138,6 +142,7 @@ async function checkOwner() {
 
   ownerVerified = false;
   ownerUserId = null;
+  setSavePricesEnabled(false);
 
   if (sessionError || !session) {
     document.getElementById("ownerLogout")?.remove();
@@ -167,6 +172,7 @@ async function checkOwner() {
 
   ownerVerified = true;
   ownerUserId = session.user.id;
+  setSavePricesEnabled(true);
 
   document.getElementById("ownerLogin")?.remove();
 
@@ -279,7 +285,7 @@ async function savePrices() {
     message("ధరలు సేవ్ కాలేదు: " + error.message);
   } finally {
     if (saveButton) {
-      saveButton.disabled = false;
+      saveButton.disabled = !ownerVerified;
       saveButton.textContent = "Save Prices";
     }
   }
@@ -392,8 +398,15 @@ function showOrderList(element, orders) {
     addText(card, "Order: " + (order.order_number || ""));
     addText(card, "Customer: " + (order.customer_name || ""));
     addText(card, "Phone: " + (order.customer_phone || ""));
-    addText(card, "Quantity: " + (order.quantity ?? ""));
+    addText(card, "Quantity: " + (order.quantity ?? "") + " KG");
     addText(card, "Amount: ₹" + (order.total_amount ?? 0));
+    addText(card, "Delivery: " + (order.fulfilment || "-"));
+    addText(card, "Payment: " + (order.payment_method || "-"));
+
+    if (order.address) {
+      addText(card, "Address: " + order.address);
+    }
+
     addText(card, "Status: " + (order.status || "New"));
 
     if (order.created_at) {
@@ -403,6 +416,31 @@ function showOrderList(element, orders) {
           timeZone: "Asia/Kolkata"
         })
       );
+    }
+
+    if (order.customer_phone) {
+      const cleanPhone = String(order.customer_phone).replace(/[^\d+]/g, "");
+      if (cleanPhone) {
+        const callLink = document.createElement("a");
+        callLink.href = "tel:" + cleanPhone;
+        callLink.textContent = "📞 Call Customer";
+        callLink.style.cssText =
+          "display:block;text-align:center;padding:10px;margin-top:8px;" +
+          "background:#16a34a;color:white;border-radius:8px;text-decoration:none;font-weight:bold;";
+        card.appendChild(callLink);
+      }
+    }
+
+    if (order.maps_url) {
+      const mapLink = document.createElement("a");
+      mapLink.href = order.maps_url;
+      mapLink.target = "_blank";
+      mapLink.rel = "noopener noreferrer";
+      mapLink.textContent = "📍 Open Customer Location";
+      mapLink.style.cssText =
+        "display:block;text-align:center;padding:10px;margin-top:8px;" +
+        "background:#2563eb;color:white;border-radius:8px;text-decoration:none;font-weight:bold;";
+      card.appendChild(mapLink);
     }
 
     addOrderActions(card, order);
@@ -499,7 +537,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const button = document.querySelector(".save-button");
 
   if (button) {
-    button.disabled = false;
+    button.disabled = true;
     button.addEventListener("click", event => {
       event.preventDefault();
       savePrices();
