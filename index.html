@@ -265,7 +265,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .upi-pay-now-btn{
   display:block;
   width:100%;
-  background:linear-gradient(135deg,#5f259f,#7c3aed);
+  background:linear-gradient(135deg,#1a73e8,#0d47a1);
   color:#fff;
   text-decoration:none;
   padding:15px;
@@ -273,7 +273,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
   font-size:17px;
   font-weight:800;
   margin-bottom:10px;
-  box-shadow:0 6px 18px rgba(95,37,159,.3);
+  box-shadow:0 6px 18px rgba(26,115,232,.3);
 }
 .upi-done-btn{
   width:100%;
@@ -435,7 +435,7 @@ footer{background:#064e3b;color:#d1fae5;text-align:center;padding:25px 12px 95px
   </div>
   <div class="toggle-card" data-val="UPI">
     <span class="toggle-icon">📱</span>
-    <span class="toggle-label">UPI / PhonePe</span>
+    <span class="toggle-label">UPI / GPay / PhonePe</span>
     <span class="toggle-sub">ఆన్‌లైన్ పేమెంట్</span>
   </div>
 </div>
@@ -515,19 +515,19 @@ Open Price Table
 <div id="upiPaymentModal">
   <div class="upi-sheet">
     <div style="font-size:13px;font-weight:800;color:#059669">✅ ఆర్డర్ సేవ్ అయింది! (<span id="upiOrderNum"></span>)</div>
-    <div class="upi-merchant">Abhijith Chicken Centre</div>
-    <div class="upi-id-pill">UPI: 60F8N21798@mairtel</div>
+    <div class="upi-merchant">Abhijith chicken market</div>
+    <div class="upi-id-pill">UPI: 8121225262@okbizaxis</div>
     <div>
       <div class="upi-amt-badge" id="upiAmountText">₹0</div>
     </div>
     <p style="font-size:13px;color:#475569;margin:0 0 10px">
-      కింద బటన్ నొక్కి PhonePe / GPay / Paytm ద్వారా పే చేయండి లేదా QR స్కాన్ చేయండి:
+      కింద బటన్ నొక్కి GPay / PhonePe / Paytm ద్వారా పే చేయండి లేదా QR స్కాన్ చేయండి:
     </p>
     <div class="upi-qr-box">
       <img id="upiQrImage" src="" alt="UPI QR Code">
     </div>
     <a id="upiPayAppLink" href="#" class="upi-pay-now-btn">
-      📲 Pay Now via UPI App
+      📲 Pay Now via GPay / PhonePe / Paytm
     </a>
     <button type="button" id="upiSendWhatsappBtn" class="upi-done-btn">
       ✅ Payment Done — Send Order on WhatsApp
@@ -614,9 +614,10 @@ const SUPABASE_KEY = 'sb_publishable_O3bV2fyqcnZMW9m5xcwtLQ_EhNkluJy';
 const SHOP_ID = '7cd7b962-67b5-4f40-a9a0-673fbe96cff8';
 const WHATSAPP_NUMBER = '919866308050';
 
-// Merchant UPI Config
-const MERCHANT_UPI_ID = '60F8N21798@mairtel';
-const MERCHANT_NAME = 'Abhijith Chicken Centre';
+// Google Pay Business Merchant UPI Config
+const MERCHANT_UPI_ID = '8121225262@okbizaxis';
+const MERCHANT_NAME = 'Abhijith chicken market';
+const MERCHANT_CODE = '5499';
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -826,9 +827,12 @@ document.querySelectorAll("#paymentToggle .toggle-card").forEach(card => {
 function openUpiPaymentSheet(orderNumber, amount, whatsappUrl) {
   pendingWhatsappUrl = whatsappUrl;
   const formattedAmt = Number(amount).toFixed(2);
+  const cleanTr = orderNumber.replace(/[^a-zA-Z0-9]/g, "");
   const upiUri =
     `upi://pay?pa=${encodeURIComponent(MERCHANT_UPI_ID)}` +
     `&pn=${encodeURIComponent(MERCHANT_NAME)}` +
+    `&mc=${encodeURIComponent(MERCHANT_CODE)}` +
+    `&tr=${encodeURIComponent(cleanTr)}` +
     `&am=${encodeURIComponent(formattedAmt)}` +
     `&cu=INR` +
     `&tn=${encodeURIComponent("Order " + orderNumber)}`;
