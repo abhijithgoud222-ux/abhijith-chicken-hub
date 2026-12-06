@@ -1,4 +1,3 @@
-
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
 const SUPABASE_URL = "https://qgrsxemkkqjrtewxobqt.supabase.co";
@@ -24,7 +23,7 @@ let autoAssignBusy = false;
 let orderPollTimer = null;
 let autoAssignTimer = null;
 let realtimeChannel = null;
-let oldOrdersDateMode = "all";
+let oldOrdersDateMode = "today";
 
 function say(id, msg) {
   const el = $(id);
@@ -90,14 +89,6 @@ function safeMapUrl(o) {
   }
 
   return null;
-}
-
-function addText(parent, text, cls) {
-  const p = document.createElement("p");
-  p.textContent = text;
-  if (cls) p.className = cls;
-  parent.appendChild(p);
-  return p;
 }
 
 function normalizedStatus(status) {
@@ -272,7 +263,6 @@ async function login() {
     say("availabilityMessage", "Login విజయవంతమైంది.");
   } catch (e) {
     console.error("Delivery login error:", e);
-    // Do not let a slow signOut keep the Login button spinning.
     supabase.auth.signOut().catch(err =>
       console.warn("Sign out after login failure:", err)
     );
@@ -371,9 +361,7 @@ function stopGps() {
 async function setOnline(value) {
   if (!agent) return;
 
-  const btn = value
-    ? $("onlineButton")
-    : $("offlineButton");
+  const btn = value ? $("onlineButton") : $("offlineButton");
 
   setBusy(
     btn,
@@ -412,7 +400,7 @@ async function setOnline(value) {
       startAutoAssignment();
 
     } else {
-      if (currentOrders.some(x => isActiveStatus(x.status))) {
+      if (currentOrders.some(x => isActiveStatus(x.status) || isActiveStatus(x.order?.status))) {
         throw new Error(
           "మీకు Active Orders ఉన్నాయి. వాటిని పూర్తి చేసిన తర్వాత Offline అవ్వండి."
         );
@@ -487,7 +475,7 @@ function stopAutoAssignment() {
 function startOrderUpdates() {
   if (orderPollTimer) clearInterval(orderPollTimer);
 
-  orderPollTimer = setInterval(loadOrders, 5000);
+  orderPollTimer = setInterval(loadOrders, 8000);
 
   if (realtimeChannel) {
     supabase.removeChannel(realtimeChannel);
@@ -562,7 +550,6 @@ async function loadOrders() {
   if (!agent || pageBusy) return;
 
   pageBusy = true;
-  $("orders").textContent = "ఆర్డర్లు లోడ్ అవుతున్నాయి...";
 
   try {
     const { data: tracking, error } = await supabase
@@ -721,521 +708,4 @@ function makeElement(tag, text, className) {
 function makeButton(text, color, onClick) {
   const btn = makeElement("button", text);
   btn.type = "button";
-  btn.style.cssText =
-    "padding:10px 14px;border:0;border-radius:8px;" +
-    "background:" + color + ";color:white;font-weight:600;" +
-    "cursor:pointer;margin:4px;";
-  btn.addEventListener("click", () => onClick(btn));
-  return btn;
-}
-
-function addOrderInfo(parent, label, value) {
-  const p = document.createElement("p");
-  p.style.margin = "6px 0";
-  const strong = makeElement("strong", label + ": ");
-  p.appendChild(strong);
-  p.appendChild(document.createTextNode(value || "వివరాలు లేవు"));
-  parent.appendChild(p);
-}
-
-function createOrderCard(item, old = false) {
-  const order = item.order;
-  const card = document.createElement("div");
-
-  card.style.cssText =
-    "background:white;border:1px solid #e2e8f0;" +
-    "border-radius:12px;padding:15px;margin:12px 0;" +
-    "box-shadow:0 2px 7px rgba(0,0,0,.05);";
-
-  card.appendChild(makeElement(
-    "h3",
-    "Order #" + (order.order_number || order.id)
-  ));
-
-  const status = makeElement(
-    "span",
-    String(item.status || "Unknown").toUpperCase()
-  );
-
-  status.style.cssText =
-    "display:inline-block;padding:6px 10px;border-radius:20px;" +
-    "background:#e0f2fe;color:#075985;font-size:12px;" +
-    "font-weight:bold;margin-bottom:10px;";
-
-  card.appendChild(status);
-
-  addOrderInfo(card, "Customer", order.customer_name);
-  addOrderInfo(card, "Phone", order.customer_phone);
-  addOrderInfo(card, "Quantity", order.quantity);
-  addOrderInfo(card, "Order Amount",
-    "₹" + Number(order.total_amount || 0).toFixed(2));
-  addOrderInfo(card, "Delivery Type", order.fulfilment);
-  addOrderInfo(card, "Address", order.address);
-  addOrderInfo(card, "Payment Method", order.payment_method);
-  addOrderInfo(card, "Order Date", formatOrderDate(order.created_at));
-  addOrderInfo(card, "Order Time", formatOrderTime(order.created_at));
-
-  const age = makeElement("p");
-  age.dataset.orderAge = order.created_at || "";
-  age.textContent = "⏱️ " + timeAgo(order.created_at);
-  card.appendChild(age);
-
-  if (order.customer_phone) {
-    const phone = String(order.customer_phone).replace(/[^\d+]/g, "");
-
-    if (/^\+?\d{10,15}$/.test(phone)) {
-      const link = makeElement("a", "📞 Call Customer");
-      link.href = "tel:" + phone;
-      link.style.cssText =
-        "display:inline-block;padding:9px 12px;" +
-        "background:#16a34a;color:white;border-radius:7px;" +
-        "text-decoration:none;margin:5px;";
-      card.appendChild(link);
-    }
-  }
-
-  const mapUrl = safeMapUrl(order);
-
-  if (mapUrl) {
-    const link = makeElement("a", "📍 Open Google Maps");
-    link.href = mapUrl;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.style.cssText =
-      "display:inline-block;padding:9px 12px;" +
-      "background:#2563eb;color:white;border-radius:7px;" +
-      "text-decoration:none;margin:5px;";
-    card.appendChild(link);
-  }
-
-  if (item.failure_reason) {
-    addOrderInfo(card, "Failure Reason", item.failure_reason);
-  }
-
-  if (item.payment) {
-    addOrderInfo(card, "Collected Payment",
-      "₹" + Number(item.payment.amount).toFixed(2));
-    addOrderInfo(card, "Collected Through",
-      item.payment.payment_method);
-  }
-
-  if (!old) renderOrderActions(card, item);
-
-  return card;
-}
-
-function renderOrderActions(card, item) {
-  const status = normalizedStatus(item.status);
-
-  if (status === "ready") {
-    card.appendChild(makeButton(
-      "🚴 Start Delivery",
-      "#2563eb",
-      btn => changeStatus(item, "out_for_delivery", null, btn)
-    ));
-  }
-
-  if (status === "out for delivery") {
-    card.appendChild(makeButton(
-      "✅ Delivered",
-      "#16a34a",
-      btn => {
-        if (confirm("ఈ Order Delivered అయిందా?")) {
-          changeStatus(item, "delivered", null, btn);
-        }
-      }
-    ));
-
-    card.appendChild(makeButton(
-      "❌ Failed Delivery",
-      "#dc2626",
-      btn => {
-        const reason = prompt("Delivery ఎందుకు కాలేదు?");
-
-        if (!reason || !reason.trim()) {
-          alert("Failure Reason నమోదు చేయండి.");
-          return;
-        }
-
-        changeStatus(item, "failed_delivery", reason.trim(), btn);
-      }
-    ));
-
-    if (!item.payment) renderPaymentForm(card, item);
-  }
-}
-
-function renderPaymentForm(card, item) {
-  const order = item.order;
-  const section = document.createElement("div");
-
-  section.style.cssText =
-    "margin-top:15px;padding:12px;background:#f8fafc;" +
-    "border:1px solid #e2e8f0;border-radius:10px;";
-
-  section.appendChild(makeElement("h4", "💰 Collect Delivery Payment"));
-
-  const amount = document.createElement("input");
-  amount.type = "number";
-  amount.step = "0.01";
-  amount.min = "0.01";
-  amount.value = Number(order.total_amount || 0).toFixed(2);
-  amount.placeholder = "Payment Amount";
-
-  const method = document.createElement("select");
-
-  [
-    ["cash", "Cash"],
-    ["upi", "UPI"]
-  ].forEach(([value, label]) => {
-    const option = document.createElement("option");
-    option.value = value;
-    option.textContent = label;
-    method.appendChild(option);
-  });
-
-  const note = document.createElement("input");
-  note.type = "text";
-  note.placeholder = "Payment Note (Optional)";
-
-  [amount, method, note].forEach(el => {
-    el.style.cssText =
-      "width:100%;padding:10px;margin:6px 0;" +
-      "box-sizing:border-box;border:1px solid #cbd5e1;border-radius:7px;";
-    section.appendChild(el);
-  });
-
-  const saveBtn = makeButton(
-    "Save Payment",
-    "#059669",
-    btn => savePayment(item, method, amount, note, btn)
-  );
-
-  section.appendChild(saveBtn);
-  card.appendChild(section);
-}
-
-function renderActiveOrders() {
-  const container = $("orders");
-  if (!container) return;
-
-  container.replaceChildren();
-
-  const active = currentOrders.filter(
-    x => isActiveStatus(x.status)
-  );
-
-  container.appendChild(
-    makeElement("h3", "🚴 Active Orders (" + active.length + ")")
-  );
-
-  if (!active.length) {
-    container.appendChild(makeElement("p", "ప్రస్తుతం Active Orders లేవు."));
-    return;
-  }
-
-  active.forEach(item => {
-    container.appendChild(createOrderCard(item));
-  });
-}
-
-function getOldOrders() {
-  return currentOrders.filter(
-    x => isOldStatus(x.status)
-  );
-}
-
-function filterOldOrders() {
-  let list = getOldOrders();
-
-  const search = $("oldOrderSearch")?.value.trim().toLowerCase() || "";
-  const selectedDate = $("oldOrderDate")?.value || "";
-
-  if (oldOrdersDateMode === "today" ||
-      oldOrdersDateMode === "yesterday") {
-
-    const now = new Date();
-    const target = new Date(
-      now.getFullYear(),
-      now.getMonth(),
-      now.getDate()
-    );
-
-    if (oldOrdersDateMode === "yesterday") {
-      target.setDate(target.getDate() - 1);
-    }
-
-    const dateKey = target.toLocaleDateString("en-CA", {
-      timeZone: "Asia/Kolkata"
-    });
-
-    list = list.filter(item => {
-      const d = new Date(item.order.created_at);
-      return !Number.isNaN(d.getTime()) &&
-        d.toLocaleDateString("en-CA", {
-          timeZone: "Asia/Kolkata"
-        }) === dateKey;
-    });
-
-  } else if (selectedDate) {
-    list = list.filter(item => {
-      const d = new Date(item.order.created_at);
-      return !Number.isNaN(d.getTime()) &&
-        d.toLocaleDateString("en-CA", {
-          timeZone: "Asia/Kolkata"
-        }) === selectedDate;
-    });
-  }
-
-  if (search) {
-    list = list.filter(item => {
-      const o = item.order;
-
-      return [
-        o.order_number,
-        o.customer_name,
-        o.customer_phone,
-        o.address,
-        item.status
-      ].some(value =>
-        String(value || "").toLowerCase().includes(search)
-      );
-    });
-  }
-
-  return list;
-}
-
-function renderOldOrders() {
-  const container = $("oldOrders");
-  if (!container) return;
-
-  container.replaceChildren();
-
-  const list = filterOldOrders();
-
-  container.appendChild(
-    makeElement("h3", "📦 Old Orders (" + list.length + ")")
-  );
-
-  if (!list.length) {
-    container.appendChild(makeElement("p", "Old Orders అందుబాటులో లేవు."));
-    return;
-  }
-
-  list.forEach(item => {
-    container.appendChild(createOrderCard(item, true));
-  });
-}
-
-function setOldOrdersMode(mode) {
-  oldOrdersDateMode = mode;
-
-  const dateInput = $("oldOrderDate");
-  if (dateInput) dateInput.value = "";
-
-  renderOldOrders();
-}
-
-function searchOldOrders() {
-  oldOrdersDateMode = "all";
-  renderOldOrders();
-}
-
-
-function searchCustomerOrders() {
-  const input = $("customerSearchInput");
-  const container = $("customerSearchResults");
-  if (!container) return;
-
-  const raw = input?.value.trim() || "";
-  const query = raw.toLowerCase();
-  const digits = raw.replace(/\D/g, "");
-
-  container.replaceChildren();
-
-  if (!query) {
-    container.appendChild(makeElement("p", "కస్టమర్ మొబైల్ నంబర్ లేదా Order Number నమోదు చేయండి."));
-    return;
-  }
-
-  const matches = currentOrders.filter(item => {
-    const order = item.order || {};
-    const orderNumber = String(order.order_number || "").toLowerCase();
-    const phone = String(order.customer_phone || "");
-    const phoneDigits = phone.replace(/\D/g, "");
-
-    return orderNumber.includes(query) ||
-      (digits.length > 0 && phoneDigits.includes(digits));
-  }).sort((a, b) => {
-    const aDate = new Date(a.order?.created_at || 0).getTime();
-    const bDate = new Date(b.order?.created_at || 0).getTime();
-    return bDate - aDate;
-  });
-
-  if (!matches.length) {
-    container.appendChild(makeElement(
-      "p",
-      "ఈ Delivery Boy‌కు కేటాయించిన ఆర్డర్లలో సరిపోలిన ఆర్డర్లు లేవు."
-    ));
-    return;
-  }
-
-  container.appendChild(makeElement(
-    "h3",
-    "🔎 దొరికిన ఆర్డర్లు (" + matches.length + ")"
-  ));
-
-  matches.forEach(item => {
-    container.appendChild(createOrderCard(item, !isActiveStatus(item.status)));
-  });
-}
-
-async function refreshOrders() {
-  const btn = $("refreshButton");
-
-  setBusy(btn, true, "Refresh అవుతోంది...");
-
-  try {
-    await loadOrders();
-    say("ordersMessage", "Orders Refresh అయ్యాయి.");
-  } catch (e) {
-    say("ordersMessage", "Refresh సమస్య: " + e.message);
-  } finally {
-    setBusy(btn, false);
-  }
-}
-
-async function logout() {
-  if (!confirm("మీరు Logout కావాలనుకుంటున్నారా?")) return;
-
-  stopGps();
-  stopAutoAssignment();
-  stopOrderUpdates();
-
-  agent = null;
-  currentOrders = [];
-  isOnline = false;
-
-  try {
-    const { error } = await supabase.auth.signOut();
-    if (error) throw error;
-
-    showDashboard(false);
-    say("loginMessage", "మీరు విజయవంతంగా Logout అయ్యారు.");
-    say("availabilityMessage", "");
-
-  } catch (e) {
-    alert("Logout సమస్య: " + e.message);
-  }
-}
-
-async function restoreSession() {
-  try {
-    const { data, error } = await supabase.auth.getSession();
-    if (error) throw error;
-
-    const user = data?.session?.user;
-
-    if (!user) {
-      showDashboard(false);
-      return;
-    }
-
-    await loadAgent(user.id);
-    showDashboard(true);
-
-    await loadOrders();
-    startOrderUpdates();
-
-    if (agent?.is_available) {
-      startGps();
-      startAutoAssignment();
-    }
-
-    say("availabilityMessage", "Session తిరిగి కనెక్ట్ అయింది.");
-
-  } catch (e) {
-    console.error("Session restore error:", e);
-
-    agent = null;
-    currentOrders = [];
-
-    showDashboard(false);
-    say("loginMessage", "Session సమస్య: " + e.message);
-  }
-}
-
-function connectDeliveryEvents() {
-  $("loginButton")?.addEventListener("click", login);
-
-  $("password")?.addEventListener("keydown", e => {
-    if (e.key === "Enter") login();
-  });
-
-  $("email")?.addEventListener("keydown", e => {
-    if (e.key === "Enter") $("password")?.focus();
-  });
-
-  $("onlineButton")?.addEventListener("click", () => setOnline(true));
-  $("offlineButton")?.addEventListener("click", () => setOnline(false));
-  $("assignButton")?.addEventListener("click", assignNearest);
-  $("refreshButton")?.addEventListener("click", refreshOrders);
-  $("logoutButton")?.addEventListener("click", logout);
-
-  $("oldOrdersToggle")?.addEventListener("click", () => {
-    const panel = $("oldOrdersPanel");
-    if (!panel) return;
-
-    const isHidden = getComputedStyle(panel).display === "none";
-    panel.style.display = isHidden ? "block" : "none";
-
-    if (isHidden) renderOldOrders();
-  });
-
-  $("todayButton")?.addEventListener(
-    "click",
-    () => setOldOrdersMode("today")
-  );
-
-  $("yesterdayButton")?.addEventListener(
-    "click",
-    () => setOldOrdersMode("yesterday")
-  );
-
-  $("oldOrderDate")?.addEventListener("change", () => {
-    oldOrdersDateMode = "all";
-    renderOldOrders();
-  });
-
-  $("searchOldOrdersButton")?.addEventListener(
-    "click",
-    searchOldOrders
-  );
-
-  $("oldOrderSearch")?.addEventListener("input", renderOldOrders);
-
-  $("customerSearchButton")?.addEventListener("click", searchCustomerOrders);
-  $("customerSearchInput")?.addEventListener("keydown", e => {
-    if (e.key === "Enter") searchCustomerOrders();
-  });
-}
-
-async function initializeDeliveryApp() {
-  connectDeliveryEvents();
-  showDashboard(false);
-
-  await restoreSession();
-
-  setInterval(updateOrderAges, 60000);
-}
-
-if (document.readyState === "loading") {
-  document.addEventListener(
-    "DOMContentLoaded",
-    initializeDeliveryApp,
-    { once: true }
-  );
-} else {
-  initializeDeliveryApp();
-}
+  btn.style.cssText
