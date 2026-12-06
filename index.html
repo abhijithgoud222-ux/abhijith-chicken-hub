@@ -10,36 +10,233 @@
 
 <style>
 *{box-sizing:border-box}
-:root{--green:#065f46;--dark:#064e3b;--light:#ecfdf5;--text:#172b24}
-body{margin:0;font-family:Arial,sans-serif;background:#f4f8f5;color:var(--text)}
-header{background:linear-gradient(135deg,#064e3b,#059669);color:white;padding:18px 16px}
+:root{
+  --green:#065f46;
+  --emerald:#059669;
+  --dark:#064e3b;
+  --light:#ecfdf5;
+  --text:#172b24;
+  --muted:#52645a;
+  --border:#dbe7e0;
+  --accent:#f59e0b;
+}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f7f5;color:var(--text)}
+header{background:linear-gradient(135deg,#064e3b,#059669);color:white;padding:16px}
 .nav{max-width:1100px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.brand{font-size:21px;font-weight:800}
+.brand{font-size:20px;font-weight:800;display:flex;align-items:center;gap:8px}
 .nav-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.nav button{background:white;color:var(--dark);padding:10px 15px}
-.delivery-link{display:inline-block;background:#f59e0b;color:#172b24;padding:10px 13px;border-radius:25px;text-decoration:none;font-weight:700;font-size:14px;white-space:nowrap}
-.install-top-btn{background:#dcfce7 !important;color:#065f46 !important;border:1px solid #86efac !important;padding:10px 13px !important;border-radius:25px !important;font-size:13px !important}
-.hero{max-width:1100px;margin:20px auto;padding:30px 22px;border-radius:22px;background:linear-gradient(120deg,#064e3b,#10b981);color:white;display:flex;align-items:center;justify-content:space-between;gap:15px;overflow:hidden}
-.hero h1{font-size:clamp(28px,5vw,46px);margin:0 0 12px}
-.hero p{font-size:17px;line-height:1.6}
-.hero-art{font-size:100px}
+.nav button{background:white;color:var(--dark);padding:9px 14px;border-radius:25px;font-size:13px}
+.delivery-link{display:inline-block;background:#f59e0b;color:#172b24;padding:9px 13px;border-radius:25px;text-decoration:none;font-weight:700;font-size:13px;white-space:nowrap}
+.install-top-btn{background:#dcfce7 !important;color:#065f46 !important;border:1px solid #86efac !important}
+
+.hero{max-width:1100px;margin:18px auto;padding:28px 22px;border-radius:22px;background:linear-gradient(125deg,#064e3b,#0d9488);color:white;display:flex;align-items:center;justify-content:space-between;gap:15px;overflow:hidden;box-shadow:0 10px 25px rgba(6,78,59,.18)}
+.hero h1{font-size:clamp(26px,5vw,44px);margin:0 0 10px}
+.hero p{font-size:16px;line-height:1.6;margin:0 0 16px;opacity:.95}
+.hero-art{font-size:90px}
 .container{max-width:1100px;margin:auto;padding:0 15px 30px}
-.section-title{font-size:25px;margin:28px 0 16px}
-.products{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
-.product{background:white;padding:18px 12px;border-radius:18px;text-align:center;box-shadow:0 4px 15px #064e3b12;border:1px solid #e5eee8}
-.product-art{font-size:48px}
-.product h3{font-size:17px;min-height:42px}
-.price{color:#047857;font-size:22px;font-weight:800}
-.unit{font-size:12px;color:#718078}
-.card{background:white;border-radius:18px;padding:20px;margin:18px 0;box-shadow:0 4px 15px #064e3b12}
-label{display:block;font-weight:600;margin:12px 0 5px}
-input,select{width:100%;padding:13px;border:1px solid #d5e2da;border-radius:10px;font-size:16px;background:#fff}
-button{border:0;border-radius:11px;padding:13px 18px;background:var(--green);color:white;font-size:16px;font-weight:700;cursor:pointer}
+.section-header{display:flex;justify-content:space-between;align-items:flex-end;margin:26px 0 14px;gap:10px;flex-wrap:wrap}
+.section-title{font-size:23px;margin:0}
+.section-sub{font-size:13px;color:var(--muted);margin:4px 0 0}
+
+/* Modern Licious/Swiggy Style Product Cards */
+.products{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.product{
+  background:white;
+  padding:16px 12px 14px;
+  border-radius:20px;
+  text-align:center;
+  box-shadow:0 6px 18px rgba(6,78,59,.07);
+  border:2px solid transparent;
+  cursor:pointer;
+  transition:all .2s ease;
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+}
+.product:hover{transform:translateY(-2px);border-color:#a7f3d0}
+.product.selected{
+  border-color:#059669;
+  background:linear-gradient(180deg,#ffffff,#ecfdf5);
+  box-shadow:0 8px 22px rgba(5,150,105,.18);
+}
+.product-badge{
+  display:inline-block;
+  font-size:11px;
+  font-weight:800;
+  padding:4px 10px;
+  border-radius:20px;
+  margin-bottom:10px;
+  align-self:center;
+}
+.badge-hot{background:#fef3c7;color:#b45309}
+.badge-fresh{background:#dcfce7;color:#15803d}
+.badge-tender{background:#fce7f3;color:#be185d}
+.badge-cut{background:#e0f2fe;color:#0369a1}
+
+.product-icon-wrap{
+  width:72px;
+  height:72px;
+  margin:0 auto 10px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:40px;
+}
+.bg-live{background:#fef3c7}
+.bg-skin{background:#ffedd5}
+.bg-skinless{background:#dcfce7}
+.bg-boneless{background:#ffe4e6}
+
+.product h3{font-size:16px;margin:4px 0 2px;color:var(--text)}
+.product-te{font-size:12px;color:var(--muted);margin-bottom:8px}
+.price-row{display:flex;align-items:baseline;justify-content:center;gap:4px;margin:6px 0 12px}
+.price{color:#047857;font-size:23px;font-weight:800}
+.unit{font-size:12px;color:var(--muted);font-weight:600}
+.select-pill{
+  width:100%;
+  padding:9px 10px;
+  border-radius:12px;
+  font-size:13px;
+  font-weight:800;
+  background:#f0fdf4;
+  color:#065f46;
+  border:1px solid #bbf7d0;
+  transition:all .15s;
+}
+.product.selected .select-pill{
+  background:#059669;
+  color:#fff;
+  border-color:#059669;
+}
+
+/* Order Card & App-Style Controls */
+.card{background:white;border-radius:20px;padding:20px;margin:18px 0;box-shadow:0 6px 20px rgba(6,78,59,.07);border:1px solid #e7efe9}
+.card h2{margin:0 0 6px;font-size:21px}
+label{display:block;font-weight:700;margin:16px 0 7px;font-size:14px;color:#1f3a30}
+input,select{width:100%;padding:13px 14px;border:1.5px solid var(--border);border-radius:12px;font-size:16px;background:#fff;color:var(--text)}
+input:focus,select:focus{outline:none;border-color:#059669;box-shadow:0 0 0 3px rgba(5,150,105,.12)}
+button{border:0;border-radius:12px;padding:13px 18px;background:var(--green);color:white;font-size:16px;font-weight:700;cursor:pointer}
 button:disabled{opacity:.5;cursor:not-allowed}
-.order-btn{width:100%;margin-top:18px;background:#f59e0b;color:#172b24}
+
+/* Touch Option Grid for Products */
+.option-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.opt-card{
+  border:2px solid var(--border);
+  background:#fafcfb;
+  border-radius:14px;
+  padding:11px 12px;
+  text-align:left;
+  cursor:pointer;
+  transition:all .15s;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.opt-card.active{
+  border-color:#059669;
+  background:#ecfdf5;
+  box-shadow:0 4px 12px rgba(5,150,105,.12);
+}
+.opt-emoji{font-size:26px;flex-shrink:0}
+.opt-title{font-weight:800;font-size:14px;color:var(--text);display:block}
+.opt-price{font-size:13px;font-weight:700;color:#047857}
+
+/* Quick Quantity Chips & Stepper */
+.qty-wrapper{
+  background:#f8faf9;
+  border:1.5px solid var(--border);
+  border-radius:14px;
+  padding:12px;
+}
+.qty-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.qty-chip{
+  flex:1;
+  min-width:64px;
+  padding:9px 8px;
+  border-radius:10px;
+  border:1.5px solid #cbd5e1;
+  background:#fff;
+  color:var(--text);
+  font-size:13px;
+  font-weight:800;
+  text-align:center;
+}
+.qty-chip.active{
+  background:#064e3b;
+  color:#fff;
+  border-color:#064e3b;
+}
+.qty-stepper{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  background:#fff;
+  border:1.5px solid var(--border);
+  border-radius:12px;
+  padding:4px;
+}
+.step-btn{
+  width:46px;
+  height:44px;
+  padding:0;
+  border-radius:10px;
+  background:#ecfdf5;
+  color:#065f46;
+  font-size:22px;
+  font-weight:800;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.step-btn:active{background:#059669;color:#fff}
+.qty-stepper input{
+  border:0;
+  text-align:center;
+  font-size:19px;
+  font-weight:800;
+  padding:6px;
+  box-shadow:none !important;
+}
+
+/* Toggle Cards for Delivery & Payment */
+.toggle-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.toggle-card{
+  border:2px solid var(--border);
+  background:#fafcfb;
+  border-radius:14px;
+  padding:12px 10px;
+  text-align:center;
+  cursor:pointer;
+  transition:all .15s;
+}
+.toggle-card.active{
+  border-color:#059669;
+  background:#ecfdf5;
+  color:#064e3b;
+}
+.toggle-icon{font-size:24px;display:block;margin-bottom:4px}
+.toggle-label{font-weight:800;font-size:14px;display:block}
+.toggle-sub{font-size:11px;color:var(--muted)}
+
+/* Sticky / Highlighted Bill Box */
+.bill-box{
+  background:linear-gradient(135deg,#ecfdf5,#d1fae5);
+  border:1.5px solid #6ee7b7;
+  padding:16px;
+  border-radius:16px;
+  margin-top:18px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+}
+.bill-details{font-size:13px;color:#065f46;font-weight:600}
+.bill-amount{font-size:24px;font-weight:900;color:#064e3b}
+
+.order-btn{width:100%;margin-top:14px;background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#172b24;padding:16px;font-size:17px;border-radius:14px;box-shadow:0 6px 18px rgba(245,158,11,.3)}
 .track-btn{width:100%;margin-top:12px;background:#075985;color:white}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.total{background:var(--light);padding:16px;border-radius:12px;margin-top:15px;font-size:19px;font-weight:800;color:var(--dark)}
 .status{font-size:13px;margin-top:10px;color:#047857;overflow-wrap:anywhere}
 .admin-btn{background:#e7f5ed;color:#065f46}
 .owner-message{font-size:14px;margin-top:12px;overflow-wrap:anywhere}
@@ -56,16 +253,17 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .track-badge{display:inline-block;padding:5px 11px;border-radius:20px;font-size:12px;font-weight:800;background:#dcfce7;color:#166534;margin-bottom:8px}
 .track-badge.cancelled{background:#fee2e2;color:#991b1b}
 .track-badge.active{background:#e0f2fe;color:#075985}
-footer{background:#064e3b;color:#d1fae5;text-align:center;padding:25px 12px 90px;margin-top:30px}
+footer{background:#064e3b;color:#d1fae5;text-align:center;padding:25px 12px 95px;margin-top:30px}
+
 @media(max-width:700px){
-.products{grid-template-columns:repeat(2,1fr)}
-.hero{margin:12px;padding:22px 16px}
-.hero-art{font-size:65px}
-.grid2{grid-template-columns:1fr}
-.brand{font-size:17px}
-.nav{flex-wrap:wrap}
-.nav-actions{width:100%;justify-content:space-between}
-.delivery-link{font-size:12px;padding:9px 10px}
+  .products{grid-template-columns:repeat(2,1fr);gap:11px}
+  .hero{margin:12px;padding:22px 16px}
+  .hero-art{font-size:62px}
+  .brand{font-size:17px}
+  .nav{flex-wrap:wrap}
+  .nav-actions{width:100%;justify-content:space-between}
+  .delivery-link{font-size:12px;padding:8px 10px}
+  .option-grid{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -86,10 +284,10 @@ footer{background:#064e3b;color:#d1fae5;text-align:center;padding:25px 12px 90px
 <section class="hero">
 <div>
 <h1>Fresh Chicken. Fresh Prices.</h1>
-<p>నాణ్యమైన చికెన్ మీ ఇంటికే.<br>ఈరోజు ధరలు చూసి సులభంగా ఆర్డర్ చేయండి.</p>
+<p>నాణ్యమైన ఫ్రెష్ చికెన్ నేరుగా మీ ఇంటికే.<br>కింద ఉన్న కార్డుపై నొక్కి సులభంగా ఆర్డర్ చేయండి.</p>
 <div style="display:flex;gap:10px;flex-wrap:wrap">
-  <button id="heroOrder">Order Now →</button>
-  <button type="button" id="heroInstallBtn" style="background:#ffffff;color:#064e3b">📲 Download / Install App</button>
+  <button id="heroOrder" style="background:#f59e0b;color:#172b24">Order Now →</button>
+  <button type="button" id="heroInstallBtn" style="background:#ffffff;color:#064e3b">📲 Install App</button>
 </div>
 </div>
 <div class="hero-art">🍗</div>
@@ -97,40 +295,62 @@ footer{background:#064e3b;color:#d1fae5;text-align:center;padding:25px 12px 90px
 
 <main class="container">
 
-<h2 class="section-title">🌿 Today's Fresh Prices / ఈరోజు ధరలు</h2>
+<div class="section-header">
+  <div>
+    <h2 class="section-title">🌿 Today's Fresh Prices / ఈరోజు ధరలు</h2>
+    <p class="section-sub">మీకు కావాల్సిన చికెన్ రకంపై ట్యాప్ చేసి నేరుగా ఎంచుకోండి 👇</p>
+  </div>
+</div>
+
 <p id="loading">ధరలు లోడ్ అవుతున్నాయి...</p>
 <div class="products" id="products"></div>
 <p class="status" id="priceStatus"></p>
 
 <section class="card" id="order">
-<h2>🛒 Place Your Order / ఆర్డర్ చేయండి</h2>
+<h2>🛒 Quick Order / సులభంగా ఆర్డర్ చేయండి</h2>
+<p class="location-help">వివరాలు ఎంచుకుని WhatsApp ద్వారా ఆర్డర్ కన్ఫర్మ్ చేయండి.</p>
 
-<label>మీ పేరు / Customer Name</label>
+<!-- Hidden inputs to keep compatibility -->
+<input type="hidden" id="product" value="Skinless Chicken">
+<input type="hidden" id="delivery" value="Home Delivery">
+<input type="hidden" id="payment" value="Cash">
+
+<label>1. చికెన్ రకం ఎంచుకోండి (Select Product)</label>
+<div class="option-grid" id="productOptions"></div>
+
+<label>2. పరిమాణం ఎంచుకోండి (Quantity in KG)</label>
+<div class="qty-wrapper">
+  <div class="qty-chips" id="qtyChips">
+    <button type="button" class="qty-chip" data-qty="0.5">500g (½ KG)</button>
+    <button type="button" class="qty-chip active" data-qty="1">1 KG</button>
+    <button type="button" class="qty-chip" data-qty="1.5">1.5 KG</button>
+    <button type="button" class="qty-chip" data-qty="2">2 KG</button>
+  </div>
+  <div class="qty-stepper">
+    <button type="button" class="step-btn" id="qtyMinus">−</button>
+    <input id="qty" type="number" min="0.1" max="100" step="0.1" value="1" aria-label="Quantity in KG">
+    <button type="button" class="step-btn" id="qtyPlus">+</button>
+  </div>
+</div>
+
+<label>3. మీ పేరు / Customer Name</label>
 <input id="customer" maxlength="100" placeholder="మీ పేరు నమోదు చేయండి">
 
-<label>Mobile Number</label>
+<label>4. Mobile Number</label>
 <input id="phone" type="tel" maxlength="10" inputmode="numeric" placeholder="10 digit mobile number">
 
-<label>Product / చికెన్ రకం</label>
-<select id="product">
-<option value="Live Chicken">Live Chicken</option>
-<option value="Chicken With Skin">Chicken With Skin</option>
-<option value="Skinless Chicken">Skinless Chicken</option>
-<option value="Boneless Chicken">Boneless Chicken</option>
-</select>
-
-<div class="grid2">
-<div>
-<label>Quantity (KG)</label>
-<input id="qty" type="number" min="0.1" max="100" step="0.1" value="1">
-</div>
-<div>
-<label>Delivery Method</label>
-<select id="delivery">
-<option>Home Delivery</option>
-<option>Shop Pickup</option>
-</select>
-</div>
+<label>5. డెలివరీ విధానం (Delivery Method)</label>
+<div class="toggle-grid" id="deliveryToggle">
+  <div class="toggle-card active" data-val="Home Delivery">
+    <span class="toggle-icon">🛵</span>
+    <span class="toggle-label">Home Delivery</span>
+    <span class="toggle-sub">ఇంటికే డెలివరీ</span>
+  </div>
+  <div class="toggle-card" data-val="Shop Pickup">
+    <span class="toggle-icon">🏪</span>
+    <span class="toggle-label">Shop Pickup</span>
+    <span class="toggle-sub">షాప్ వద్ద తీసుకోవడం</span>
+  </div>
 </div>
 
 <div id="addressBox">
@@ -140,23 +360,40 @@ footer{background:#064e3b;color:#d1fae5;text-align:center;padding:25px 12px 90px
 <div id="locationBox">
 <strong>📍 మీ Live Location పంపండి</strong>
 <p class="location-help">
-మీ ప్రస్తుత లొకేషన్‌ను తీసుకోవడానికి బటన్ నొక్కండి. మీ అనుమతి అడిగినప్పుడు Allow ఎంచుకోండి.
+డెలివరీ బాయ్ సులభంగా రావడానికి మీ లొకేషన్ పంపండి (Allow నొక్కండి).
 </p>
 <button type="button" id="locationButton">📍 Use My Current Location</button>
 <p id="locationStatus" aria-live="polite">ఇంకా లొకేషన్ ఎంచుకోలేదు.</p>
 </div>
 </div>
 
-<label>Payment Method</label>
-<select id="payment">
-<option>Cash</option>
-<option>UPI</option>
-</select>
+<label>6. పేమెంట్ విధానం (Payment Method)</label>
+<div class="toggle-grid" id="paymentToggle">
+  <div class="toggle-card active" data-val="Cash">
+    <span class="toggle-icon">💵</span>
+    <span class="toggle-label">Cash</span>
+    <span class="toggle-sub">డెలివరీ తర్వాత నగదు</span>
+  </div>
+  <div class="toggle-card" data-val="UPI">
+    <span class="toggle-icon">📱</span>
+    <span class="toggle-label">UPI / PhonePe</span>
+    <span class="toggle-sub">ఆన్‌లైన్ పేమెంట్</span>
+  </div>
+</div>
 
-<div class="total" id="total">Total: ₹220</div>
+<div class="bill-box">
+  <div>
+    <div style="font-size:12px;color:#047857;font-weight:700">Selected Item</div>
+    <div class="bill-details" id="billSummary">Skinless Chicken • 1 KG</div>
+  </div>
+  <div style="text-align:right">
+    <div style="font-size:12px;color:#047857;font-weight:700">Total Bill</div>
+    <div class="bill-amount" id="total">₹250</div>
+  </div>
+</div>
 
 <button class="order-btn" id="orderButton">
-WhatsApp ద్వారా ఆర్డర్ చేయండి
+✅ WhatsApp ద్వారా ఆర్డర్ చేయండి
 </button>
 
 <p id="orderMessage" aria-live="polite"></p>
@@ -294,17 +531,41 @@ const WHATSAPP_NUMBER = '919866308050';
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const defaultPrices = {
-  "Live Chicken":220,
-  "Chicken With Skin":260,
-  "Skinless Chicken":280,
-  "Boneless Chicken":380
+  "Live Chicken":190,
+  "Chicken With Skin":220,
+  "Skinless Chicken":250,
+  "Boneless Chicken":480
 };
 
-const emojis = {
-  "Live Chicken":"🐓",
-  "Chicken With Skin":"🍗",
-  "Skinless Chicken":"🍗",
-  "Boneless Chicken":"🥩"
+const productMeta = {
+  "Live Chicken": {
+    emoji: "🐓",
+    telugu: "లైవ్ చికెన్",
+    badge: "🌿 Farm Fresh",
+    badgeClass: "badge-fresh",
+    bgClass: "bg-live"
+  },
+  "Chicken With Skin": {
+    emoji: "🍗",
+    telugu: "స్కిన్ చికెన్ (కట్)",
+    badge: "🍗 Curry Cut",
+    badgeClass: "badge-cut",
+    bgClass: "bg-skin"
+  },
+  "Skinless Chicken": {
+    emoji: "🍖",
+    telugu: "స్కిన్‌లెస్ చికెన్",
+    badge: "🔥 Most Ordered",
+    badgeClass: "badge-hot",
+    bgClass: "bg-skinless"
+  },
+  "Boneless Chicken": {
+    emoji: "🥩",
+    telugu: "బోన్‌లెస్ చికెన్",
+    badge: "✨ 100% Tender",
+    badgeClass: "badge-tender",
+    bgClass: "bg-boneless"
+  }
 };
 
 let prices = {...defaultPrices};
@@ -317,35 +578,87 @@ let customerLongitude = null;
 let customerMapsUrl = null;
 
 const productsDiv = document.getElementById("products");
+const productOptionsDiv = document.getElementById("productOptions");
 const loading = document.getElementById("loading");
 const priceStatus = document.getElementById("priceStatus");
 const ownerMessage = document.getElementById("ownerMessage");
 const orderMessage = document.getElementById("orderMessage");
 
+function selectProduct(name, scrollToForm = false) {
+  document.getElementById("product").value = name;
+  displayProducts();
+  updateTotal();
+  if (scrollToForm) {
+    document.getElementById("order").scrollIntoView({ behavior: "smooth" });
+  }
+}
+
 function displayProducts(){
+  const selectedName = document.getElementById("product").value;
   productsDiv.innerHTML = "";
+  productOptionsDiv.innerHTML = "";
 
   Object.keys(defaultPrices).forEach(name => {
-    const card = document.createElement("div");
-    card.className = "product";
+    const meta = productMeta[name];
+    const isSelected = selectedName === name;
 
-    const art = document.createElement("div");
-    art.className = "product-art";
-    art.textContent = emojis[name];
+    // 1. Top Price Showcase Card
+    const card = document.createElement("div");
+    card.className = "product" + (isSelected ? " selected" : "");
+    card.addEventListener("click", () => selectProduct(name, true));
+
+    const badge = document.createElement("span");
+    badge.className = "product-badge " + meta.badgeClass;
+    badge.textContent = meta.badge;
+
+    const iconWrap = document.createElement("div");
+    iconWrap.className = "product-icon-wrap " + meta.bgClass;
+    iconWrap.textContent = meta.emoji;
 
     const title = document.createElement("h3");
     title.textContent = name;
 
-    const price = document.createElement("div");
+    const te = document.createElement("div");
+    te.className = "product-te";
+    te.textContent = meta.telugu;
+
+    const priceRow = document.createElement("div");
+    priceRow.className = "price-row";
+    const price = document.createElement("span");
     price.className = "price";
     price.textContent = "₹" + prices[name];
-
-    const unit = document.createElement("div");
+    const unit = document.createElement("span");
     unit.className = "unit";
-    unit.textContent = "Per KG";
+    unit.textContent = "/ KG";
+    priceRow.append(price, unit);
 
-    card.append(art,title,price,unit);
+    const pill = document.createElement("div");
+    pill.className = "select-pill";
+    pill.textContent = isSelected ? "✓ Selected" : "+ Select";
+
+    card.append(badge, iconWrap, title, te, priceRow, pill);
     productsDiv.appendChild(card);
+
+    // 2. Order Form Touch Card
+    const opt = document.createElement("div");
+    opt.className = "opt-card" + (isSelected ? " active" : "");
+    opt.addEventListener("click", () => selectProduct(name, false));
+
+    const optEmoji = document.createElement("span");
+    optEmoji.className = "opt-emoji";
+    optEmoji.textContent = meta.emoji;
+
+    const optInfo = document.createElement("div");
+    const optTitle = document.createElement("span");
+    optTitle.className = "opt-title";
+    optTitle.textContent = name;
+    const optPrice = document.createElement("span");
+    optPrice.className = "opt-price";
+    optPrice.textContent = "₹" + prices[name] + " / KG";
+    optInfo.append(optTitle, optPrice);
+
+    opt.append(optEmoji, optInfo);
+    productOptionsDiv.appendChild(opt);
   });
 
   updateTotal();
@@ -354,11 +667,63 @@ function displayProducts(){
 function updateTotal(){
   const product = document.getElementById("product").value;
   const qty = Number(document.getElementById("qty").value) || 0;
-  const total = qty * prices[product];
+  const total = qty * (prices[product] || 0);
+
+  document.getElementById("billSummary").textContent =
+    product + " • " + qty + " KG";
 
   document.getElementById("total").textContent =
-    "Total: ₹" + total.toLocaleString("en-IN",{maximumFractionDigits:2});
+    "₹" + total.toLocaleString("en-IN",{maximumFractionDigits:2});
+
+  // Update active chip highlight
+  document.querySelectorAll(".qty-chip").forEach(chip => {
+    chip.classList.toggle("active", Number(chip.dataset.qty) === qty);
+  });
 }
+
+// Quantity Chips & Stepper Controls
+document.querySelectorAll(".qty-chip").forEach(chip => {
+  chip.addEventListener("click", () => {
+    document.getElementById("qty").value = chip.dataset.qty;
+    updateTotal();
+  });
+});
+
+document.getElementById("qtyMinus").addEventListener("click", () => {
+  const inp = document.getElementById("qty");
+  const cur = Number(inp.value) || 1;
+  const next = Math.max(0.5, Number((cur - 0.5).toFixed(1)));
+  inp.value = next;
+  updateTotal();
+});
+
+document.getElementById("qtyPlus").addEventListener("click", () => {
+  const inp = document.getElementById("qty");
+  const cur = Number(inp.value) || 0;
+  const next = Math.min(100, Number((cur + 0.5).toFixed(1)));
+  inp.value = next;
+  updateTotal();
+});
+
+document.getElementById("qty").addEventListener("input", updateTotal);
+
+// Delivery & Payment Toggle Cards
+document.querySelectorAll("#deliveryToggle .toggle-card").forEach(card => {
+  card.addEventListener("click", () => {
+    document.querySelectorAll("#deliveryToggle .toggle-card").forEach(c => c.classList.remove("active"));
+    card.classList.add("active");
+    document.getElementById("delivery").value = card.dataset.val;
+    updateAddressVisibility();
+  });
+});
+
+document.querySelectorAll("#paymentToggle .toggle-card").forEach(card => {
+  card.addEventListener("click", () => {
+    document.querySelectorAll("#paymentToggle .toggle-card").forEach(c => c.classList.remove("active"));
+    card.classList.add("active");
+    document.getElementById("payment").value = card.dataset.val;
+  });
+});
 
 async function loadPrices(){
   const {data,error} = await supabase
@@ -386,7 +751,7 @@ async function loadPrices(){
 
   loading.textContent = "";
   displayProducts();
-  priceStatus.textContent = "ధరలు Supabase నుంచి విజయవంతంగా వచ్చాయి.";
+  priceStatus.textContent = "✅ లైవ్ ధరలు అప్‌డేట్ అయ్యాయి.";
 }
 
 function listenForPriceChanges(){
@@ -700,9 +1065,6 @@ function updateAddressVisibility(){
   }
 }
 
-document.getElementById("delivery")
-  .addEventListener("change",updateAddressVisibility);
-
 // GET CUSTOMER LIVE LOCATION
 function getCustomerLocation(){
   const button = document.getElementById("locationButton");
@@ -772,12 +1134,6 @@ function getCustomerLocation(){
 
 document.getElementById("locationButton")
   .addEventListener("click",getCustomerLocation);
-
-document.getElementById("product")
-  .addEventListener("change",updateTotal);
-
-document.getElementById("qty")
-  .addEventListener("input",updateTotal);
 
 function scrollToOrder(){
   document.getElementById("order")
@@ -919,7 +1275,6 @@ Order saved successfully.`;
     orderMessage.textContent =
       "✅ ఆర్డర్ Supabaseలో సేవ్ అయింది! Order Number: " + orderNumber;
 
-    // ఆర్డర్ తర్వాత సెర్చ్ బాక్స్ లో ఆటోమేటిక్ గా మొబైల్ నంబర్ సెట్ చేసి చూపించు
     document.getElementById("trackQuery").value = phone;
 
     if(whatsappTab){
@@ -938,7 +1293,7 @@ Order saved successfully.`;
       "సాంకేతిక సమస్య వల్ల ఆర్డర్ సేవ్ కాలేదు. మళ్లీ ప్రయత్నించండి.";
   }finally{
     button.disabled = false;
-    button.textContent = "WhatsApp ద్వారా ఆర్డర్ చేయండి";
+    button.textContent = "✅ WhatsApp ద్వారా ఆర్డర్ చేయండి";
   }
 }
 
