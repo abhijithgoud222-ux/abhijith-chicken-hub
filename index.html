@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="te">
 <head>
@@ -35,6 +34,7 @@ input,select{width:100%;padding:13px;border:1px solid #d5e2da;border-radius:10px
 button{border:0;border-radius:11px;padding:13px 18px;background:var(--green);color:white;font-size:16px;font-weight:700;cursor:pointer}
 button:disabled{opacity:.5;cursor:not-allowed}
 .order-btn{width:100%;margin-top:18px;background:#f59e0b;color:#172b24}
+.track-btn{width:100%;margin-top:12px;background:#075985;color:white}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .total{background:var(--light);padding:16px;border-radius:12px;margin-top:15px;font-size:19px;font-weight:800;color:var(--dark)}
 .status{font-size:13px;margin-top:10px;color:#047857;overflow-wrap:anywhere}
@@ -48,6 +48,11 @@ button:disabled{opacity:.5;cursor:not-allowed}
 #locationButton{width:100%;background:#047857;color:white;margin-top:8px}
 #locationStatus{font-size:13px;line-height:1.5;margin-top:9px;overflow-wrap:anywhere}
 .location-help{font-size:12px;color:#52645a;line-height:1.5}
+.track-card{border:1px solid #d5e2da;background:#f8faf9;border-radius:12px;padding:14px;margin-top:12px}
+.track-card p{margin:5px 0;font-size:14px;overflow-wrap:anywhere}
+.track-badge{display:inline-block;padding:5px 11px;border-radius:20px;font-size:12px;font-weight:800;background:#dcfce7;color:#166534;margin-bottom:8px}
+.track-badge.cancelled{background:#fee2e2;color:#991b1b}
+.track-badge.active{background:#e0f2fe;color:#075985}
 footer{background:#064e3b;color:#d1fae5;text-align:center;padding:25px 12px;margin-top:30px}
 @media(max-width:700px){
 .products{grid-template-columns:repeat(2,1fr)}
@@ -150,6 +155,20 @@ WhatsApp ద్వారా ఆర్డర్ చేయండి
 <p id="orderMessage" aria-live="polite"></p>
 </section>
 
+<!-- Customer Order Tracking & Old Orders (No Login Required) -->
+<section class="card" id="trackSection">
+<h2>🔎 మీ ఆర్డర్ స్టేటస్ & పాత ఆర్డర్స్ చూడండి</h2>
+<p class="location-help">
+లాగిన్ అవసరం లేకుండా మీ 10 అంకెల మొబైల్ నంబర్ లేదా Order Number (ఉదా: ACH-20261206-1234) నమోదు చేసి మీ ప్రస్తుత మరియు పాత ఆర్డర్ల వివరాలు చూడండి.
+</p>
+
+<input id="trackQuery" type="search" placeholder="Mobile Number లేదా Order Number నమోదు చేయండి">
+<button type="button" class="track-btn" id="trackButton">ఆర్డర్లు వెతకండి</button>
+
+<p id="trackMessage" class="owner-message" aria-live="polite"></p>
+<div id="trackResults"></div>
+</section>
+
 <section class="card">
 <h2>🔐 Owner Panel / యజమాని లాగిన్</h2>
 
@@ -216,6 +235,7 @@ const emojis = {
 
 let prices = {...defaultPrices};
 let productIds = {};
+let productNamesById = {};
 
 // Customer GPS location
 let customerLatitude = null;
@@ -317,13 +337,138 @@ async function loadProductIds(){
   }
 
   productIds = {};
+  productNamesById = {};
 
   (data || []).forEach(row => {
     productIds[row.name] = row.id;
+    productNamesById[row.id] = row.name;
   });
-
-  console.log("Product IDs loaded:",Object.keys(productIds));
 }
+
+// CUSTOMER ORDER TRACKING & OLD ORDERS
+function formatStatusTelugu(status){
+  const s = String(status || "New").trim();
+  const map = {
+    "New": "🆕 కొత్త ఆర్డర్ (New)",
+    "Confirmed": "✅ ఆర్డర్ కన్ఫర్మ్ అయింది (Confirmed)",
+    "Preparing": "🍗 సిద్ధం అవుతోంది (Preparing)",
+    "Ready": "📦 డెలివరీకి సిద్ధంగా ఉంది (Ready)",
+    "Out for Delivery": "🚴 డెలివరీ బాయ్ బయలుదేరారు (Out for Delivery)",
+    "Delivered": "🎉 డెలివరీ పూర్తయింది (Delivered)",
+    "Cancelled": "❌ రద్దు చేయబడింది (Cancelled)",
+    "Failed Delivery": "⚠️ డెలివరీ విఫలమైంది (Failed Delivery)"
+  };
+  return map[s] || s;
+}
+
+async function searchCustomerOrders(){
+  const input = document.getElementById("trackQuery");
+  const btn = document.getElementById("trackButton");
+  const msg = document.getElementById("trackMessage");
+  const resultsDiv = document.getElementById("trackResults");
+
+  const query = input.value.trim();
+  resultsDiv.replaceChildren();
+
+  if(!query){
+    msg.style.color = "#b45309";
+    msg.textContent = "దయచేసి 10 అంకెల Mobile Number లేదా Order Number నమోదు చేయండి.";
+    return;
+  }
+
+  const digits = query.replace(/\D/g, "");
+  if(!query.toUpperCase().startsWith("ACH-") && digits.length !== 10){
+    msg.style.color = "#b45309";
+    msg.textContent = "సరైన 10 అంకెల మొబైల్ నంబర్ లేదా Order Number (ACH-...) నమోదు చేయండి.";
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = "వెతుకుతోంది...";
+  msg.style.color = "#075985";
+  msg.textContent = "మీ ఆర్డర్ వివరాలు తనిఖీ చేస్తున్నాము...";
+
+  try{
+    const { data, error } = await supabase.rpc("get_customer_orders", {
+      p_shop_id: SHOP_ID,
+      p_query: query
+    });
+
+    if(error) throw error;
+
+    if(!data || data.length === 0){
+      msg.style.color = "#dc2626";
+      msg.textContent = "ఈ నంబర్‌తో ఆర్డర్లు ఏవీ కనిపించలేదు. నంబర్ సరిచూసుకోండి.";
+      return;
+    }
+
+    msg.style.color = "#047857";
+    msg.textContent = "మొత్తం " + data.length + " ఆర్డర్(లు) లభించాయి:";
+
+    data.forEach(order => {
+      const card = document.createElement("div");
+      card.className = "track-card";
+
+      const badge = document.createElement("span");
+      const rawStatus = String(order.status || "New");
+      badge.className = "track-badge";
+      if(rawStatus.toLowerCase().includes("cancel") || rawStatus.toLowerCase().includes("fail")){
+        badge.classList.add("cancelled");
+      } else if(rawStatus !== "Delivered"){
+        badge.classList.add("active");
+      }
+      badge.textContent = formatStatusTelugu(rawStatus);
+      card.appendChild(badge);
+
+      const addLine = (label, val) => {
+        const p = document.createElement("p");
+        const b = document.createElement("strong");
+        b.textContent = label + ": ";
+        p.appendChild(b);
+        p.appendChild(document.createTextNode(val));
+        card.appendChild(p);
+      };
+
+      addLine("Order Number", order.order_number || "-");
+      addLine("Customer", order.customer_name || "-");
+      addLine("Quantity", (order.quantity ?? 0) + " KG");
+      addLine("Total Amount", "₹" + Number(order.total_amount || 0).toFixed(2));
+      addLine("Delivery Type", order.fulfilment || "-");
+      addLine("Payment", order.payment_method || "-");
+
+      if(order.created_at){
+        const dt = new Date(order.created_at).toLocaleString("en-IN", {
+          timeZone: "Asia/Kolkata",
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: true
+        });
+        addLine("Order Date & Time", dt);
+      }
+
+      resultsDiv.appendChild(card);
+    });
+
+  }catch(err){
+    console.error("Track order error:", err);
+    msg.style.color = "#dc2626";
+    msg.textContent = "ఆర్డర్లు లోడ్ కాలేదు: " + err.message;
+  }finally{
+    btn.disabled = false;
+    btn.textContent = "ఆర్డర్లు వెతకండి";
+  }
+}
+
+document.getElementById("trackButton")
+  .addEventListener("click", searchCustomerOrders);
+
+document.getElementById("trackQuery")
+  .addEventListener("keydown", e => {
+    if(e.key === "Enter") searchCustomerOrders();
+  });
 
 // OWNER SESSION CHECK
 async function checkOwnerSession(){
@@ -450,21 +595,17 @@ async function ownerLogout(){
   ownerMessage.textContent = "మీరు విజయవంతంగా Logout అయ్యారు.";
 }
 
-// LOGIN BUTTON
 document.getElementById("ownerLoginBtn")
   .addEventListener("click",ownerLogin);
 
-// FORGOT PASSWORD BUTTON
 document.getElementById("forgotPasswordBtn")
   .addEventListener("click",forgotPassword);
 
-// OWNER DASHBOARD
 document.getElementById("openPriceTable")
   .addEventListener("click",()=>{
     window.location.href = "/owner/index.html";
   });
 
-// LOGOUT
 document.getElementById("ownerLogoutBtn")
   .addEventListener("click",ownerLogout);
 
@@ -575,10 +716,11 @@ document.getElementById("topOrder")
 document.getElementById("heroOrder")
   .addEventListener("click",scrollToOrder);
 
-// ORDER NUMBER
+// ORDER NUMBER (IST Timezone)
 function generateOrderNumber(){
-  const now = new Date();
-  const datePart = now.toISOString().slice(0,10).replaceAll("-","");
+  const datePart = new Date().toLocaleDateString("en-CA", {
+    timeZone: "Asia/Kolkata"
+  }).replaceAll("-", "");
   const randomPart = Math.floor(1000 + Math.random()*9000);
   return "ACH-" + datePart + "-" + randomPart;
 }
@@ -650,6 +792,7 @@ async function placeOrder(){
     fulfilment: delivery,
     address: address || null,
     payment_method: payment,
+    status: "New",
     note: "Website Order",
     latitude: delivery === "Home Delivery" ? customerLatitude : null,
     longitude: delivery === "Home Delivery" ? customerLongitude : null,
@@ -701,6 +844,9 @@ Order saved successfully.`;
     orderMessage.style.color = "#047857";
     orderMessage.textContent =
       "✅ ఆర్డర్ Supabaseలో సేవ్ అయింది! Order Number: " + orderNumber;
+
+    // ఆర్డర్ తర్వాత సెర్చ్ బాక్స్ లో ఆటోమేటిక్ గా మొబైల్ నంబర్ సెట్ చేసి చూపించు
+    document.getElementById("trackQuery").value = phone;
 
     if(whatsappTab){
       whatsappTab.location.href = url;
