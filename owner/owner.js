@@ -269,20 +269,18 @@ async function savePrices() {
     for (const product of products) {
       const price = Number(document.getElementById(product.id).value);
 
-      const { error } = await supabase
-        .from("chicken_prices")
-        .update({
-          price,
-          updated_at: new Date().toISOString()
-        })
-        .eq("product_name", product.name);
+      const { error } = await supabase.rpc("owner_update_chicken_price", {
+        p_product_name: product.name,
+        p_price: price
+      });
 
       if (error) throw error;
     }
 
-    message("అన్ని చికెన్ ధరలు విజయవంతంగా సేవ్ అయ్యాయి!");
+    await loadPrices();
+    message("✅ అన్ని చికెన్ ధరలు విజయవంతంగా సేవ్ అయ్యాయి!");
   } catch (error) {
-    message("ధరలు సేవ్ కాలేదు: " + error.message);
+    message("❌ ధరలు సేవ్ కాలేదు: " + error.message);
   } finally {
     if (saveButton) {
       saveButton.disabled = !ownerVerified;
@@ -290,6 +288,7 @@ async function savePrices() {
     }
   }
 }
+
 
 function addText(parent, text) {
   const p = document.createElement("p");
