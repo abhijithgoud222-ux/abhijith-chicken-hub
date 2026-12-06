@@ -235,6 +235,65 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .bill-details{font-size:13px;color:#065f46;font-weight:600}
 .bill-amount{font-size:24px;font-weight:900;color:#064e3b}
 
+/* Dynamic UPI Payment Modal / Box */
+#upiPaymentModal{
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:10000;
+  background:rgba(15,23,42,.72);
+  padding:16px;
+  align-items:center;
+  justify-content:center;
+  overflow-y:auto;
+}
+.upi-sheet{
+  background:#fff;
+  width:100%;
+  max-width:420px;
+  border-radius:24px;
+  padding:22px 18px;
+  text-align:center;
+  box-shadow:0 20px 50px rgba(0,0,0,.35);
+  border:2px solid #10b981;
+}
+.upi-merchant{font-size:18px;font-weight:800;color:#064e3b;margin:4px 0}
+.upi-id-pill{display:inline-block;background:#f0fdf4;border:1px solid #bbf7d0;color:#065f46;padding:5px 12px;border-radius:20px;font-size:13px;font-weight:700;margin-bottom:10px}
+.upi-amt-badge{background:#fef3c7;color:#92400e;font-size:26px;font-weight:900;padding:10px 18px;border-radius:14px;margin:8px 0 12px;display:inline-block}
+.upi-qr-box{background:#fff;border:2px dashed #cbd5e1;border-radius:16px;padding:12px;display:inline-block;margin:4px auto 12px}
+.upi-qr-box img{width:190px;height:190px;display:block}
+.upi-pay-now-btn{
+  display:block;
+  width:100%;
+  background:linear-gradient(135deg,#5f259f,#7c3aed);
+  color:#fff;
+  text-decoration:none;
+  padding:15px;
+  border-radius:14px;
+  font-size:17px;
+  font-weight:800;
+  margin-bottom:10px;
+  box-shadow:0 6px 18px rgba(95,37,159,.3);
+}
+.upi-done-btn{
+  width:100%;
+  background:#16a34a;
+  color:#fff;
+  padding:14px;
+  border-radius:14px;
+  font-size:15px;
+  font-weight:800;
+  margin-bottom:8px;
+}
+.upi-close-btn{
+  width:100%;
+  background:#f1f5f9;
+  color:#475569;
+  padding:11px;
+  border-radius:12px;
+  font-size:14px;
+}
+
 .order-btn{width:100%;margin-top:14px;background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#172b24;padding:16px;font-size:17px;border-radius:14px;box-shadow:0 6px 18px rgba(245,158,11,.3)}
 .track-btn{width:100%;margin-top:12px;background:#075985;color:white}
 .status{font-size:13px;margin-top:10px;color:#047857;overflow-wrap:anywhere}
@@ -308,7 +367,7 @@ footer{background:#064e3b;color:#d1fae5;text-align:center;padding:25px 12px 95px
 
 <section class="card" id="order">
 <h2>🛒 Quick Order / సులభంగా ఆర్డర్ చేయండి</h2>
-<p class="location-help">వివరాలు ఎంచుకుని WhatsApp ద్వారా ఆర్డర్ కన్ఫర్మ్ చేయండి.</p>
+<p class="location-help">వివరాలు ఎంచుకుని ఆర్డర్ కన్ఫర్మ్ చేయండి.</p>
 
 <!-- Hidden inputs to keep compatibility -->
 <input type="hidden" id="product" value="Skinless Chicken">
@@ -452,6 +511,33 @@ Open Price Table
 <p>© 2026 Abhijith Chicken Hub</p>
 </footer>
 
+<!-- Dynamic UPI Payment Modal -->
+<div id="upiPaymentModal">
+  <div class="upi-sheet">
+    <div style="font-size:13px;font-weight:800;color:#059669">✅ ఆర్డర్ సేవ్ అయింది! (<span id="upiOrderNum"></span>)</div>
+    <div class="upi-merchant">Abhijith Chicken Centre</div>
+    <div class="upi-id-pill">UPI: 60F8N21798@mairtel</div>
+    <div>
+      <div class="upi-amt-badge" id="upiAmountText">₹0</div>
+    </div>
+    <p style="font-size:13px;color:#475569;margin:0 0 10px">
+      కింద బటన్ నొక్కి PhonePe / GPay / Paytm ద్వారా పే చేయండి లేదా QR స్కాన్ చేయండి:
+    </p>
+    <div class="upi-qr-box">
+      <img id="upiQrImage" src="" alt="UPI QR Code">
+    </div>
+    <a id="upiPayAppLink" href="#" class="upi-pay-now-btn">
+      📲 Pay Now via UPI App
+    </a>
+    <button type="button" id="upiSendWhatsappBtn" class="upi-done-btn">
+      ✅ Payment Done — Send Order on WhatsApp
+    </button>
+    <button type="button" id="closeUpiModal" class="upi-close-btn">
+      Close / తర్వాత పే చేస్తాను
+    </button>
+  </div>
+</div>
+
 <!-- Bottom Floating Install App Banner -->
 <div id="installAppBanner" style="display:none;position:fixed;bottom:14px;left:14px;right:14px;z-index:9999;background:#064e3b;color:#fff;padding:12px 16px;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.3);align-items:center;justify-content:space-between;gap:10px;border:1px solid #10b981;">
   <div style="display:flex;align-items:center;gap:10px;">
@@ -528,6 +614,10 @@ const SUPABASE_KEY = 'sb_publishable_O3bV2fyqcnZMW9m5xcwtLQ_EhNkluJy';
 const SHOP_ID = '7cd7b962-67b5-4f40-a9a0-673fbe96cff8';
 const WHATSAPP_NUMBER = '919866308050';
 
+// Merchant UPI Config
+const MERCHANT_UPI_ID = '60F8N21798@mairtel';
+const MERCHANT_NAME = 'Abhijith Chicken Centre';
+
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const defaultPrices = {
@@ -571,6 +661,7 @@ const productMeta = {
 let prices = {...defaultPrices};
 let productIds = {};
 let productNamesById = {};
+let pendingWhatsappUrl = "";
 
 // Customer GPS location
 let customerLatitude = null;
@@ -602,7 +693,6 @@ function displayProducts(){
     const meta = productMeta[name];
     const isSelected = selectedName === name;
 
-    // 1. Top Price Showcase Card
     const card = document.createElement("div");
     card.className = "product" + (isSelected ? " selected" : "");
     card.addEventListener("click", () => selectProduct(name, true));
@@ -639,7 +729,6 @@ function displayProducts(){
     card.append(badge, iconWrap, title, te, priceRow, pill);
     productsDiv.appendChild(card);
 
-    // 2. Order Form Touch Card
     const opt = document.createElement("div");
     opt.className = "opt-card" + (isSelected ? " active" : "");
     opt.addEventListener("click", () => selectProduct(name, false));
@@ -668,6 +757,7 @@ function updateTotal(){
   const product = document.getElementById("product").value;
   const qty = Number(document.getElementById("qty").value) || 0;
   const total = qty * (prices[product] || 0);
+  const payment = document.getElementById("payment").value;
 
   document.getElementById("billSummary").textContent =
     product + " • " + qty + " KG";
@@ -675,7 +765,13 @@ function updateTotal(){
   document.getElementById("total").textContent =
     "₹" + total.toLocaleString("en-IN",{maximumFractionDigits:2});
 
-  // Update active chip highlight
+  const orderBtn = document.getElementById("orderButton");
+  if (payment === "UPI") {
+    orderBtn.textContent = "📲 Pay ₹" + total.toLocaleString("en-IN",{maximumFractionDigits:2}) + " via UPI & Order";
+  } else {
+    orderBtn.textContent = "✅ WhatsApp ద్వారా ఆర్డర్ చేయండి";
+  }
+
   document.querySelectorAll(".qty-chip").forEach(chip => {
     chip.classList.toggle("active", Number(chip.dataset.qty) === qty);
   });
@@ -722,7 +818,39 @@ document.querySelectorAll("#paymentToggle .toggle-card").forEach(card => {
     document.querySelectorAll("#paymentToggle .toggle-card").forEach(c => c.classList.remove("active"));
     card.classList.add("active");
     document.getElementById("payment").value = card.dataset.val;
+    updateTotal();
   });
+});
+
+// Open Dynamic UPI Payment Sheet
+function openUpiPaymentSheet(orderNumber, amount, whatsappUrl) {
+  pendingWhatsappUrl = whatsappUrl;
+  const formattedAmt = Number(amount).toFixed(2);
+  const upiUri =
+    `upi://pay?pa=${encodeURIComponent(MERCHANT_UPI_ID)}` +
+    `&pn=${encodeURIComponent(MERCHANT_NAME)}` +
+    `&am=${encodeURIComponent(formattedAmt)}` +
+    `&cu=INR` +
+    `&tn=${encodeURIComponent("Order " + orderNumber)}`;
+
+  document.getElementById("upiOrderNum").textContent = orderNumber;
+  document.getElementById("upiAmountText").textContent = "₹" + Number(amount).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+  document.getElementById("upiPayAppLink").href = upiUri;
+  document.getElementById("upiQrImage").src =
+    "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=" + encodeURIComponent(upiUri);
+
+  document.getElementById("upiPaymentModal").style.display = "flex";
+}
+
+document.getElementById("upiSendWhatsappBtn").addEventListener("click", () => {
+  document.getElementById("upiPaymentModal").style.display = "none";
+  if (pendingWhatsappUrl) {
+    window.open(pendingWhatsappUrl, "_blank");
+  }
+});
+
+document.getElementById("closeUpiModal").addEventListener("click", () => {
+  document.getElementById("upiPaymentModal").style.display = "none";
 });
 
 async function loadPrices(){
@@ -1155,7 +1283,7 @@ function generateOrderNumber(){
   return "ACH-" + datePart + "-" + randomPart;
 }
 
-// CUSTOMER ORDER + WHATSAPP
+// CUSTOMER ORDER + DYNAMIC UPI + WHATSAPP
 async function placeOrder(){
   const button = document.getElementById("orderButton");
 
@@ -1223,13 +1351,13 @@ async function placeOrder(){
     address: address || null,
     payment_method: payment,
     status: "New",
-    note: "Website Order",
+    note: payment === "UPI" ? "Website Order (UPI)" : "Website Order",
     latitude: delivery === "Home Delivery" ? customerLatitude : null,
     longitude: delivery === "Home Delivery" ? customerLongitude : null,
     maps_url: delivery === "Home Delivery" ? customerMapsUrl : null
   };
 
-  const whatsappTab = window.open("about:blank","_blank");
+  const whatsappTab = payment === "Cash" ? window.open("about:blank","_blank") : null;
 
   button.disabled = true;
   button.textContent = "ఆర్డర్ సేవ్ అవుతోంది...";
@@ -1242,9 +1370,7 @@ async function placeOrder(){
 
     if(error){
       console.error("Order save error:",error);
-
       if(whatsappTab) whatsappTab.close();
-
       orderMessage.style.color = "#dc2626";
       orderMessage.textContent =
         "ఆర్డర్ Databaseలో సేవ్ కాలేదు: " + error.message;
@@ -1277,23 +1403,25 @@ Order saved successfully.`;
 
     document.getElementById("trackQuery").value = phone;
 
-    if(whatsappTab){
-      whatsappTab.location.href = url;
-    }else{
-      window.location.href = url;
+    if (payment === "UPI") {
+      openUpiPaymentSheet(orderNumber, total, url);
+    } else {
+      if(whatsappTab){
+        whatsappTab.location.href = url;
+      }else{
+        window.location.href = url;
+      }
     }
 
   }catch(error){
     console.error(error);
-
     if(whatsappTab) whatsappTab.close();
-
     orderMessage.style.color = "#dc2626";
     orderMessage.textContent =
       "సాంకేతిక సమస్య వల్ల ఆర్డర్ సేవ్ కాలేదు. మళ్లీ ప్రయత్నించండి.";
   }finally{
     button.disabled = false;
-    button.textContent = "✅ WhatsApp ద్వారా ఆర్డర్ చేయండి";
+    updateTotal();
   }
 }
 
