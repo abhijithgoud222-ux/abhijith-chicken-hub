@@ -28,6 +28,19 @@ header{background:linear-gradient(135deg,#064e3b,#059669);color:white;padding:16
 .nav button{background:white;color:var(--dark);padding:9px 14px;border-radius:25px;font-size:13px}
 .delivery-link{display:inline-block;background:#f59e0b;color:#172b24;padding:9px 13px;border-radius:25px;text-decoration:none;font-weight:700;font-size:13px;white-space:nowrap}
 .install-top-btn{background:#dcfce7 !important;color:#065f46 !important;border:1px solid #86efac !important}
+.insta-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);
+  color:#fff !important;
+  padding:12px 16px;
+  border-radius:12px;
+  text-decoration:none;
+  font-weight:800;
+  font-size:14px;
+  box-shadow:0 4px 12px rgba(220,39,67,.28);
+}
 
 .hero{max-width:1100px;margin:18px auto;padding:28px 22px;border-radius:22px;background:linear-gradient(125deg,#064e3b,#0d9488);color:white;display:flex;align-items:center;justify-content:space-between;gap:15px;overflow:hidden;box-shadow:0 10px 25px rgba(6,78,59,.18)}
 .hero h1{font-size:clamp(26px,5vw,44px);margin:0 0 10px}
@@ -346,9 +359,10 @@ footer{background:#064e3b;color:#d1fae5;text-align:center;padding:25px 12px 95px
 <div>
 <h1>Fresh Chicken. Fresh Prices.</h1>
 <p>నాణ్యమైన ఫ్రెష్ చికెన్ నేరుగా మీ ఇంటికే.<br>కింద ఉన్న కార్డుపై నొక్కి సులభంగా ఆర్డర్ చేయండి.</p>
-<div style="display:flex;gap:10px;flex-wrap:wrap">
+<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
   <button id="heroOrder" style="background:#f59e0b;color:#172b24">Order Now →</button>
   <button type="button" id="heroInstallBtn" style="background:#ffffff;color:#064e3b">📲 Install App</button>
+  <a href="https://www.instagram.com/abhijith_chicken_hub?lqvp=MXdoODNidDJ1OGV5Mg==" target="_blank" rel="noopener" class="insta-btn">📸 Instagram</a>
 </div>
 </div>
 <div class="hero-art">🍗</div>
@@ -371,7 +385,6 @@ footer{background:#064e3b;color:#d1fae5;text-align:center;padding:25px 12px 95px
 <h2>🛒 Quick Order / సులభంగా ఆర్డర్ చేయండి</h2>
 <p class="location-help">వివరాలు ఎంచుకుని ఆర్డర్ కన్ఫర్మ్ చేయండి.</p>
 
-<!-- Hidden inputs to keep compatibility -->
 <input type="hidden" id="product" value="Skinless Chicken">
 <input type="hidden" id="delivery" value="Home Delivery">
 <input type="hidden" id="payment" value="Cash">
@@ -510,6 +523,11 @@ Open Price Table
 <footer>
 <h3>🐔 Abhijith Chicken Hub</h3>
 <p>Fresh Chicken • Best Quality • Daily Prices</p>
+<div style="margin:14px 0">
+  <a href="https://www.instagram.com/abhijith_chicken_hub?lqvp=MXdoODNidDJ1OGV5Mg==" target="_blank" rel="noopener" class="insta-btn">
+    📸 Follow @abhijith_chicken_hub on Instagram
+  </a>
+</div>
 <p>© 2026 Abhijith Chicken Hub</p>
 </footer>
 
@@ -782,7 +800,6 @@ function updateTotal(){
   });
 }
 
-// Quantity Chips & Stepper Controls
 document.querySelectorAll(".qty-chip").forEach(chip => {
   chip.addEventListener("click", () => {
     document.getElementById("qty").value = chip.dataset.qty;
@@ -808,7 +825,6 @@ document.getElementById("qtyPlus").addEventListener("click", () => {
 
 document.getElementById("qty").addEventListener("input", updateTotal);
 
-// Delivery & Payment Toggle Cards
 document.querySelectorAll("#deliveryToggle .toggle-card").forEach(card => {
   card.addEventListener("click", () => {
     document.querySelectorAll("#deliveryToggle .toggle-card").forEach(c => c.classList.remove("active"));
@@ -827,7 +843,6 @@ document.querySelectorAll("#paymentToggle .toggle-card").forEach(card => {
   });
 });
 
-// Copy UPI ID Button
 document.getElementById("copyUpiBtn").addEventListener("click", async () => {
   const btn = document.getElementById("copyUpiBtn");
   try {
@@ -839,7 +854,6 @@ document.getElementById("copyUpiBtn").addEventListener("click", async () => {
   }
 });
 
-// Open Dynamic UPI Payment Sheet
 function openUpiPaymentSheet(orderNumber, amount, whatsappUrl) {
   pendingWhatsappUrl = whatsappUrl;
   const formattedAmt = Number(amount).toFixed(2);
@@ -928,7 +942,6 @@ async function loadProductIds(){
   });
 }
 
-// CUSTOMER ORDER TRACKING & OLD ORDERS
 function formatStatusTelugu(status){
   const s = String(status || "New").trim();
   const map = {
@@ -1053,7 +1066,6 @@ document.getElementById("trackQuery")
     if(e.key === "Enter") searchCustomerOrders();
   });
 
-// OWNER SESSION CHECK
 async function checkOwnerSession(){
   const {data:{session},error:sessionError} =
     await supabase.auth.getSession();
@@ -1131,7 +1143,6 @@ async function ownerLogin(){
   showOwnerDashboard();
 }
 
-// FORGOT PASSWORD
 async function forgotPassword(){
   const email = document.getElementById("ownerEmail").value.trim();
   const button = document.getElementById("forgotPasswordBtn");
@@ -1192,7 +1203,6 @@ document.getElementById("openPriceTable")
 document.getElementById("ownerLogoutBtn")
   .addEventListener("click",ownerLogout);
 
-// DELIVERY ADDRESS VISIBILITY
 function updateAddressVisibility(){
   const delivery = document.getElementById("delivery").value;
   const box = document.getElementById("addressBox");
@@ -1209,7 +1219,6 @@ function updateAddressVisibility(){
   }
 }
 
-// GET CUSTOMER LIVE LOCATION
 function getCustomerLocation(){
   const button = document.getElementById("locationButton");
   const status = document.getElementById("locationStatus");
@@ -1290,7 +1299,6 @@ document.getElementById("topOrder")
 document.getElementById("heroOrder")
   .addEventListener("click",scrollToOrder);
 
-// ORDER NUMBER (IST Timezone)
 function generateOrderNumber(){
   const datePart = new Date().toLocaleDateString("en-CA", {
     timeZone: "Asia/Kolkata"
@@ -1299,7 +1307,6 @@ function generateOrderNumber(){
   return "ACH-" + datePart + "-" + randomPart;
 }
 
-// CUSTOMER ORDER + DYNAMIC UPI + WHATSAPP
 async function placeOrder(){
   const button = document.getElementById("orderButton");
 
@@ -1444,7 +1451,6 @@ Order saved successfully.`;
 document.getElementById("orderButton")
   .addEventListener("click",placeOrder);
 
-// INITIAL SETUP
 displayProducts();
 updateAddressVisibility();
 loadPrices();
