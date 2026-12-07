@@ -1,9 +1,8 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const SHOP_ID = "7cd7b962-67b5-4f40-a9a0-673fbe96cff8";
-
-// మీ డెలివరీ బాయ్ WhatsApp నంబర్ (91 + 10 అంకెల మొబైల్ నంబర్)
-const DELIVERY_BOY_PHONE = "919866308050";
+const STORAGE_KEY_ACTIVE_BOY = "ach_active_delivery_boy";
+const STORAGE_KEY_SAVED_BOYS = "ach_saved_delivery_boys";
 
 const supabase = createClient(
   "https://qgrsxemkkqjrtewxobqt.supabase.co",
@@ -23,6 +22,52 @@ let ownerUserId = null;
 let realtimeChannel = null;
 let refreshTimer = null;
 let loadingOrders = false;
+
+function normalizeIndianPhone(raw) {
+  const digits = String(raw || "").replace(/\D/g, "");
+  if (digits.length === 10 && /^[6-9]/.test(digits)) {
+    return "91" + digits;
+  }
+  if (digits.length === 12 && digits.startsWith("91") && /^[6-9]/.test(digits.slice(2))) {
+    return digits;
+  }
+  if (digits.length === 11 && digits.startsWith("0") && /^[6-9]/.test(digits.slice(1))) {
+    return "91" + digits.slice(1);
+  }
+  return null;
+}
+
+function getActiveDeliveryBoy() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_ACTIVE_BOY) || "null");
+    if (saved && saved.phone) return saved;
+  } catch {}
+  return null;
+}
+
+function getSavedDeliveryBoys() {
+  try {
+    const list = JSON.parse(localStorage.getItem(STORAGE_KEY_SAVED_BOYS) || "[]");
+    return Array.isArray(list) ? list : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveDeliveryBoy(name, rawPhone) {
+  const normalized = normalizeIndianPhone(rawPhone);
+  if (!normalized) return null;
+
+  const cleanName = (name || "Delivery Boy").trim();
+  const boy = { name: cleanName, phone: normalized };
+  localStorage.setItem(STORAGE_KEY_ACTIVE_BOY, JSON.stringify(boy));
+
+  const list = getSavedDeliveryBoys().filter(item => item.phone !== normalized);
+  list.unshift(boy);
+  localStorage.setItem(STORAGE_KEY_SAVED_BOYS, JSON.stringify(list.slice(0, 8)));
+
+  return boy;
+}
 
 function message(text) {
   let box = document.getElementById("ownerMessage");
@@ -138,6 +183,116 @@ function createLoginForm() {
   else document.body.prepend(section);
 }
 
+function renderDeliveryBoySettings() {
+  let box = document.getElementById("deliveryBoySettingsCard");
+  if (!box) {
+    box = document.createElement("section");
+    box.id = "deliveryBoySettingsCard";
+    box.className = "dashboard-card";
+    box.style.cssText =
+      "background:#fffbeb;border:2px solid #f59e0b;margin:14px 0;padding:16px;border-radius:14px;";
+    const main = document.querySelector("main");
+    if (main) main.prepend(box);
+  }
+
+  const activeBoy = getActiveDeliveryBoy();
+  const savedBoys = getSavedDeliveryBoys();
+  const activeDisplay = activeBoy
+    ? `${activeBoy.name} (+${activeBoy.phone.slice(0, 2)} ${activeBoy.phone.slice(2)})`
+    : "ఇంకా సెట్ చేయలేదు (కింద సెట్ చేయండి)";
+
+  box.innerHTML = `
+    <h3 style="margin:0 0 6px;color:#92400e;">🚴 Delivery Boy WhatsApp Number</h3>
+    <p style="margin:0 0 10px;font-size:13px;color:#78350f;">
+      ప్రస్తుతం సెట్ చేసిన నంబర్: <strong id="activeBoyLabel" style="color:#065f46;">${activeDisplay}</strong>
+    </p>
+
+    <button type="button" id="pickContactBtn" style="width:100%;padding:12px;margin-bottom:10px;border:0;border-radius:10px;background:#075985;color:#fff;font-size:15px;font-weight:bold;cursor:pointer;">
+      📇 ఫోన్ కాంటాక్ట్స్ నుండి ఎంచుకోండి (Pick from Contacts)
+    </button>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+      <input id="deliveryBoyNameInput" type="text" placeholder="డెలివరీ బాయ్ పేరు" value="${activeBoy ? activeBoy.name : ""}" style="width:100%;padding:11px;border:1px solid #fcd34d;border-radius:8px;font-size:15px;">
+      <input id="deliveryBoyPhoneInput" type="tel" maxlength="13" placeholder="10 అంకెల నంబర్" value="${activeBoy ? activeBoy.phone.slice(2) : ""}" style="width:100%;padding:11px;border:1px solid #fcd34d;border-radius:8px;font-size:15px;">
+    </div>
+
+    <button type="button" id="saveDeliveryBoyBtn" style="width:100%;padding:12px;border:0;border-radius:10px;background:#08734f;color:#fff;font-size:15px;font-weight:bold;cursor:pointer;">
+      ✅ Save Delivery Boy Number
+    </button>
+
+    <p id="deliveryBoyStatus" style="margin:8px 0 0;font-size:13px;font-weight:bold;color:#065f46;"></p>
+    <div id="savedBoysChips" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;"></div>
+  `;
+
+  const chipsDiv = box.querySelector("#savedBoysChips");
+  savedBoys.forEach(b => {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    const isCurrent = activeBoy && activeBoy.phone === b.phone;
+    chip.textContent = (isCurrent ? "✓ " : "") + b.name + " (" + b.phone.slice(2) + ")";
+    chip.style.cssText = `
+      padding:6px 10px;border-radius:20px;font-size:12px;font-weight:bold;cursor:pointer;
+      border:1px solid #f59e0b;background:${isCurrent ? "#065f46" : "#fff"};color:${isCurrent ? "#fff" : "#78350f"};
+    `;
+    chip.addEventListener("click", () => {
+      saveDeliveryBoy(b.name, b.phone);
+      renderDeliveryBoySettings();
+      loadOrders();
+    });
+    chipsDiv.appendChild(chip);
+  });
+
+  box.querySelector("#pickContactBtn").addEventListener("click", async () => {
+    const statusEl = box.querySelector("#deliveryBoyStatus");
+    if ("contacts" in navigator && "ContactsManager" in window) {
+      try {
+        const contacts = await navigator.contacts.select(["name", "tel"], { multiple: false });
+        if (contacts && contacts.length > 0) {
+          const picked = contacts[0];
+          const cName = (picked.name && picked.name[0]) || "Delivery Boy";
+          const cTel = (picked.tel && picked.tel[0]) || "";
+          const saved = saveDeliveryBoy(cName, cTel);
+          if (saved) {
+            renderDeliveryBoySettings();
+            box.querySelector("#deliveryBoyStatus").textContent =
+              "✅ కాంటాక్ట్ సేవ్ అయింది: " + saved.name + " (" + saved.phone.slice(2) + ")";
+            loadOrders();
+          } else {
+            statusEl.style.color = "#b42318";
+            statusEl.textContent = "ఈ కాంటాక్ట్‌లో సరైన 10 అంకెల మొబైల్ నంబర్ లేదు.";
+          }
+        }
+      } catch (err) {
+        statusEl.style.color = "#b42318";
+        statusEl.textContent = "కాంటాక్ట్ తీసుకోలేకపోయాం. కింద నంబర్ టైప్ చేసి Save నొక్కండి.";
+      }
+    } else {
+      statusEl.style.color = "#92400e";
+      statusEl.textContent =
+        "ఈ బ్రౌజర్‌లో డైరెక్ట్ కాంటాక్ట్ లిస్ట్ సపోర్ట్ లేదు. కింద పేరు మరియు 10 అంకెల నంబర్ టైప్ చేసి Save నొక్కండి.";
+      box.querySelector("#deliveryBoyPhoneInput").focus();
+    }
+  });
+
+  box.querySelector("#saveDeliveryBoyBtn").addEventListener("click", () => {
+    const nameVal = box.querySelector("#deliveryBoyNameInput").value.trim();
+    const phoneVal = box.querySelector("#deliveryBoyPhoneInput").value.trim();
+    const statusEl = box.querySelector("#deliveryBoyStatus");
+
+    const saved = saveDeliveryBoy(nameVal || "Delivery Boy", phoneVal);
+    if (!saved) {
+      statusEl.style.color = "#b42318";
+      statusEl.textContent = "దయచేసి సరైన 10 అంకెల మొబైల్ నంబర్ నమోదు చేయండి.";
+      return;
+    }
+
+    renderDeliveryBoySettings();
+    box.querySelector("#deliveryBoyStatus").textContent =
+      "✅ సేవ్ అయింది! ఇకపై ఆర్డర్లు " + saved.name + " (" + saved.phone.slice(2) + ") నంబర్‌కు వెళ్తాయి.";
+    loadOrders();
+  });
+}
+
 async function loadProductNames() {
   const { data } = await supabase.from("products").select("id, name");
   productNamesById = {};
@@ -189,6 +344,7 @@ async function checkOwner() {
   document.getElementById("ownerLogin")?.remove();
 
   addLogoutButton();
+  renderDeliveryBoySettings();
 
   message("Owner Login Successful");
 
@@ -302,7 +458,6 @@ async function savePrices() {
   }
 }
 
-// ఈరోజు సేల్స్ & లెక్కల రిపోర్ట్ (Daily Sales Summary Card)
 function renderDailySummary(todaysOrders) {
   let summaryBox = document.getElementById("dailySalesSummary");
   if (!summaryBox) {
@@ -311,8 +466,13 @@ function renderDailySummary(todaysOrders) {
     summaryBox.className = "dashboard-card";
     summaryBox.style.cssText =
       "background:linear-gradient(135deg,#ecfdf5,#d1fae5);border:2px solid #10b981;margin:14px 0;";
-    const main = document.querySelector("main");
-    if (main) main.prepend(summaryBox);
+    const settingsCard = document.getElementById("deliveryBoySettingsCard");
+    if (settingsCard) {
+      settingsCard.after(summaryBox);
+    } else {
+      const main = document.querySelector("main");
+      if (main) main.prepend(summaryBox);
+    }
   }
 
   const validOrders = (todaysOrders || []).filter(
@@ -364,6 +524,9 @@ function renderDailySummary(todaysOrders) {
 }
 
 function buildDeliveryWhatsappUrl(order) {
+  const activeBoy = getActiveDeliveryBoy();
+  if (!activeBoy || !activeBoy.phone) return null;
+
   const itemName = productNamesById[order.product_id] || "Chicken";
   const text =
 `🚴 *NEW DELIVERY ORDER - ABHIJITH CHICKEN HUB*
@@ -381,7 +544,7 @@ ${order.maps_url ? `*Google Maps:* ${order.maps_url}` : ""}
 
 దయచేసి త్వరగా డెలివరీ చేయండి.`;
 
-  return "https://wa.me/" + DELIVERY_BOY_PHONE + "?text=" + encodeURIComponent(text);
+  return "https://wa.me/" + activeBoy.phone + "?text=" + encodeURIComponent(text);
 }
 
 function addText(parent, text) {
@@ -412,13 +575,23 @@ async function updateOrderStatus(order, newStatus, button) {
     return;
   }
 
+  const activeBoy = getActiveDeliveryBoy();
+  const shouldNotifyDelivery = newStatus === "Confirmed" && order.fulfilment !== "Shop Pickup";
+
+  if (shouldNotifyDelivery && !activeBoy) {
+    alert("ముందుగా పైన 'Delivery Boy WhatsApp Number' బాక్స్‌లో డెలివరీ బాయ్ నంబర్ ఎంచుకోండి లేదా సేవ్ చేయండి!");
+    document.getElementById("deliveryBoyPhoneInput")?.focus();
+    return;
+  }
+
   if (!window.confirm(
     newStatus === "Cancelled"
       ? "ఈ ఆర్డర్‌ను Cancel చేయాలనుకుంటున్నారా?"
-      : "Order Status " + newStatus + " గా మార్చాలా?"
+      : shouldNotifyDelivery
+        ? `Order Confirm చేసి ${activeBoy.name} (${activeBoy.phone.slice(2)}) నంబర్‌కు WhatsApp పంపాలా?`
+        : "Order Status " + newStatus + " గా మార్చాలా?"
   )) return;
 
-  const shouldNotifyDelivery = newStatus === "Confirmed" && order.fulfilment !== "Shop Pickup";
   const waTab = shouldNotifyDelivery ? window.open("about:blank", "_blank") : null;
 
   button.disabled = true;
@@ -447,10 +620,14 @@ async function updateOrderStatus(order, newStatus, button) {
 
     if (shouldNotifyDelivery) {
       const waUrl = buildDeliveryWhatsappUrl(order);
-      if (waTab) {
-        waTab.location.href = waUrl;
-      } else {
-        window.location.href = waUrl;
+      if (waUrl) {
+        if (waTab) {
+          waTab.location.href = waUrl;
+        } else {
+          window.location.href = waUrl;
+        }
+      } else if (waTab) {
+        waTab.close();
       }
     }
 
@@ -465,9 +642,13 @@ async function updateOrderStatus(order, newStatus, button) {
 
 function addOrderActions(card, order) {
   const status = order.status || "New";
+  const activeBoy = getActiveDeliveryBoy();
 
   if (status === "New") {
-    addActionButton(card, "✅ Confirm Order & Send to Delivery Boy", "#08734f",
+    const label = activeBoy
+      ? `✅ Confirm & Send to ${activeBoy.name} (${activeBoy.phone.slice(2)})`
+      : "✅ Confirm Order & Send to Delivery Boy";
+    addActionButton(card, label, "#08734f",
       button => updateOrderStatus(order, "Confirmed", button));
   }
 
@@ -496,6 +677,8 @@ function showOrderList(element, orders) {
     element.textContent = "ఆర్డర్లు లేవు.";
     return;
   }
+
+  const activeBoy = getActiveDeliveryBoy();
 
   orders.forEach(order => {
     const card = document.createElement("div");
@@ -553,15 +736,24 @@ function showOrderList(element, orders) {
       card.appendChild(mapLink);
     }
 
-    const waDeliveryLink = document.createElement("a");
-    waDeliveryLink.href = buildDeliveryWhatsappUrl(order);
-    waDeliveryLink.target = "_blank";
-    waDeliveryLink.rel = "noopener noreferrer";
-    waDeliveryLink.textContent = "📲 Send to Delivery Boy (WhatsApp)";
-    waDeliveryLink.style.cssText =
-      "display:block;text-align:center;padding:10px;margin-top:8px;" +
-      "background:#059669;color:white;border-radius:8px;text-decoration:none;font-weight:bold;";
-    card.appendChild(waDeliveryLink);
+    const waBtn = document.createElement("button");
+    waBtn.type = "button";
+    waBtn.textContent = activeBoy
+      ? `📲 Send to ${activeBoy.name} (${activeBoy.phone.slice(2)}) on WhatsApp`
+      : "📲 Send to Delivery Boy (WhatsApp)";
+    waBtn.style.cssText =
+      "display:block;width:100%;text-align:center;padding:10px;margin-top:8px;border:0;" +
+      "background:#059669;color:white;border-radius:8px;font-weight:bold;cursor:pointer;";
+    waBtn.addEventListener("click", () => {
+      const waUrl = buildDeliveryWhatsappUrl(order);
+      if (!waUrl) {
+        alert("ముందుగా పైన 'Delivery Boy WhatsApp Number' బాక్స్‌లో డెలివరీ బాయ్ నంబర్ సెట్ చేయండి!");
+        document.getElementById("deliveryBoyPhoneInput")?.focus();
+        return;
+      }
+      window.open(waUrl, "_blank");
+    });
+    card.appendChild(waBtn);
 
     addOrderActions(card, order);
     element.appendChild(card);
