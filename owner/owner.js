@@ -2,6 +2,9 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const SHOP_ID = "7cd7b962-67b5-4f40-a9a0-673fbe96cff8";
 
+// మీ డెలివరీ బాయ్ WhatsApp నంబర్ (91 + 10 అంకెల మొబైల్ నంబర్)
+const DELIVERY_BOY_PHONE = "919866308050";
+
 const supabase = createClient(
   "https://qgrsxemkkqjrtewxobqt.supabase.co",
   "sb_publishable_O3bV2fyqcnZMW9m5xcwtLQ_EhNkluJy"
@@ -14,6 +17,7 @@ const products = [
   { id: "boneless", name: "Boneless Chicken" }
 ];
 
+let productNamesById = {};
 let ownerVerified = false;
 let ownerUserId = null;
 let realtimeChannel = null;
@@ -134,6 +138,14 @@ function createLoginForm() {
   else document.body.prepend(section);
 }
 
+async function loadProductNames() {
+  const { data } = await supabase.from("products").select("id, name");
+  productNamesById = {};
+  (data || []).forEach(row => {
+    productNamesById[row.id] = row.name;
+  });
+}
+
 async function checkOwner() {
   const {
     data: { session },
@@ -180,6 +192,7 @@ async function checkOwner() {
 
   message("Owner Login Successful");
 
+  await loadProductNames();
   await loadPrices();
   await loadOrders();
   startOrderRealtime();
@@ -289,6 +302,27 @@ async function savePrices() {
   }
 }
 
+// డెలివరీ బాయ్‌కి WhatsApp మెసేజ్ లింక్ తయారు చేసే ఫంక్షన్
+function buildDeliveryWhatsappUrl(order) {
+  const itemName = productNamesById[order.product_id] || "Chicken";
+  const text =
+`🚴 *NEW DELIVERY ORDER - ABHIJITH CHICKEN HUB*
+
+*Order No:* ${order.order_number || "-"}
+*Customer:* ${order.customer_name || "-"}
+*Phone:* ${order.customer_phone || "-"}
+*Item:* ${itemName}
+*Quantity:* ${order.quantity ?? 0} KG
+*Total Bill:* ₹${order.total_amount ?? 0}
+*Payment:* ${order.payment_method || "-"}
+*Delivery Type:* ${order.fulfilment || "-"}
+${order.address ? `*Address:* ${order.address}` : ""}
+${order.maps_url ? `*Google Maps:* ${order.maps_url}` : ""}
+
+దయచేసి త్వరగా డెలివరీ చేయండి.`;
+
+  return "https://wa.me/" + DELIVERY_BOY_PHONE + "?text=" + encodeURIComponent(text);
+}
 
 function addText(parent, text) {
   const p = document.createElement("p");
@@ -324,6 +358,10 @@ async function updateOrderStatus(order, newStatus, button) {
       : "Order Status " + newStatus + " గా మార్చాలా?"
   )) return;
 
+  // ఆర్డర్ Confirm చేయగానే డెలివరీ బాయ్ WhatsApp ఓపెన్ చేయడానికి ముందుగానే ట్యాబ్ సిద్ధం చేయడం
+  const shouldNotifyDelivery = newStatus === "Confirmed" && order.fulfilment !== "Shop Pickup";
+  const waTab = shouldNotifyDelivery ? window.open("about:blank", "_blank") : null;
+
   button.disabled = true;
   button.textContent = "Updating...";
 
@@ -339,6 +377,7 @@ async function updateOrderStatus(order, newStatus, button) {
     if (error) throw error;
 
     if (!data) {
+      if (waTab) waTab.close();
       throw new Error(
         "Update చేయడానికి అనుమతి లేదు లేదా Shop Membership లేదు. " +
         "User ID మరియు RLS Permission తనిఖీ చేయాలి."
@@ -347,8 +386,18 @@ async function updateOrderStatus(order, newStatus, button) {
 
     message("✅ Order Status Updated Successfully");
 
+    if (shouldNotifyDelivery) {
+      const waUrl = buildDeliveryWhatsappUrl(order);
+      if (waTab) {
+        waTab.location.href = waUrl;
+      } else {
+        window.location.href = waUrl;
+      }
+    }
+
     await loadOrders();
   } catch (error) {
+    if (waTab) waTab.close();
     message("Status Update కాలేదు: " + error.message);
     button.disabled = false;
     button.textContent = "మళ్లీ ప్రయత్నించండి";
@@ -359,7 +408,7 @@ function addOrderActions(card, order) {
   const status = order.status || "New";
 
   if (status === "New") {
-    addActionButton(card, "✅ Confirm Order", "#08734f",
+    addActionButton(card, "✅ Confirm Order & Send to Delivery Boy", "#08734f",
       button => updateOrderStatus(order, "Confirmed", button));
   }
 
@@ -394,7 +443,10 @@ function showOrderList(element, orders) {
     card.className = "dashboard-card";
     card.style.cssText = "margin:12px 0;border:1px solid #ddd;";
 
+    const itemName = productNamesById[order.product_id] || "";
+
     addText(card, "Order: " + (order.order_number || ""));
+    if (itemName) addText(card, "Item: " + itemName);
     addText(card, "Customer: " + (order.customer_name || ""));
     addText(card, "Phone: " + (order.customer_phone || ""));
     addText(card, "Quantity: " + (order.quantity ?? "") + " KG");
@@ -441,6 +493,17 @@ function showOrderList(element, orders) {
         "background:#2563eb;color:white;border-radius:8px;text-decoration:none;font-weight:bold;";
       card.appendChild(mapLink);
     }
+
+    // డైరెక్ట్‌గా డెలివరీ బాయ్‌కి WhatsApp పంపే బటన్
+    const waDeliveryLink = document.createElement("a");
+    waDeliveryLink.href = buildDeliveryWhatsappUrl(order);
+    waDeliveryLink.target = "_blank";
+    waDeliveryLink.rel = "noopener noreferrer";
+    waDeliveryLink.textContent = "📲 Send to Delivery Boy (WhatsApp)";
+    waDeliveryLink.style.cssText =
+      "display:block;text-align:center;padding:10px;margin-top:8px;" +
+      "background:#059669;color:white;border-radius:8px;text-decoration:none;font-weight:bold;";
+    card.appendChild(waDeliveryLink);
 
     addOrderActions(card, order);
     element.appendChild(card);
