@@ -302,7 +302,67 @@ async function savePrices() {
   }
 }
 
-// డెలివరీ బాయ్‌కి WhatsApp మెసేజ్ లింక్ తయారు చేసే ఫంక్షన్
+// ఈరోజు సేల్స్ & లెక్కల రిపోర్ట్ (Daily Sales Summary Card)
+function renderDailySummary(todaysOrders) {
+  let summaryBox = document.getElementById("dailySalesSummary");
+  if (!summaryBox) {
+    summaryBox = document.createElement("section");
+    summaryBox.id = "dailySalesSummary";
+    summaryBox.className = "dashboard-card";
+    summaryBox.style.cssText =
+      "background:linear-gradient(135deg,#ecfdf5,#d1fae5);border:2px solid #10b981;margin:14px 0;";
+    const main = document.querySelector("main");
+    if (main) main.prepend(summaryBox);
+  }
+
+  const validOrders = (todaysOrders || []).filter(
+    o => !String(o.status || "").toLowerCase().includes("cancel")
+  );
+
+  let totalKg = 0;
+  let totalRevenue = 0;
+  let cashTotal = 0;
+  let upiTotal = 0;
+
+  validOrders.forEach(o => {
+    const qty = Number(o.quantity) || 0;
+    const amt = Number(o.total_amount) || 0;
+    totalKg += qty;
+    totalRevenue += amt;
+    if (String(o.payment_method || "").toUpperCase() === "UPI") {
+      upiTotal += amt;
+    } else {
+      cashTotal += amt;
+    }
+  });
+
+  summaryBox.innerHTML = `
+    <h3 style="margin:0 0 10px;color:#064e3b">📊 ఈరోజు సేల్స్ & లెక్కల రిపోర్ట్</h3>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;font-size:14px;">
+      <div style="background:#fff;padding:12px;border-radius:12px;border:1px solid #a7f3d0;">
+        <div style="color:#52645a;font-size:12px;">మొత్తం ఆర్డర్లు</div>
+        <div style="font-size:20px;font-weight:800;color:#064e3b;">${validOrders.length}</div>
+      </div>
+      <div style="background:#fff;padding:12px;border-radius:12px;border:1px solid #a7f3d0;">
+        <div style="color:#52645a;font-size:12px;">అమ్ముడైన చికెన్</div>
+        <div style="font-size:20px;font-weight:800;color:#064e3b;">${totalKg.toFixed(1)} KG</div>
+      </div>
+      <div style="background:#fff;padding:12px;border-radius:12px;border:1px solid #a7f3d0;">
+        <div style="color:#52645a;font-size:12px;">💵 Cash కలెక్షన్</div>
+        <div style="font-size:18px;font-weight:800;color:#047857;">₹${cashTotal.toLocaleString("en-IN")}</div>
+      </div>
+      <div style="background:#fff;padding:12px;border-radius:12px;border:1px solid #a7f3d0;">
+        <div style="color:#52645a;font-size:12px;">📱 UPI కలెక్షన్</div>
+        <div style="font-size:18px;font-weight:800;color:#1d4ed8;">₹${upiTotal.toLocaleString("en-IN")}</div>
+      </div>
+    </div>
+    <div style="margin-top:10px;background:#064e3b;color:#fff;padding:12px 14px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-weight:700;">ఈరోజు మొత్తం సేల్:</span>
+      <span style="font-size:22px;font-weight:900;">₹${totalRevenue.toLocaleString("en-IN")}</span>
+    </div>
+  `;
+}
+
 function buildDeliveryWhatsappUrl(order) {
   const itemName = productNamesById[order.product_id] || "Chicken";
   const text =
@@ -358,7 +418,6 @@ async function updateOrderStatus(order, newStatus, button) {
       : "Order Status " + newStatus + " గా మార్చాలా?"
   )) return;
 
-  // ఆర్డర్ Confirm చేయగానే డెలివరీ బాయ్ WhatsApp ఓపెన్ చేయడానికి ముందుగానే ట్యాబ్ సిద్ధం చేయడం
   const shouldNotifyDelivery = newStatus === "Confirmed" && order.fulfilment !== "Shop Pickup";
   const waTab = shouldNotifyDelivery ? window.open("about:blank", "_blank") : null;
 
@@ -494,7 +553,6 @@ function showOrderList(element, orders) {
       card.appendChild(mapLink);
     }
 
-    // డైరెక్ట్‌గా డెలివరీ బాయ్‌కి WhatsApp పంపే బటన్
     const waDeliveryLink = document.createElement("a");
     waDeliveryLink.href = buildDeliveryWhatsappUrl(order);
     waDeliveryLink.target = "_blank";
@@ -550,6 +608,7 @@ async function loadOrders() {
       return orderDate === indiaDate;
     });
 
+    renderDailySummary(todaysOrders);
     showOrderList(todayContainer, todaysOrders);
     showOrderList(historyContainer, data || []);
   } catch (error) {
