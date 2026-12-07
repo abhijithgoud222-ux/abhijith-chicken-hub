@@ -27,11 +27,16 @@ button:disabled{opacity:.48;cursor:not-allowed}
 .grid button,.grid3 button{margin-top:6px}
 #dashboard{display:none}
 .topline{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.summary-box{background:linear-gradient(135deg,#ecfdf5,#d1fae5);border:1.5px solid #10b981;border-radius:14px;padding:14px;margin-top:14px}
+.summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.summary-item{background:#fff;padding:10px 6px;border-radius:10px;border:1px solid #a7f3d0}
+.summary-lbl{font-size:11px;color:var(--muted);font-weight:700}
+.summary-val{font-size:17px;font-weight:800;color:var(--green);margin-top:3px}
 .old-summary-item{background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin:8px 0;cursor:pointer}
 .old-summary-item:hover{background:#f1f5f9}
 .old-summary-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700}
 .old-details-box{margin-top:10px;padding-top:10px;border-top:1px dashed #cbd5e1}
-@media(max-width:420px){body{padding:9px}.card{padding:14px}.grid,.grid3{grid-template-columns:1fr}}
+@media(max-width:420px){body{padding:9px}.card{padding:14px}.grid,.grid3{grid-template-columns:1fr}.summary-grid{grid-template-columns:1fr 1fr 1fr}}
 </style>
 </head>
 <body>
@@ -67,6 +72,25 @@ button:disabled{opacity:.48;cursor:not-allowed}
 
 <p id="locationMessage" class="small" aria-live="polite">GPS ఇంకా ప్రారంభం కాలేదు.</p>
 <p id="availabilityMessage" class="message" style="color:#065f46" aria-live="polite"></p>
+
+<!-- Today's Collection Summary -->
+<div class="summary-box">
+  <div style="font-size:13px;font-weight:800;color:#064e3b;margin-bottom:8px">💰 ఈరోజు డెలివరీ & కలెక్షన్ లెక్క (Today)</div>
+  <div class="summary-grid">
+    <div class="summary-item">
+      <div class="summary-lbl">Delivered</div>
+      <div class="summary-val" id="sumDeliveredCount">0</div>
+    </div>
+    <div class="summary-item">
+      <div class="summary-lbl">💵 Cash</div>
+      <div class="summary-val" id="sumCashAmt" style="color:#047857">₹0</div>
+    </div>
+    <div class="summary-item">
+      <div class="summary-lbl">📱 UPI</div>
+      <div class="summary-val" id="sumUpiAmt" style="color:#1d4ed8">₹0</div>
+    </div>
+  </div>
+</div>
 
 <button id="logoutButton" type="button" class="secondary">Logout</button>
 </section>
@@ -126,6 +150,7 @@ let agent = null;
 let gpsWatch = null;
 let gpsBusy = false;
 let currentOrders = [];
+let productNamesById = {};
 let isOnline = false;
 let pageBusy = false;
 let autoAssignBusy = false;
@@ -185,6 +210,21 @@ function safeMapUrl(o) {
   return null;
 }
 
+function buildCustomerThanksWhatsapp(order) {
+  const cleanDigits = String(order.customer_phone || "").replace(/\D/g, "");
+  if (cleanDigits.length < 10) return null;
+  const waPhone = cleanDigits.length === 10 ? "91" + cleanDigits : cleanDigits;
+  const msg =
+`🐔 *Abhijith Chicken Hub*
+
+నమస్కారం ${order.customer_name || "Customer"} గారు! 🙏
+మీ ఆర్డర్ (*${order.order_number || ""}*) విజయవంతంగా డెలివరీ చేయబడింది.
+
+మా సేవలను ఉపయోగించుకున్నందుకు ధన్యవాదాలు! మళ్లీ ఆర్డర్ చేయడానికి:
+https://abhijithchickenhub.in`;
+  return "https://wa.me/" + waPhone + "?text=" + encodeURIComponent(msg);
+}
+
 function normalizedStatus(status) {
   return String(status || "").trim().toLowerCase().replace(/[_-]+/g, " ");
 }
@@ -237,6 +277,12 @@ async function callRpc(name, args) {
   return data;
 }
 
+async function loadProductNames() {
+  const { data } = await supabase.from("products").select("id,name");
+  productNamesById = {};
+  (data || []).forEach(r => { productNamesById[r.id] = r.name; });
+}
+
 async function loadAgent(uid) {
   const { data, error } = await supabase
     .from("delivery_agents")
@@ -273,6 +319,7 @@ async function login() {
     if (!data?.user?.id) throw new Error("User ID అందలేదు.");
 
     await loadAgent(data.user.id);
+    await loadProductNames();
     showDashboard(true);
     say("loginMessage", "");
 
@@ -457,6 +504,28 @@ async function assignNearest() {
   }
 }
 
+function updateTodayCollectionSummary() {
+  const todayKey = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+  const todayDelivered = currentOrders.filter(item => {
+    if (normalizedStatus(item.status) !== "delivered") return false;
+    const d = new Date(item.updated_at || item.order?.created_at);
+    return !Number.isNaN(d.getTime()) && d.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }) === todayKey;
+  });
+
+  let cash = 0;
+  let upi = 0;
+  todayDelivered.forEach(item => {
+    const amt = item.payment ? Number(item.payment.amount || 0) : Number(item.order?.total_amount || 0);
+    const method = String(item.payment?.payment_method || item.order?.payment_method || "").toLowerCase();
+    if (method === "upi") upi += amt;
+    else cash += amt;
+  });
+
+  $("sumDeliveredCount").textContent = String(todayDelivered.length);
+  $("sumCashAmt").textContent = "₹" + cash.toLocaleString("en-IN");
+  $("sumUpiAmt").textContent = "₹" + upi.toLocaleString("en-IN");
+}
+
 async function loadOrders(forceRender = false) {
   if (!agent || pageBusy) return;
   pageBusy = true;
@@ -472,6 +541,7 @@ async function loadOrders(forceRender = false) {
 
     if (!tracking || !tracking.length) {
       currentOrders = [];
+      updateTodayCollectionSummary();
       renderActiveOrders(forceRender);
       renderOldOrders(forceRender);
       return;
@@ -481,7 +551,7 @@ async function loadOrders(forceRender = false) {
 
     const { data: orders, error: orderError } = await supabase
       .from("customer_orders")
-      .select("id,order_number,customer_name,customer_phone,quantity,unit_price,total_amount,fulfilment,address,latitude,longitude,maps_url,payment_method,created_at,status")
+      .select("id,order_number,product_id,customer_name,customer_phone,quantity,unit_price,total_amount,fulfilment,address,latitude,longitude,maps_url,payment_method,created_at,status")
       .in("id", ids);
 
     if (orderError) throw orderError;
@@ -505,6 +575,7 @@ async function loadOrders(forceRender = false) {
       }))
       .filter(x => x.order);
 
+    updateTodayCollectionSummary();
     renderActiveOrders(forceRender);
     renderOldOrders(forceRender);
   } catch (e) {
@@ -515,6 +586,9 @@ async function loadOrders(forceRender = false) {
 }
 
 async function changeStatus(item, status, reason, btn) {
+  const waThanksUrl = status === "delivered" ? buildCustomerThanksWhatsapp(item.order) : null;
+  const waTab = waThanksUrl ? window.open("about:blank", "_blank") : null;
+
   if (btn) setBusy(btn, true, "Update అవుతోంది...");
   try {
     await callRpc("agent_update_delivery_status", {
@@ -523,8 +597,13 @@ async function changeStatus(item, status, reason, btn) {
       p_failure_reason: reason
     });
     say("ordersMessage", "✅ Order పూర్తయింది (" + status + ")");
+    if (waThanksUrl) {
+      if (waTab) waTab.location.href = waThanksUrl;
+      else window.location.href = waThanksUrl;
+    }
     await loadOrders(true);
   } catch (e) {
+    if (waTab) waTab.close();
     alert("Status Update కాలేదు: " + e.message);
   } finally {
     if (btn) setBusy(btn, false);
@@ -533,6 +612,9 @@ async function changeStatus(item, status, reason, btn) {
 
 async function savePaymentAndComplete(item, method, amountInput, noteInput, payButton) {
   const order = item.order;
+  const waThanksUrl = buildCustomerThanksWhatsapp(order);
+  const waTab = waThanksUrl ? window.open("about:blank", "_blank") : null;
+
   setBusy(payButton, true, "సేవ్ & పూర్తి అవుతోంది...");
 
   try {
@@ -540,12 +622,14 @@ async function savePaymentAndComplete(item, method, amountInput, noteInput, payB
     const dbTotal = Number(order.total_amount || 0);
 
     if (!Number.isFinite(entered) || entered <= 0) {
+      if (waTab) waTab.close();
       throw new Error("దయచేసి కస్టమర్ ఇచ్చిన అమౌంట్ (₹) ఎంటర్ చేయండి.");
     }
 
     if (dbTotal > 0 && Math.abs(entered - dbTotal) > 0.5) {
       const ok = confirm("Order Amount ₹" + dbTotal.toFixed(2) + " కానీ మీరు ₹" + entered.toFixed(2) + " వేశారు. ఇదే అమౌంట్‌తో ఆర్డర్ పూర్తి చేయాలా?");
       if (!ok) {
+        if (waTab) waTab.close();
         setBusy(payButton, false);
         return;
       }
@@ -565,8 +649,13 @@ async function savePaymentAndComplete(item, method, amountInput, noteInput, payB
     });
 
     say("ordersMessage", "✅ ₹" + entered.toFixed(2) + " పేమెంట్ సేవ్ అయింది & ఆర్డర్ పూర్తయింది!");
+    if (waThanksUrl) {
+      if (waTab) waTab.location.href = waThanksUrl;
+      else window.location.href = waThanksUrl;
+    }
     await loadOrders(true);
   } catch (e) {
+    if (waTab) waTab.close();
     alert("సమస్య: " + e.message);
     setBusy(payButton, false);
   }
@@ -611,8 +700,11 @@ function createOrderCard(item, old = false) {
     ? Number(order.total_amount)
     : Number(order.quantity || 0) * Number(order.unit_price || 0);
 
+  const itemName = productNamesById[order.product_id] || "";
+
   addOrderInfo(card, "Customer", order.customer_name);
   addOrderInfo(card, "Phone", order.customer_phone);
+  if (itemName) addOrderInfo(card, "Item", itemName);
   addOrderInfo(card, "Quantity", order.quantity + " KG");
   addOrderInfo(card, "Order Amount", "₹" + calcTotal.toFixed(2));
   addOrderInfo(card, "Delivery Type", order.fulfilment);
@@ -646,6 +738,16 @@ function createOrderCard(item, old = false) {
     card.appendChild(link);
   }
 
+  const waThanksUrl = buildCustomerThanksWhatsapp(order);
+  if (waThanksUrl && normalizedStatus(item.status) === "delivered") {
+    const waLink = makeElement("a", "💬 Thank Customer on WhatsApp");
+    waLink.href = waThanksUrl;
+    waLink.target = "_blank";
+    waLink.rel = "noopener noreferrer";
+    waLink.style.cssText = "display:block;text-align:center;padding:11px 12px;background:#059669;color:white;border-radius:8px;text-decoration:none;margin-top:8px;font-weight:bold;";
+    card.appendChild(waLink);
+  }
+
   if (item.failure_reason) addOrderInfo(card, "Failure Reason", item.failure_reason);
 
   if (item.payment) {
@@ -673,7 +775,7 @@ function renderOrderActions(card, item, calcTotal) {
       renderPaymentForm(card, item, calcTotal);
     } else {
       card.appendChild(makeButton(
-        "✅ End Order (Delivered)",
+        "✅ End Order (Delivered) & Send Thanks",
         "#16a34a",
         btn => changeStatus(item, "delivered", null, btn)
       ));
@@ -901,6 +1003,7 @@ async function restoreSession() {
       return;
     }
     await loadAgent(user.id);
+    await loadProductNames();
     showDashboard(true);
     await loadOrders(true);
     startOrderUpdates();
