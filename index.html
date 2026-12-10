@@ -51,6 +51,19 @@ header{background:linear-gradient(135deg,#064e3b,#059669);color:white;padding:16
 .section-title{font-size:23px;margin:0}
 .section-sub{font-size:13px;color:var(--muted);margin:4px 0 0}
 
+/* Shop Status Banner */
+.shop-status-banner{
+  padding:13px 16px;
+  border-radius:14px;
+  font-weight:800;
+  font-size:14px;
+  margin:14px 0;
+  text-align:center;
+  line-height:1.5;
+}
+.shop-status-banner.open{background:#ecfdf5;color:#065f46;border:1.5px solid #10b981}
+.shop-status-banner.closed{background:#fef2f2;color:#991b1b;border:2px solid #dc2626}
+
 /* Modern Licious/Swiggy Style Product Cards */
 .products{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .product{
@@ -155,6 +168,50 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .opt-emoji{font-size:26px;flex-shrink:0}
 .opt-title{font-weight:800;font-size:14px;color:var(--text);display:block}
 .opt-price{font-size:13px;font-weight:700;color:#047857}
+
+/* Custom Cutting & Time Slot Chips */
+.custom-box{
+  background:#fffbeb;
+  border:1.5px solid #fcd34d;
+  border-radius:16px;
+  padding:14px;
+  margin-top:16px;
+}
+.custom-box-title{
+  font-weight:800;
+  font-size:15px;
+  color:#92400e;
+  margin:0 0 4px;
+}
+.sub-label{
+  display:block;
+  font-size:13px;
+  font-weight:800;
+  color:#374151;
+  margin:12px 0 6px;
+}
+.chip-group{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.choice-chip{
+  padding:9px 13px;
+  border-radius:20px;
+  border:1.5px solid #cbd5e1;
+  background:#fff;
+  color:#1f2937;
+  font-size:13px;
+  font-weight:700;
+  cursor:pointer;
+  transition:all .15s;
+}
+.choice-chip.active{
+  background:#065f46;
+  color:#fff;
+  border-color:#065f46;
+  box-shadow:0 3px 8px rgba(6,95,70,.2);
+}
 
 /* Quick Quantity Chips & Stepper */
 .qty-wrapper{
@@ -370,6 +427,10 @@ footer{background:#064e3b;color:#d1fae5;text-align:center;padding:25px 12px 95px
 
 <main class="container">
 
+<div id="shopStatusBanner" class="shop-status-banner open">
+  🟢 షాప్ ఇప్పుడు OPEN లో ఉంది • ఫ్రెష్ చికెన్ సిద్ధంగా ఉంది!
+</div>
+
 <div class="section-header">
   <div>
     <h2 class="section-title">🌿 Today's Fresh Prices / ఈరోజు ధరలు</h2>
@@ -404,6 +465,61 @@ footer{background:#064e3b;color:#d1fae5;text-align:center;padding:25px 12px 95px
     <button type="button" class="step-btn" id="qtyMinus">−</button>
     <input id="qty" type="number" min="0.1" max="100" step="0.1" value="1" aria-label="Quantity in KG">
     <button type="button" class="step-btn" id="qtyPlus">+</button>
+  </div>
+</div>
+
+<!-- Cutting Preferences Box -->
+<div class="custom-box">
+  <div class="custom-box-title">🍗 కటింగ్ & ముక్కల ఆప్షన్లు (Custom Cutting)</div>
+
+  <span class="sub-label">ముక్కల భాగం (Preferred Part):</span>
+  <div class="chip-group" data-custom="part">
+    <button type="button" class="choice-chip active" data-val="Mixed (అన్నీ కలిపి)">Mixed (అన్నీ కలిపి)</button>
+    <button type="button" class="choice-chip" data-val="Leg Side (లెగ్ సైడ్)">🍗 Leg Side (లెగ్ సైడ్)</button>
+    <button type="button" class="choice-chip" data-val="Body Side (బాడీ సైడ్)">🥩 Body Side (బాడీ సైడ్)</button>
+  </div>
+
+  <span class="sub-label">కటింగ్ సైజ్ (Cutting Size):</span>
+  <div class="chip-group" data-custom="size">
+    <button type="button" class="choice-chip active" data-val="Medium Curry Cut">Medium Curry Cut</button>
+    <button type="button" class="choice-chip" data-val="Small Pieces (స్మాల్)">Small Pieces (స్మాల్)</button>
+    <button type="button" class="choice-chip" data-val="Biryani Cut (బిర్యానీ)">🍛 Biryani Cut (బిర్యానీ)</button>
+  </div>
+
+  <span class="sub-label">లివర్ & గిజార్డ్ (Liver & Gizzard):</span>
+  <div class="chip-group" data-custom="liver">
+    <button type="button" class="choice-chip active" data-val="With Liver & Gizzard">✅ కావాలి (With Liver & Gizzard)</button>
+    <button type="button" class="choice-chip" data-val="No Liver & Gizzard">❌ వద్దు (No Liver)</button>
+  </div>
+
+  <span class="sub-label">క్లీనింగ్ & ప్యాకింగ్:</span>
+  <div class="chip-group" data-custom="clean">
+    <button type="button" class="choice-chip active" data-val="Normal Cleaning">Normal Cleaning</button>
+    <button type="button" class="choice-chip" data-val="Remove Fat (కొవ్వు తీసేయాలి)">Remove Fat (కొవ్వు తీసేయాలి)</button>
+    <button type="button" class="choice-chip" data-val="Turmeric Wash (పసుపు వాష్)">Turmeric Wash (పసుపు వాష్)</button>
+    <button type="button" class="choice-chip" data-val="Separate Packs">Separate Packs (విడివిడిగా)</button>
+  </div>
+
+  <label for="cuttingNote" style="margin-top:12px">ప్రత్యేక సూచన (Optional Note)</label>
+  <input id="cuttingNote" maxlength="200" placeholder="ఉదా: కొద్దిగా మెత్తగా కట్ చేయండి / 1+1 KG విడిగా ప్యాక్ చేయండి">
+</div>
+
+<!-- Delivery Time Slot Box -->
+<div class="custom-box" style="background:#f0f9ff;border-color:#7dd3fc;">
+  <div class="custom-box-title" style="color:#075985;">⏰ డెలివరీ సమయం ఎంచుకోండి (Delivery Time Slot)</div>
+
+  <span class="sub-label">రోజు (Day):</span>
+  <div class="chip-group" data-custom="day">
+    <button type="button" class="choice-chip active" data-val="Today (ఈరోజు)">📅 ఈరోజు (Today)</button>
+    <button type="button" class="choice-chip" data-val="Tomorrow (రేపు)">🌅 రేపు (Tomorrow)</button>
+  </div>
+
+  <span class="sub-label">సమయం (Time Slot):</span>
+  <div class="chip-group" data-custom="slot">
+    <button type="button" class="choice-chip active" data-val="ASAP (30-45 నిమిషాలు)">⚡ ఇప్పుడే కావాలి (30-45 నిమిషాలు)</button>
+    <button type="button" class="choice-chip" data-val="Morning (8:00 AM - 10:00 AM)">🌅 ఉదయం (8:00 - 10:00 AM)</button>
+    <button type="button" class="choice-chip" data-val="Lunch (11:30 AM - 1:30 PM)">☀️ మధ్యాహ్నం (11:30 - 1:30 PM)</button>
+    <button type="button" class="choice-chip" data-val="Evening (6:00 PM - 8:30 PM)">🌆 సాయంత్రం (6:00 - 8:30 PM)</button>
   </div>
 </div>
 
@@ -636,6 +752,7 @@ const SUPABASE_KEY = 'sb_publishable_O3bV2fyqcnZMW9m5xcwtLQ_EhNkluJy';
 
 const SHOP_ID = '7cd7b962-67b5-4f40-a9a0-673fbe96cff8';
 const WHATSAPP_NUMBER = '919866308050';
+const CUSTOMER_STORAGE_KEY = 'ach_saved_customer_v1';
 
 // PhonePe Primary SBI UPI Config
 const MERCHANT_UPI_ID = '8121225262@ybl';
@@ -685,6 +802,17 @@ let prices = {...defaultPrices};
 let productIds = {};
 let productNamesById = {};
 let pendingWhatsappUrl = "";
+let isShopOpen = true;
+
+// Cutting & Time Slot Selections
+const customChoices = {
+  part: "Mixed (అన్నీ కలిపి)",
+  size: "Medium Curry Cut",
+  liver: "With Liver & Gizzard",
+  clean: "Normal Cleaning",
+  day: "Today (ఈరోజు)",
+  slot: "ASAP (30-45 నిమిషాలు)"
+};
 
 // Customer GPS location
 let customerLatitude = null;
@@ -697,6 +825,67 @@ const loading = document.getElementById("loading");
 const priceStatus = document.getElementById("priceStatus");
 const ownerMessage = document.getElementById("ownerMessage");
 const orderMessage = document.getElementById("orderMessage");
+
+// Auto-fill repeat customer info
+function loadSavedCustomerDetails() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(CUSTOMER_STORAGE_KEY) || "null");
+    if (saved) {
+      if (saved.name) document.getElementById("customer").value = saved.name;
+      if (saved.phone) document.getElementById("phone").value = saved.phone;
+      if (saved.address) document.getElementById("address").value = saved.address;
+    }
+  } catch {}
+}
+
+// Live Shop Open / Closed Check
+async function checkShopStatus() {
+  const { data } = await supabase
+    .from("shop_status")
+    .select("is_open")
+    .eq("shop_id", SHOP_ID)
+    .maybeSingle();
+
+  isShopOpen = data ? Boolean(data.is_open) : true;
+  const banner = document.getElementById("shopStatusBanner");
+  const orderBtn = document.getElementById("orderButton");
+
+  if (!isShopOpen) {
+    banner.className = "shop-status-banner closed";
+    banner.textContent = "🔴 క్షమించండి! ఈరోజు స్టాక్ అయిపోయింది / షాప్ ఇప్పుడు CLOSED లో ఉంది. రేపు ఉదయం మళ్లీ ఆర్డర్లు ప్రారంభమవుతాయి.";
+    orderBtn.disabled = true;
+    orderBtn.textContent = "🔴 షాప్ ఇప్పుడు క్లోజ్‌లో ఉంది";
+  } else {
+    banner.className = "shop-status-banner open";
+    banner.textContent = "🟢 షాప్ ఇప్పుడు OPEN లో ఉంది • ఫ్రెష్ చికెన్ సిద్ధంగా ఉంది!";
+    orderBtn.disabled = false;
+    updateTotal();
+  }
+}
+
+function listenForShopStatus() {
+  supabase
+    .channel("shop-status-live")
+    .on("postgres_changes", {
+      event: "*",
+      schema: "public",
+      table: "shop_status",
+      filter: "shop_id=eq." + SHOP_ID
+    }, checkShopStatus)
+    .subscribe();
+}
+
+// Custom Cutting & Time Slot Chip Handlers
+document.querySelectorAll(".chip-group[data-custom]").forEach(groupEl => {
+  const key = groupEl.dataset.custom;
+  groupEl.querySelectorAll(".choice-chip").forEach(chip => {
+    chip.addEventListener("click", () => {
+      groupEl.querySelectorAll(".choice-chip").forEach(c => c.classList.remove("active"));
+      chip.classList.add("active");
+      customChoices[key] = chip.dataset.val;
+    });
+  });
+});
 
 function selectProduct(name, scrollToForm = false) {
   document.getElementById("product").value = name;
@@ -789,7 +978,10 @@ function updateTotal(){
     "₹" + total.toLocaleString("en-IN",{maximumFractionDigits:2});
 
   const orderBtn = document.getElementById("orderButton");
-  if (payment === "UPI") {
+  if (!isShopOpen) {
+    orderBtn.disabled = true;
+    orderBtn.textContent = "🔴 షాప్ ఇప్పుడు క్లోజ్‌లో ఉంది";
+  } else if (payment === "UPI") {
     orderBtn.textContent = "📲 Pay ₹" + total.toLocaleString("en-IN",{maximumFractionDigits:2}) + " via UPI & Order";
   } else {
     orderBtn.textContent = "✅ WhatsApp ద్వారా ఆర్డర్ చేయండి";
@@ -1028,6 +1220,8 @@ async function searchCustomerOrders(){
       addLine("Order Number", order.order_number || "-");
       addLine("Customer", order.customer_name || "-");
       addLine("Quantity", (order.quantity ?? 0) + " KG");
+      if(order.cutting_details) addLine("Cutting", order.cutting_details);
+      if(order.delivery_slot) addLine("Time Slot", order.delivery_slot);
       addLine("Total Amount", "₹" + Number(order.total_amount || 0).toFixed(2));
       addLine("Delivery Type", order.fulfilment || "-");
       addLine("Payment", order.payment_method || "-");
@@ -1308,6 +1502,11 @@ function generateOrderNumber(){
 }
 
 async function placeOrder(){
+  if (!isShopOpen) {
+    alert("క్షమించండి! షాప్ ఇప్పుడు క్లోజ్‌లో ఉంది.");
+    return;
+  }
+
   const button = document.getElementById("orderButton");
 
   const name = document.getElementById("customer").value.trim();
@@ -1317,6 +1516,7 @@ async function placeOrder(){
   const delivery = document.getElementById("delivery").value;
   const payment = document.getElementById("payment").value;
   const address = document.getElementById("address").value.trim();
+  const extraNote = document.getElementById("cuttingNote").value.trim();
 
   orderMessage.style.color = "#b45309";
   orderMessage.textContent = "";
@@ -1342,6 +1542,9 @@ async function placeOrder(){
     return;
   }
 
+  // Save customer details for repeat visit auto-fill
+  localStorage.setItem(CUSTOMER_STORAGE_KEY, JSON.stringify({ name, phone, address }));
+
   const rate = prices[product];
   const total = Number((qty * rate).toFixed(2));
   const productId = productIds[product];
@@ -1359,6 +1562,16 @@ async function placeOrder(){
     return;
   }
 
+  const cuttingSummary = [
+    customChoices.part,
+    customChoices.size,
+    customChoices.liver,
+    customChoices.clean,
+    extraNote ? "Note: " + extraNote : ""
+  ].filter(Boolean).join(" | ");
+
+  const slotSummary = `${customChoices.day} | ${customChoices.slot}`;
+
   const orderNumber = generateOrderNumber();
 
   const orderData = {
@@ -1375,6 +1588,8 @@ async function placeOrder(){
     payment_method: payment,
     status: "New",
     note: payment === "UPI" ? "Website Order (UPI)" : "Website Order",
+    cutting_details: cuttingSummary,
+    delivery_slot: slotSummary,
     latitude: delivery === "Home Delivery" ? customerLatitude : null,
     longitude: delivery === "Home Delivery" ? customerLongitude : null,
     maps_url: delivery === "Home Delivery" ? customerMapsUrl : null
@@ -1408,6 +1623,8 @@ Customer: ${name}
 Mobile: ${phone}
 Product: ${product}
 Quantity: ${qty} KG
+Cutting: ${cuttingSummary}
+Time Slot: ${slotSummary}
 Rate: ₹${rate}/KG
 Total: ₹${total}
 Delivery: ${delivery}
@@ -1451,6 +1668,9 @@ Order saved successfully.`;
 document.getElementById("orderButton")
   .addEventListener("click",placeOrder);
 
+loadSavedCustomerDetails();
+checkShopStatus();
+listenForShopStatus();
 displayProducts();
 updateAddressVisibility();
 loadPrices();
