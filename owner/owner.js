@@ -22,6 +22,7 @@ let ownerUserId = null;
 let realtimeChannel = null;
 let refreshTimer = null;
 let loadingOrders = false;
+let currentShopOpen = true;
 
 function normalizeIndianPhone(raw) {
   const digits = String(raw || "").replace(/\D/g, "");
@@ -183,6 +184,128 @@ function createLoginForm() {
   else document.body.prepend(section);
 }
 
+// Shop Open / Closed Toggle Card
+async function loadShopStatus() {
+  const { data } = await supabase
+    .from("shop_status")
+    .select("is_open")
+    .eq("shop_id", SHOP_ID)
+    .maybeSingle();
+
+  currentShopOpen = data ? Boolean(data.is_open) : true;
+  renderShopStatusCard();
+}
+
+function renderShopStatusCard() {
+  let box = document.getElementById("shopStatusCard");
+  if (!box) {
+    box = document.createElement("section");
+    box.id = "shopStatusCard";
+    box.className = "dashboard-card";
+    const main = document.querySelector("main");
+    if (main) main.prepend(box);
+  }
+
+  box.style.cssText = currentShopOpen
+    ? "background:#ecfdf5;border:2px solid #059669;margin:14px 0;padding:16px;border-radius:14px;"
+    : "background:#fef2f2;border:2px solid #dc2626;margin:14px 0;padding:16px;border-radius:14px;";
+
+  box.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+      <div>
+        <h3 style="margin:0 0 4px;color:${currentShopOpen ? "#065f46" : "#991b1b"};">
+          ${currentShopOpen ? "🟢 షాప్ ఇప్పుడు OPEN లో ఉంది" : "🔴 షాప్ ఇప్పుడు CLOSED లో ఉంది"}
+        </h3>
+        <p style="margin:0;font-size:13px;color:${currentShopOpen ? "#047857" : "#b91c1c"};">
+          ${currentShopOpen ? "కస్టమర్లు ఇప్పుడు ఆర్డర్లు పెట్టుకోవచ్చు." : "కస్టమర్లకు స్టాక్ అయిపోయింది / షాప్ క్లోజ్ అని కనిపిస్తుంది."}
+        </p>
+      </div>
+      <button type="button" id="toggleShopStatusBtn" style="padding:12px 18px;border:0;border-radius:10px;background:${currentShopOpen ? "#b42318" : "#08734f"};color:#fff;font-size:15px;font-weight:bold;cursor:pointer;">
+        ${currentShopOpen ? "🔴 Close Shop" : "🟢 Open Shop"}
+      </button>
+    </div>
+  `;
+
+  box.querySelector("#toggleShopStatusBtn").addEventListener("click", async () => {
+    const btn = box.querySelector("#toggleShopStatusBtn");
+    const nextState = !currentShopOpen;
+    btn.disabled = true;
+    btn.textContent = "Updating...";
+
+    const { error } = await supabase
+      .from("shop_status")
+      .upsert({
+        shop_id: SHOP_ID,
+        is_open: nextState,
+        updated_at: new Date().toISOString()
+      });
+
+    if (error) {
+      message("❌ Shop Status మారలేదు: " + error.message);
+      btn.disabled = false;
+      return;
+    }
+
+    currentShopOpen = nextState;
+    renderShopStatusCard();
+    message(nextState ? "✅ షాప్ OPEN చేయబడింది!" : "🔴 షాప్ CLOSED చేయబడింది!");
+  });
+}
+
+// WhatsApp Rate Card Share Button
+function addSharePriceCardButton() {
+  if (document.getElementById("shareRateCardBtn")) return;
+  const saveBtn = document.querySelector(".save-button");
+  if (!saveBtn) return;
+
+  const shareBtn = document.createElement("button");
+  shareBtn.id = "shareRateCardBtn";
+  shareBtn.type = "button";
+  shareBtn.textContent = "📲 Share Today's Price Card on WhatsApp";
+  shareBtn.style.cssText = `
+    display:block;width:100%;padding:13px;margin-top:10px;
+    border:0;border-radius:10px;background:#128c7e;color:#fff;
+    font-size:16px;font-weight:bold;cursor:pointer;
+  `;
+
+  shareBtn.addEventListener("click", () => {
+    const todayStr = new Date().toLocaleDateString("en-IN", {
+      timeZone: "Asia/Kolkata",
+      day: "2-digit",
+      month: "short",
+      year: "numeric"
+    });
+
+    const liveP = document.getElementById("live")?.value || "-";
+    const skinP = document.getElementById("skin")?.value || "-";
+    const skinlessP = document.getElementById("skinless")?.value || "-";
+    const bonelessP = document.getElementById("boneless")?.value || "-";
+
+    const cardText =
+`🐔 *ABHIJITH CHICKEN HUB* 🐔
+📅 *Today's Fresh Chicken Rates (${todayStr})*
+
+🍗 *Live Chicken:* ₹${liveP} / KG
+🍗 *Chicken With Skin:* ₹${skinP} / KG
+🍗 *Skinless Chicken:* ₹${skinlessP} / KG
+🍗 *Boneless Chicken:* ₹${bonelessP} / KG
+
+✨ *మీకు నచ్చిన కటింగ్ ఆప్షన్లు:*
+✅ Leg Side / Body Side
+✅ Small / Medium / Biryani Cut
+✅ With or Without Liver & Gizzard
+✅ Home Delivery & Shop Pickup Available
+
+🛒 *ఇప్పుడే ఆన్‌లైన్‌లో ఆర్డర్ చేయండి:*
+👉 https://abhijithchickenhub.in`;
+
+    const waUrl = "https://wa.me/?text=" + encodeURIComponent(cardText);
+    window.open(waUrl, "_blank");
+  });
+
+  saveBtn.after(shareBtn);
+}
+
 function renderDeliveryBoySettings() {
   let box = document.getElementById("deliveryBoySettingsCard");
   if (!box) {
@@ -191,8 +314,13 @@ function renderDeliveryBoySettings() {
     box.className = "dashboard-card";
     box.style.cssText =
       "background:#fffbeb;border:2px solid #f59e0b;margin:14px 0;padding:16px;border-radius:14px;";
-    const main = document.querySelector("main");
-    if (main) main.prepend(box);
+    const statusCard = document.getElementById("shopStatusCard");
+    if (statusCard) {
+      statusCard.after(box);
+    } else {
+      const main = document.querySelector("main");
+      if (main) main.prepend(box);
+    }
   }
 
   const activeBoy = getActiveDeliveryBoy();
@@ -344,7 +472,9 @@ async function checkOwner() {
   document.getElementById("ownerLogin")?.remove();
 
   addLogoutButton();
+  await loadShopStatus();
   renderDeliveryBoySettings();
+  addSharePriceCardButton();
 
   message("Owner Login Successful");
 
@@ -536,7 +666,7 @@ function buildDeliveryWhatsappUrl(order) {
 *Phone:* ${order.customer_phone || "-"}
 *Item:* ${itemName}
 *Quantity:* ${order.quantity ?? 0} KG
-*Total Bill:* ₹${order.total_amount ?? 0}
+${order.cutting_details ? `*Cutting:* ${order.cutting_details}\n` : ""}${order.delivery_slot ? `*Delivery Time:* ${order.delivery_slot}\n` : ""}*Total Bill:* ₹${order.total_amount ?? 0}
 *Payment:* ${order.payment_method || "-"}
 *Delivery Type:* ${order.fulfilment || "-"}
 ${order.address ? `*Address:* ${order.address}` : ""}
@@ -689,9 +819,26 @@ function showOrderList(element, orders) {
 
     addText(card, "Order: " + (order.order_number || ""));
     if (itemName) addText(card, "Item: " + itemName);
+    addText(card, "Quantity: " + (order.quantity ?? "") + " KG");
+
+    if (order.cutting_details) {
+      const cutBadge = document.createElement("p");
+      cutBadge.textContent = "🍗 Cutting: " + order.cutting_details;
+      cutBadge.style.cssText =
+        "background:#fef3c7;color:#92400e;padding:8px 10px;border-radius:8px;font-weight:bold;border:1px solid #f59e0b;";
+      card.appendChild(cutBadge);
+    }
+
+    if (order.delivery_slot) {
+      const slotBadge = document.createElement("p");
+      slotBadge.textContent = "⏰ Time Slot: " + order.delivery_slot;
+      slotBadge.style.cssText =
+        "background:#e0f2fe;color:#075985;padding:8px 10px;border-radius:8px;font-weight:bold;border:1px solid #38bdf8;";
+      card.appendChild(slotBadge);
+    }
+
     addText(card, "Customer: " + (order.customer_name || ""));
     addText(card, "Phone: " + (order.customer_phone || ""));
-    addText(card, "Quantity: " + (order.quantity ?? "") + " KG");
     addText(card, "Amount: ₹" + (order.total_amount ?? 0));
     addText(card, "Delivery: " + (order.fulfilment || "-"));
     addText(card, "Payment: " + (order.payment_method || "-"));
