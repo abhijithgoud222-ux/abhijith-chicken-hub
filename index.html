@@ -30,7 +30,7 @@
   "founder": {
     "@type": "Person",
     "name": "Late Sri Lingampally Murali Goud",
-    "image": "https://abhijithchickenhub.in/founder.jpg"
+    "image": "https://abhijithchickenhub.in/founder.png.png"
   },
   "slogan": "Serving Fresh & Hygienic Chicken Since 1991",
   "parentOrganization": {
@@ -97,22 +97,20 @@ header{
   gap:13px;
 }
 .founder-frame{
-  width:64px;
-  height:64px;
-  border-radius:50%;
-  border:2.5px solid #d97706;
-  background:linear-gradient(135deg,#fef3c7,#fde68a);
+  width:78px;
+  height:78px;
+  border-radius:14px;
+  background:transparent;
   flex-shrink:0;
   overflow:hidden;
   display:flex;
   align-items:center;
   justify-content:center;
-  box-shadow:0 3px 10px rgba(217,119,6,.22);
 }
 .founder-frame img{
   width:100%;
   height:100%;
-  object-fit:cover;
+  object-fit:contain;
   display:block;
 }
 .founder-placeholder{
@@ -158,6 +156,14 @@ header{
   box-shadow:0 6px 18px rgba(5,150,105,.2);
 }
 .product-icon{font-size:32px;margin-bottom:3px}
+.product-img{
+  width:56px;
+  height:56px;
+  object-fit:contain;
+  margin:0 auto 4px;
+  display:block;
+  border-radius:10px;
+}
 .product h3{font-size:14px;margin:2px 0;color:var(--text)}
 .product-te{font-size:11px;color:var(--muted);margin-bottom:5px}
 .price{color:#047857;font-size:21px;font-weight:900}
@@ -349,10 +355,10 @@ footer a{color:#065f46;font-weight:800;text-decoration:none}
 
 <main class="container">
 
-  <!-- Heritage & Leadership Strip with Founder Photo Placeholder -->
+  <!-- Heritage & Leadership Strip with Founder Photo -->
   <div class="heritage-card">
     <div class="founder-frame" title="కీ.శే. లింగంపల్లి మురళి గౌడ్ గారు (Founder - Est. 1991)">
-      <img src="/founder.jpg" alt="కీ.శే. లింగంపల్లి మురళి గౌడ్ గారు" onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+      <img src="/founder.png.png" alt="కీ.శే. లింగంపల్లి మురళి గౌడ్ గారు" onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
       <span class="founder-placeholder" style="display:none;">🙏</span>
     </div>
     <div class="heritage-info">
@@ -621,10 +627,10 @@ const defaultPrices = {
 };
 
 const productMeta = {
-  "Live Chicken": { emoji: "🐓", telugu: "లైవ్ కోడి (బరువు)" },
-  "Chicken With Skin": { emoji: "🍗", telugu: "విత్ స్కిన్ చికెన్" },
-  "Skinless Chicken": { emoji: "🍖", telugu: "స్కిన్‌లెస్ చికెన్" },
-  "Boneless Chicken": { emoji: "🥩", telugu: "బోన్‌లెస్ చికెన్" }
+  "Live Chicken": { emoji: "🐓", img: "", telugu: "లైవ్ కోడి (బరువు)" },
+  "Chicken With Skin": { emoji: "🍗", img: "", telugu: "విత్ స్కిన్ చికెన్" },
+  "Skinless Chicken": { emoji: "🍖", img: "", telugu: "స్కిన్‌లెస్ చికెన్" },
+  "Boneless Chicken": { emoji: "🥩", img: "/boneless.png.jpg", telugu: "బోన్‌లెస్ చికెన్" }
 };
 
 let prices = { ...defaultPrices };
@@ -727,8 +733,12 @@ function displayProducts() {
     card.className = "product" + (isSelected ? " selected" : "");
     card.addEventListener("click", () => selectProduct(name, true));
 
+    const iconHtml = meta.img
+      ? `<img src="${meta.img}" alt="${name}" class="product-img" onerror="this.style.display='none';this.nextElementSibling.style.display='block';"><div class="product-icon" style="display:none;">${meta.emoji}</div>`
+      : `<div class="product-icon">${meta.emoji}</div>`;
+
     card.innerHTML = `
-      <div class="product-icon">${meta.emoji}</div>
+      ${iconHtml}
       <h3>${name}</h3>
       <div class="product-te">${meta.telugu}</div>
       <div><span class="price">₹${prices[name]}</span> <span class="unit">/ KG</span></div>
