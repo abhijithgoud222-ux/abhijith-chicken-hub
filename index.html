@@ -555,13 +555,13 @@ footer a{color:#065f46;font-weight:800;text-decoration:none}
   </div>
 </footer>
 
-<!-- Dynamic UPI Payment Modal (Zero-Error QR + UTR Method) -->
+<!-- Dynamic UPI Payment Modal (Zero-Error QR + UTR Method - Airtel Payments Bank) -->
 <div id="upiPaymentModal">
   <div class="upi-sheet">
     <div style="font-size:12px;font-weight:800;color:#059669;">✅ ఆర్డర్ సేవ్ అయింది! (<span id="upiOrderNum"></span>)</div>
-    <div style="font-size:17px;font-weight:800;color:#064e3b;margin-top:4px;">Abhijith chicken center</div>
+    <div style="font-size:17px;font-weight:800;color:#064e3b;margin-top:4px;">Abhijith Chicken Centre</div>
     <div style="font-size:13px;color:#065f46;font-weight:700;margin:4px 0;">
-      Q013121757@ybl 
+      60F8N21798@mairtel
       <button type="button" id="copyUpiBtn" style="padding:4px 10px;border-radius:10px;border:0;background:#064e3b;color:#fff;font-size:11px;cursor:pointer;">📋 Copy</button>
     </div>
     <div class="upi-amt-badge" id="upiAmountText">₹0</div>
@@ -569,7 +569,7 @@ footer a{color:#065f46;font-weight:800;text-decoration:none}
     <p style="font-size:12px;color:#475569;margin:6px 0 10px;line-height:1.5;">
       <strong>పేమెంట్ చేయడం ఎలా:</strong><br>
       1. కింద <strong>Save QR</strong> నొక్కి QR డౌన్‌లోడ్ చేయండి (లేదా స్క్రీన్‌షాట్ తీయండి).<br>
-      2. PhonePe / GPay ఓపెన్ చేసి <strong>Scan from Gallery</strong> ద్వారా పే చేయండి.
+      2. PhonePe / GPay / Paytm ఓపెన్ చేసి <strong>Scan from Gallery</strong> ద్వారా పే చేయండి.
     </p>
     <a id="downloadQrBtn" href="#" download="ACH-Payment-QR.png" class="upi-pay-now-btn">📥 Save QR Code (డౌన్‌లోడ్)</a>
 
@@ -628,8 +628,8 @@ const SUPABASE_KEY = 'sb_publishable_O3bV2fyqcnZMW9m5xcwtLQ_EhNkluJy';
 const SHOP_ID = '7cd7b962-67b5-4f40-a9a0-673fbe96cff8';
 const WHATSAPP_NUMBER = '919866308050';
 const CUSTOMER_STORAGE_KEY = 'ach_saved_customer_v1';
-const MERCHANT_UPI_ID = 'Q013121757@ybl';
-const MERCHANT_NAME = 'Abhijith chicken center';
+const MERCHANT_UPI_ID = '60F8N21798@mairtel';
+const MERCHANT_NAME = 'Abhijith Chicken Centre';
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
