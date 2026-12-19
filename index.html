@@ -555,7 +555,7 @@ footer a{color:#065f46;font-weight:800;text-decoration:none}
   </div>
 </footer>
 
-<!-- Dynamic UPI Payment Modal (Zero-Error QR Method) -->
+<!-- Dynamic UPI Payment Modal (Zero-Error QR + UTR Method) -->
 <div id="upiPaymentModal">
   <div class="upi-sheet">
     <div style="font-size:12px;font-weight:800;color:#059669;">✅ ఆర్డర్ సేవ్ అయింది! (<span id="upiOrderNum"></span>)</div>
@@ -572,6 +572,12 @@ footer a{color:#065f46;font-weight:800;text-decoration:none}
       2. PhonePe / GPay ఓపెన్ చేసి <strong>Scan from Gallery</strong> ద్వారా పే చేయండి.
     </p>
     <a id="downloadQrBtn" href="#" download="ACH-Payment-QR.png" class="upi-pay-now-btn">📥 Save QR Code (డౌన్‌లోడ్)</a>
+
+    <div style="text-align:left;margin:10px 0;">
+      <label for="utrInput" style="margin:0 0 5px;font-size:12px;color:#065f46;">UTR / Transaction ID (12 అంకెలు):</label>
+      <input id="utrInput" type="text" maxlength="20" placeholder="ఉదా: 435612345678" style="padding:10px;font-size:14px;border:1.5px solid #10b981;">
+    </div>
+
     <button type="button" id="upiSendWhatsappBtn" class="green-btn" style="background:#16a34a;">✅ Payment Done — Send WhatsApp</button>
     <button type="button" id="closeUpiModal" class="close-panel-btn" style="width:100%;margin-top:8px;padding:10px;">Close</button>
   </div>
@@ -842,7 +848,7 @@ document.getElementById("locationButton").addEventListener("click", () => {
   );
 });
 
-// UPI Payment Sheet (Zero-Error QR Method)
+// UPI Payment Sheet (Zero-Error QR + UTR Method)
 document.getElementById("copyUpiBtn").addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText(MERCHANT_UPI_ID);
@@ -860,12 +866,27 @@ function openUpiPaymentSheet(orderNumber, amount, whatsappUrl) {
   document.getElementById("upiAmountText").textContent = "₹" + Number(amount).toLocaleString("en-IN", { maximumFractionDigits: 2 });
   document.getElementById("upiQrImage").src = qrUrl;
   document.getElementById("downloadQrBtn").href = qrUrl;
+  document.getElementById("utrInput").value = "";
   document.getElementById("upiPaymentModal").style.display = "flex";
 }
+
 document.getElementById("upiSendWhatsappBtn").addEventListener("click", () => {
+  const utr = document.getElementById("utrInput").value.trim();
+  if (!utr || utr.length < 6) {
+    alert("దయచేసి పేమెంట్ పూర్తయిన తర్వాత మీ UTR / Transaction ID ఎంటర్ చేయండి.");
+    document.getElementById("utrInput").focus();
+    return;
+  }
+
+  let finalUrl = pendingWhatsappUrl;
+  if (finalUrl) {
+    finalUrl += encodeURIComponent(`\nUTR / Ref No: ${utr}`);
+    window.open(finalUrl, "_blank");
+  }
   document.getElementById("upiPaymentModal").style.display = "none";
-  if (pendingWhatsappUrl) window.open(pendingWhatsappUrl, "_blank");
+  document.getElementById("utrInput").value = "";
 });
+
 document.getElementById("closeUpiModal").addEventListener("click", () => {
   document.getElementById("upiPaymentModal").style.display = "none";
 });
