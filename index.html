@@ -310,7 +310,7 @@ input:focus{outline:none;border-color:#059669}
 .upi-amt-badge{background:#fef3c7;color:#92400e;font-size:24px;font-weight:900;padding:6px 16px;border-radius:12px;margin:6px 0;display:inline-block}
 .upi-qr-box{border:2px dashed #cbd5e1;border-radius:14px;padding:8px;display:inline-block;margin:6px auto}
 .upi-qr-box img{width:175px;height:175px;display:block}
-.upi-pay-now-btn{display:block;width:100%;background:#5f259f;color:#fff;text-decoration:none;padding:13px;border-radius:12px;font-weight:800;margin:8px 0}
+.upi-pay-now-btn{display:block;width:100%;background:#075985;color:#fff;text-decoration:none;padding:13px;border-radius:12px;font-weight:800;margin:8px 0}
 
 /* Tribute Footer */
 footer{
@@ -555,15 +555,23 @@ footer a{color:#065f46;font-weight:800;text-decoration:none}
   </div>
 </footer>
 
-<!-- Dynamic UPI Payment Modal -->
+<!-- Dynamic UPI Payment Modal (Zero-Error QR Method) -->
 <div id="upiPaymentModal">
   <div class="upi-sheet">
     <div style="font-size:12px;font-weight:800;color:#059669;">✅ ఆర్డర్ సేవ్ అయింది! (<span id="upiOrderNum"></span>)</div>
     <div style="font-size:17px;font-weight:800;color:#064e3b;margin-top:4px;">Abhijith chicken center</div>
-    <div style="font-size:12px;color:#065f46;font-weight:700;">Q013121757@ybl <button type="button" id="copyUpiBtn" style="padding:3px 8px;border-radius:10px;border:0;background:#064e3b;color:#fff;font-size:11px;cursor:pointer;">Copy</button></div>
+    <div style="font-size:13px;color:#065f46;font-weight:700;margin:4px 0;">
+      Q013121757@ybl 
+      <button type="button" id="copyUpiBtn" style="padding:4px 10px;border-radius:10px;border:0;background:#064e3b;color:#fff;font-size:11px;cursor:pointer;">📋 Copy</button>
+    </div>
     <div class="upi-amt-badge" id="upiAmountText">₹0</div>
     <div class="upi-qr-box"><img id="upiQrImage" src="" alt="UPI QR"></div>
-    <a id="upiPayAppLink" href="#" class="upi-pay-now-btn">📲 Pay Now via PhonePe / GPay</a>
+    <p style="font-size:12px;color:#475569;margin:6px 0 10px;line-height:1.5;">
+      <strong>పేమెంట్ చేయడం ఎలా:</strong><br>
+      1. కింద <strong>Save QR</strong> నొక్కి QR డౌన్‌లోడ్ చేయండి (లేదా స్క్రీన్‌షాట్ తీయండి).<br>
+      2. PhonePe / GPay ఓపెన్ చేసి <strong>Scan from Gallery</strong> ద్వారా పే చేయండి.
+    </p>
+    <a id="downloadQrBtn" href="#" download="ACH-Payment-QR.png" class="upi-pay-now-btn">📥 Save QR Code (డౌన్‌లోడ్)</a>
     <button type="button" id="upiSendWhatsappBtn" class="green-btn" style="background:#16a34a;">✅ Payment Done — Send WhatsApp</button>
     <button type="button" id="closeUpiModal" class="close-panel-btn" style="width:100%;margin-top:8px;padding:10px;">Close</button>
   </div>
@@ -834,21 +842,24 @@ document.getElementById("locationButton").addEventListener("click", () => {
   );
 });
 
-// UPI Payment Sheet
+// UPI Payment Sheet (Zero-Error QR Method)
 document.getElementById("copyUpiBtn").addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText(MERCHANT_UPI_ID);
     document.getElementById("copyUpiBtn").textContent = "Copied!";
+    setTimeout(() => { document.getElementById("copyUpiBtn").textContent = "📋 Copy"; }, 2000);
   } catch { alert(MERCHANT_UPI_ID); }
 });
 
 function openUpiPaymentSheet(orderNumber, amount, whatsappUrl) {
   pendingWhatsappUrl = whatsappUrl;
   const upiUri = `upi://pay?pa=${encodeURIComponent(MERCHANT_UPI_ID)}&pn=${encodeURIComponent(MERCHANT_NAME)}&am=${Number(amount).toFixed(2)}&cu=INR`;
+  const qrUrl = "https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=" + encodeURIComponent(upiUri);
+
   document.getElementById("upiOrderNum").textContent = orderNumber;
   document.getElementById("upiAmountText").textContent = "₹" + Number(amount).toLocaleString("en-IN", { maximumFractionDigits: 2 });
-  document.getElementById("upiPayAppLink").href = upiUri;
-  document.getElementById("upiQrImage").src = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=" + encodeURIComponent(upiUri);
+  document.getElementById("upiQrImage").src = qrUrl;
+  document.getElementById("downloadQrBtn").href = qrUrl;
   document.getElementById("upiPaymentModal").style.display = "flex";
 }
 document.getElementById("upiSendWhatsappBtn").addEventListener("click", () => {
