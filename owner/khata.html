@@ -48,7 +48,7 @@ input,select{
   font-size:14px;font-weight:800;cursor:pointer;color:#fff;background:#065f46;
 }
 .btn-gold{background:#f59e0b;color:#172b24}
-.btn-sm{padding:8px 10px;font-size:12px;border-radius:9px;border:0;font-weight:800;cursor:pointer;color:#fff}
+.btn-sm{padding:8px 10px;font-size:12px;border-radius:9px;border:0;font-weight:800;cursor:pointer;color:#fff;display:inline-flex;align-items:center;gap:4px}
 
 .party-card{
   background:#f8faf9;border:1.5px solid #dbe7e0;border-radius:14px;
@@ -65,13 +65,21 @@ input,select{
   background:rgba(15,23,42,.7);padding:16px;align-items:center;justify-content:center;
 }
 .modal-box{
-  background:#fff;width:100%;max-width:420px;border-radius:18px;
+  background:#fff;width:100%;max-width:460px;border-radius:18px;
   padding:18px;border:2px solid #059669;max-height:92vh;overflow-y:auto;
 }
 .calc-summary{
   background:#ecfdf5;border:1.5px solid #6ee7b7;border-radius:10px;
   padding:10px;margin-top:10px;font-size:13px;color:#064e3b;font-weight:800;
 }
+.entry-row{
+  border:1px solid #dbe7e0;background:#f8faf9;border-radius:12px;
+  padding:10px;margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;
+}
+.entry-info{flex:1;min-width:160px;font-size:12px;line-height:1.45}
+.entry-amt{font-size:15px;font-weight:900}
+.entry-amt.plus{color:#b91c1c}
+.entry-amt.minus{color:#047857}
 </style>
 </head>
 <body>
@@ -82,7 +90,8 @@ input,select{
       <div class="brand">📒 ACH • డిజిటల్ ఖాతాబుక్</div>
       <div class="sub">Suppliers & Credit Customers Manager</div>
     </div>
-    <div style="display:flex;gap:6px;">
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <a href="/owner/daily.html" class="nav-btn" style="background:#075985;color:#fff;">📊 Daily Report</a>
       <a href="/owner/index.html" class="nav-btn">⬅ Owner Home</a>
       <button type="button" id="logoutBtn" class="nav-btn" style="background:#b91c1c;color:#fff;display:none;">Logout</button>
     </div>
@@ -145,7 +154,7 @@ input,select{
   </div>
 </div>
 
-<!-- Add Entry Modal -->
+<!-- 1. Add / Edit Entry Modal -->
 <div class="modal" id="entryModal">
   <div class="modal-box">
     <h3 style="margin:0 0 4px;color:#064e3b;" id="modalTitle">ఎంట్రీ వేయండి</h3>
@@ -158,7 +167,6 @@ input,select{
     </select>
 
     <div id="extraFields">
-      <!-- Birds count (shown for Suppliers) -->
       <div id="birdsBox" style="display:none;">
         <label>🐓 ఎన్ని బర్డ్స్ (Birds Count)</label>
         <input id="entryBirds" type="number" step="1" placeholder="ఉదా: 50">
@@ -184,7 +192,6 @@ input,select{
     <label id="amountLabel">మొత్తం అమౌంట్ (₹) *</label>
     <input id="entryAmount" type="number" step="0.01" placeholder="ఉదా: 12000">
 
-    <!-- Optional Immediate Payment (shown when adding material/credit) -->
     <div id="paidNowBox" style="display:none;background:#f0f9ff;padding:10px;border-radius:10px;border:1px solid #bae6fd;margin-top:10px;">
       <label for="entryPaidNow" style="margin:0 0 4px;color:#075985;">💸 ఇప్పుడు చెల్లించిన అమౌంట్ (Paid Now ₹ - ఐచ్ఛికం)</label>
       <input id="entryPaidNow" type="number" step="0.01" placeholder="ఉదా: 5000 (ఇవ్వకపోతే 0 వదిలేయండి)">
@@ -198,7 +205,31 @@ input,select{
     <input id="entryNote" placeholder="ఏమైనా అదనపు వివరాలు">
 
     <button type="button" class="btn btn-gold" id="saveEntryBtn">💾 సేవ్ చేసి WhatsApp పంపండి</button>
-    <button type="button" class="btn" style="background:#64748b;" onclick="closeModal()">Cancel</button>
+    <button type="button" class="btn" style="background:#64748b;" onclick="closeModal('entryModal')">Cancel</button>
+  </div>
+</div>
+
+<!-- 2. Edit Party Modal -->
+<div class="modal" id="editPartyModal">
+  <div class="modal-box">
+    <h3 style="margin:0 0 8px;color:#064e3b;">✏️ ఖాతా వివరాలు మార్చండి</h3>
+    <label>పేరు *</label>
+    <input id="editPartyName" placeholder="పేరు">
+    <label>Mobile Number</label>
+    <input id="editPartyPhone" type="tel" maxlength="10" placeholder="10 digit number">
+    <button type="button" class="btn btn-gold" id="savePartyEditBtn">💾 మార్పులు సేవ్ చేయండి</button>
+    <button type="button" class="btn" style="background:#64748b;" onclick="closeModal('editPartyModal')">Cancel</button>
+  </div>
+</div>
+
+<!-- 3. History Modal (Edit & Delete Entries) -->
+<div class="modal" id="historyModal">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="margin:0;color:#064e3b;" id="historyTitle">📜 ఎంట్రీల చరిత్ర</h3>
+      <button type="button" class="btn-sm" style="background:#64748b;" onclick="closeModal('historyModal')">✕</button>
+    </div>
+    <div id="historyList" style="margin-top:10px;">లోడ్ అవుతోంది...</div>
   </div>
 </div>
 
@@ -214,14 +245,17 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let mode = 'customer'; // 'customer' | 'supplier'
 let parties = [];
+let allEntries = [];
 let balances = {};
 let activeParty = null;
+let editingEntryId = null;
+let editingPartyId = null;
 
 function fmt(n) {
   return '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
 }
 
-window.closeModal = () => { document.getElementById('entryModal').style.display = 'none'; };
+window.closeModal = (id) => { document.getElementById(id).style.display = 'none'; };
 
 // Auth Check
 async function checkAuth() {
@@ -273,12 +307,15 @@ async function loadData() {
 
   document.getElementById('partyList').innerHTML = 'లోడ్ అవుతోంది...';
 
-  const { data: pData } = await supabase.from(partyTable).select('*').eq('shop_id', SHOP_ID).order('name');
-  const { data: lData } = await supabase.from(ledgerTable).select('*').eq('shop_id', SHOP_ID);
+  const [pRes, lRes] = await Promise.all([
+    supabase.from(partyTable).select('*').eq('shop_id', SHOP_ID).order('name'),
+    supabase.from(ledgerTable).select('*').eq('shop_id', SHOP_ID).order('entry_date', { ascending: false }).order('created_at', { ascending: false })
+  ]);
 
-  parties = pData || [];
+  parties = pRes.data || [];
+  allEntries = lRes.data || [];
   balances = {};
-  (lData || []).forEach(e => {
+  allEntries.forEach(e => {
     const id = e[fk];
     if (!balances[id]) balances[id] = 0;
     balances[id] += (e.entry_type === 'payment' ? -Number(e.amount) : Number(e.amount));
@@ -328,20 +365,26 @@ function renderList() {
       </div>
       <div class="party-actions">
         <button type="button" class="btn-sm" style="background:#b91c1c;" data-act="due">+ ${isCust ? 'ఉద్దెర' : 'మెటీరియల్'}</button>
-        <button type="button" class="btn-sm" style="background:#047857;" data-act="pay">− జమ (Paid)</button>
-        <a href="${link}" target="_blank" class="btn-sm" style="background:#075985;text-decoration:none;">📄 రిపోర్ట్</a>
-        ${p.phone ? `<a href="${waUrl}" target="_blank" class="btn-sm" style="background:#16a34a;text-decoration:none;">📲 WhatsApp</a>` : ''}
+        <button type="button" class="btn-sm" style="background:#047857;" data-act="pay">− జమ</button>
+        <button type="button" class="btn-sm" style="background:#475569;" data-act="history">📜 ఎంట్రీలు</button>
+        <button type="button" class="btn-sm" style="background:#d97706;" data-act="editParty">✏️</button>
+        <button type="button" class="btn-sm" style="background:#dc2626;" data-act="delParty">🗑️</button>
+        <a href="${link}" target="_blank" class="btn-sm" style="background:#075985;text-decoration:none;">📄 లింక్</a>
+        ${p.phone ? `<a href="${waUrl}" target="_blank" class="btn-sm" style="background:#16a34a;text-decoration:none;">📲 WA</a>` : ''}
       </div>
     `;
-    div.querySelector('[data-act="due"]').addEventListener('click', () => openEntryModal(p, 'due'));
-    div.querySelector('[data-act="pay"]').addEventListener('click', () => openEntryModal(p, 'payment'));
+    div.querySelector('[data-act="due"]').addEventListener('click', () => openEntryModal(p, 'due', null));
+    div.querySelector('[data-act="pay"]').addEventListener('click', () => openEntryModal(p, 'payment', null));
+    div.querySelector('[data-act="history"]').addEventListener('click', () => openHistoryModal(p));
+    div.querySelector('[data-act="editParty"]').addEventListener('click', () => openEditPartyModal(p));
+    div.querySelector('[data-act="delParty"]').addEventListener('click', () => deleteParty(p));
     listDiv.appendChild(div);
   });
 }
 
 document.getElementById('searchParty').addEventListener('input', renderList);
 
-// Pick from Phone Contacts (Android Chrome Support)
+// Pick from Phone Contacts
 document.getElementById('pickContactBtn').addEventListener('click', async () => {
   if (!('contacts' in navigator && 'ContactsManager' in window)) {
     alert('ఈ బ్రౌజర్‌లో డైరెక్ట్ కాంటాక్ట్ పికర్ సపోర్ట్ లేదు. దయచేసి పేరు, నంబర్ మామూలుగా టైప్ చేయండి (Android Chrome లో పనిచేస్తుంది).');
@@ -351,13 +394,8 @@ document.getElementById('pickContactBtn').addEventListener('click', async () => 
     const selected = await navigator.contacts.select(['name', 'tel'], { multiple: false });
     if (selected && selected.length > 0) {
       const contact = selected[0];
-      if (contact.name && contact.name[0]) {
-        document.getElementById('newName').value = contact.name[0];
-      }
-      if (contact.tel && contact.tel[0]) {
-        const cleanPhone = contact.tel[0].replace(/\D/g, '').slice(-10);
-        document.getElementById('newPhone').value = cleanPhone;
-      }
+      if (contact.name && contact.name[0]) document.getElementById('newName').value = contact.name[0];
+      if (contact.tel && contact.tel[0]) document.getElementById('newPhone').value = contact.tel[0].replace(/\D/g, '').slice(-10);
     }
   } catch (err) {}
 });
@@ -378,13 +416,100 @@ document.getElementById('addPartyBtn').addEventListener('click', async () => {
   loadData();
 });
 
+// Edit Party
+function openEditPartyModal(party) {
+  editingPartyId = party.id;
+  document.getElementById('editPartyName').value = party.name;
+  document.getElementById('editPartyPhone').value = party.phone || '';
+  document.getElementById('editPartyModal').style.display = 'flex';
+}
+
+document.getElementById('savePartyEditBtn').addEventListener('click', async () => {
+  if (!editingPartyId) return;
+  const name = document.getElementById('editPartyName').value.trim();
+  const phone = document.getElementById('editPartyPhone').value.trim();
+  if (!name) { alert('పేరు నమోదు చేయండి.'); return; }
+
+  const table = mode === 'customer' ? 'credit_customers' : 'suppliers';
+  const { error } = await supabase.from(table).update({ name, phone: phone || null }).eq('id', editingPartyId);
+  if (error) { alert('అప్‌డేట్ కాలేదు: ' + error.message); return; }
+
+  closeModal('editPartyModal');
+  loadData();
+});
+
+// Delete Party
+async function deleteParty(party) {
+  if (!confirm(`"${party.name}" ఖాతా మరియు అందులోని అన్ని ఎంట్రీలను పూర్తిగా తొలగించాలా?`)) return;
+  const table = mode === 'customer' ? 'credit_customers' : 'suppliers';
+  const { error } = await supabase.from(table).delete().eq('id', party.id);
+  if (error) { alert('డిలీట్ కాలేదు: ' + error.message); return; }
+  loadData();
+}
+
+// History Modal (Edit & Delete Entries)
+function openHistoryModal(party) {
+  activeParty = party;
+  const fk = mode === 'customer' ? 'customer_id' : 'supplier_id';
+  const list = allEntries.filter(e => e[fk] === party.id);
+
+  document.getElementById('historyTitle').textContent = `📜 ${party.name} — ఎంట్రీలు`;
+  const container = document.getElementById('historyList');
+
+  if (list.length === 0) {
+    container.innerHTML = `<p style="color:#64748b;text-align:center;">ఎంట్రీలు ఏవీ లేవు.</p>`;
+  } else {
+    container.innerHTML = '';
+    list.forEach(e => {
+      const isPay = e.entry_type === 'payment';
+      const detail = [
+        e.entry_date || '',
+        e.item_name || '',
+        e.quantity ? `${e.quantity} KG` : '',
+        e.rate ? `@ ₹${e.rate}` : '',
+        e.note || ''
+      ].filter(Boolean).join(' • ');
+
+      const row = document.createElement('div');
+      row.className = 'entry-row';
+      row.innerHTML = `
+        <div class="entry-info">
+          <strong>${isPay ? '✅ జమ (Paid)' : (mode === 'supplier' ? '🚚 మెటీరియల్' : '📝 ఉద్దెర')}</strong><br>
+          <span style="color:#52645a;">${detail}</span>
+        </div>
+        <div style="text-align:right;">
+          <div class="entry-amt ${isPay ? 'minus' : 'plus'}">${isPay ? '−' : '+'}${fmt(e.amount)}</div>
+          <div style="display:flex;gap:4px;margin-top:4px;justify-content:flex-end;">
+            <button type="button" class="btn-sm" style="background:#d97706;padding:5px 8px;" data-eact="edit">✏️</button>
+            <button type="button" class="btn-sm" style="background:#dc2626;padding:5px 8px;" data-eact="del">🗑️</button>
+          </div>
+        </div>
+      `;
+      row.querySelector('[data-eact="edit"]').addEventListener('click', () => {
+        closeModal('historyModal');
+        openEntryModal(party, isPay ? 'payment' : 'due', e);
+      });
+      row.querySelector('[data-eact="del"]').addEventListener('click', () => deleteEntry(e, party));
+      container.appendChild(row);
+    });
+  }
+  document.getElementById('historyModal').style.display = 'flex';
+}
+
+async function deleteEntry(entry, party) {
+  if (!confirm(`${fmt(entry.amount)} ఎంట్రీని డిలీట్ చేయాలా?`)) return;
+  const table = mode === 'customer' ? 'credit_ledger' : 'supplier_ledger';
+  const { error } = await supabase.from(table).delete().eq('id', entry.id);
+  if (error) { alert('డిలీట్ కాలేదు: ' + error.message); return; }
+  await loadData();
+  openHistoryModal(party);
+}
+
 // Auto-calc Total & Remaining Balance
 function autoCalc() {
   const q = Number(document.getElementById('entryQty').value) || 0;
   const r = Number(document.getElementById('entryRate').value) || 0;
-  if (q > 0 && r > 0) {
-    document.getElementById('entryAmount').value = (q * r).toFixed(2);
-  }
+  if (q > 0 && r > 0) document.getElementById('entryAmount').value = (q * r).toFixed(2);
   updateCalcSummary();
 }
 
@@ -392,7 +517,7 @@ function updateCalcSummary() {
   const total = Number(document.getElementById('entryAmount').value) || 0;
   const paidNow = Number(document.getElementById('entryPaidNow').value) || 0;
   const summaryEl = document.getElementById('calcSummary');
-  if (document.getElementById('entryType').value === 'due' && (total > 0 || paidNow > 0)) {
+  if (!editingEntryId && document.getElementById('entryType').value === 'due' && (total > 0 || paidNow > 0)) {
     const netAdded = total - paidNow;
     summaryEl.style.display = 'block';
     summaryEl.textContent = `మొత్తం: ${fmt(total)} − చెల్లించింది: ${fmt(paidNow)} = ఈ బిల్లు బాకీ: ${fmt(netAdded)}`;
@@ -413,25 +538,48 @@ function syncModalFields() {
   document.getElementById('extraFields').style.display = isDue ? 'block' : 'none';
   document.getElementById('birdsBox').style.display = (isDue && isSupplier) ? 'block' : 'none';
   document.getElementById('itemBox').style.display = (isDue && !isSupplier) ? 'block' : 'none';
-  document.getElementById('paidNowBox').style.display = isDue ? 'block' : 'none';
+  document.getElementById('paidNowBox').style.display = (isDue && !editingEntryId) ? 'block' : 'none';
   document.getElementById('amountLabel').textContent = isDue ? 'మొత్తం బిల్లు (Total ₹) *' : 'చెల్లించిన అమౌంట్ (Paid ₹) *';
+  document.getElementById('saveEntryBtn').textContent = editingEntryId ? '💾 మార్పులు సేవ్ చేయండి' : '💾 సేవ్ చేసి WhatsApp పంపండి';
   updateCalcSummary();
 }
 
 document.getElementById('entryType').addEventListener('change', syncModalFields);
 
-function openEntryModal(party, type) {
+function openEntryModal(party, type, existingEntry) {
   activeParty = party;
+  editingEntryId = existingEntry ? existingEntry.id : null;
+  document.getElementById('modalTitle').textContent = editingEntryId ? '✏️ ఎంట్రీ మార్చండి (Edit)' : 'ఎంట్రీ వేయండి';
   document.getElementById('modalPartyName').textContent = `${party.name} (ప్రస్తుత బాకీ: ${fmt(balances[party.id] || 0)})`;
   document.getElementById('entryType').value = type;
-  document.getElementById('entryBirds').value = '';
-  document.getElementById('entryItem').value = '';
-  document.getElementById('entryQty').value = '';
-  document.getElementById('entryRate').value = '';
-  document.getElementById('entryAmount').value = '';
-  document.getElementById('entryPaidNow').value = '';
-  document.getElementById('entryNote').value = '';
-  document.getElementById('entryDate').value = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+
+  if (existingEntry) {
+    let birdsVal = '';
+    let noteVal = existingEntry.note || '';
+    const m = noteVal.match(/^(\d+)\s*Birds(?:\s*•\s*)?/i);
+    if (m) {
+      birdsVal = m[1];
+      noteVal = noteVal.replace(m[0], '').trim();
+    }
+    document.getElementById('entryBirds').value = birdsVal;
+    document.getElementById('entryItem').value = existingEntry.item_name || '';
+    document.getElementById('entryQty').value = existingEntry.quantity || '';
+    document.getElementById('entryRate').value = existingEntry.rate || '';
+    document.getElementById('entryAmount').value = existingEntry.amount || '';
+    document.getElementById('entryPaidNow').value = '';
+    document.getElementById('entryNote').value = noteVal;
+    document.getElementById('entryDate').value = existingEntry.entry_date || new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+  } else {
+    document.getElementById('entryBirds').value = '';
+    document.getElementById('entryItem').value = '';
+    document.getElementById('entryQty').value = '';
+    document.getElementById('entryRate').value = '';
+    document.getElementById('entryAmount').value = '';
+    document.getElementById('entryPaidNow').value = '';
+    document.getElementById('entryNote').value = '';
+    document.getElementById('entryDate').value = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+  }
+
   syncModalFields();
   document.getElementById('entryModal').style.display = 'flex';
 }
@@ -440,7 +588,7 @@ document.getElementById('saveEntryBtn').addEventListener('click', async () => {
   if (!activeParty) return;
   const typeVal = document.getElementById('entryType').value;
   const amount = Number(document.getElementById('entryAmount').value);
-  const paidNow = typeVal === 'due' ? (Number(document.getElementById('entryPaidNow').value) || 0) : 0;
+  const paidNow = (!editingEntryId && typeVal === 'due') ? (Number(document.getElementById('entryPaidNow').value) || 0) : 0;
   const birds = Number(document.getElementById('entryBirds').value) || null;
   const qty = Number(document.getElementById('entryQty').value) || null;
   const rate = Number(document.getElementById('entryRate').value) || null;
@@ -458,6 +606,22 @@ document.getElementById('saveEntryBtn').addEventListener('click', async () => {
   if (rawNote) noteParts.push(rawNote);
   const finalNote = noteParts.join(' • ') || null;
 
+  if (editingEntryId) {
+    // Update existing entry
+    const updatePayload = isCust
+      ? { entry_type: typeVal === 'payment' ? 'payment' : 'credit', quantity: qty, item_name: item, amount, note: finalNote, entry_date: entryDate }
+      : { entry_type: typeVal === 'payment' ? 'payment' : 'purchase', quantity: qty, rate, amount, note: finalNote, entry_date: entryDate };
+
+    const { error } = await supabase.from(table).update(updatePayload).eq('id', editingEntryId);
+    if (error) { alert('అప్‌డేట్ కాలేదు: ' + error.message); return; }
+
+    closeModal('entryModal');
+    editingEntryId = null;
+    await loadData();
+    return;
+  }
+
+  // Insert new entry
   const entriesToInsert = [];
   if (isCust) {
     entriesToInsert.push({
@@ -510,7 +674,7 @@ document.getElementById('saveEntryBtn').addEventListener('click', async () => {
   const newBal = typeVal === 'payment' ? (oldBal - amount) : (oldBal + amount - paidNow);
   const link = BASE_LEDGER_URL + activeParty.token;
 
-  closeModal();
+  closeModal('entryModal');
   await loadData();
 
   if (activeParty.phone) {
