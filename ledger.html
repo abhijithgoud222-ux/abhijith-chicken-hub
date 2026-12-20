@@ -4,94 +4,141 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#064e3b">
-<title>ACH — ఖాతాబుక్ / Ledger Report</title>
+<title>ACH — డిజిటల్ ఖాతాబుక్ (Digital Ledger)</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f3f7f5;color:#172b24;padding:14px}
-.wrap{max-width:760px;margin:auto}
-.top-bar{
+:root{--green:#065f46;--dark:#064e3b;--gold:#f59e0b;--border:#dbe7e0;--text:#172b24;--muted:#52645a}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f7f5;color:var(--text);padding-bottom:40px}
+header{
   background:linear-gradient(135deg,#042f2e,#064e3b);
-  color:#fff;
-  padding:14px 16px;
-  border-radius:16px;
-  border-bottom:2px solid #d97706;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  flex-wrap:wrap;
-  gap:8px;
+  color:#fff;padding:16px;border-bottom:2px solid #d97706;
 }
-.brand{font-size:16px;font-weight:800}
-.sub{font-size:11px;color:#a7f3d0;margin-top:2px}
-.print-btn{
-  background:#f59e0b;color:#172b24;border:0;
-  padding:8px 14px;border-radius:10px;font-weight:800;font-size:12px;cursor:pointer;
+.nav{max-width:720px;margin:auto;display:flex;flex-direction:column;gap:10px}
+.brand{font-size:19px;font-weight:800;line-height:1.25}
+.sub{font-size:12px;color:#a7f3d0;margin-top:2px}
+.head-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn-print{
+  background:#f59e0b;color:#172b24;border:0;padding:8px 14px;
+  border-radius:10px;font-weight:800;font-size:13px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px;
 }
+.btn-home{
+  background:#ffffff;color:#064e3b;border:0;padding:8px 14px;
+  border-radius:10px;font-weight:800;font-size:13px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px;
+}
+.wrap{max-width:720px;margin:auto;padding:14px}
 .card{
-  background:#fff;border-radius:16px;padding:16px;margin-top:12px;
-  box-shadow:0 4px 14px rgba(6,78,59,.08);border:1px solid #dbe7e0;
+  background:#fff;border-radius:18px;padding:16px;margin-top:12px;
+  box-shadow:0 4px 14px rgba(6,78,59,.07);border:1px solid var(--border);
 }
-.party-name{font-size:20px;font-weight:900;color:#064e3b;margin:0}
-.party-meta{font-size:12px;color:#52645a;margin-top:4px}
-.badge{
-  display:inline-block;padding:4px 10px;border-radius:12px;
-  font-size:11px;font-weight:800;margin-bottom:6px;
+.type-badge{
+  display:inline-block;padding:4px 12px;border-radius:20px;font-size:12px;
+  font-weight:800;background:#e0f2fe;color:#075985;margin-bottom:8px;
 }
-.badge.supplier{background:#e0f2fe;color:#075985}
-.badge.customer{background:#fef3c7;color:#92400e}
+.type-badge.cust{background:#fef3c7;color:#92400e}
+.party-name{font-size:24px;font-weight:900;color:#064e3b;margin:0}
+.party-phone{font-size:14px;color:#475569;margin-top:4px;font-weight:700}
 
-.stats{
-  display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;
+.sum-grid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:14px}
+.sum-box{
+  border-radius:14px;padding:14px;text-align:center;
+  border:1.5px solid #e2e8f0;background:#f8fafc;
 }
-.stat{
-  background:#f8faf9;border:1px solid #e2e8f0;border-radius:12px;
-  padding:10px 8px;text-align:center;
-}
-.stat-label{font-size:11px;color:#475569;font-weight:700}
-.stat-val{font-size:17px;font-weight:900;margin-top:4px;color:#064e3b}
-.stat.due{background:#fef2f2;border-color:#fecaca}
-.stat.due .stat-val{color:#b91c1c}
-.stat.clear{background:#ecfdf5;border-color:#a7f3d0}
-.stat.clear .stat-val{color:#047857}
+.sum-box.paid{background:#ecfdf5;border-color:#a7f3d0}
+.sum-box.bal{background:#fef2f2;border-color:#fecaca}
+.sum-box.bal.clear{background:#ecfdf5;border-color:#6ee7b7}
+.sum-label{font-size:13px;color:#475569;font-weight:700}
+.sum-val{font-size:24px;font-weight:900;margin-top:4px;color:#064e3b}
+.sum-box.bal .sum-val{color:#b91c1c}
+.sum-box.bal.clear .sum-val{color:#047857}
 
-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
-th,td{padding:10px 8px;border-bottom:1px solid #e5e7eb;text-align:left}
+h3{margin:0 0 10px;font-size:16px;color:#064e3b}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:10px 6px;border-bottom:1px solid #e5e7eb;text-align:left;vertical-align:top}
 th{background:#f0fdf4;color:#064e3b;font-size:12px}
-.amt-plus{color:#b91c1c;font-weight:800}
-.amt-minus{color:#047857;font-weight:800}
-.empty{text-align:center;padding:26px 12px;color:#64748b;font-size:14px}
-.err{background:#fef2f2;border:1.5px solid #dc2626;color:#991b1b;padding:18px;border-radius:14px;text-align:center;margin-top:16px;font-weight:700}
-.foot{text-align:center;font-size:11px;color:#64748b;margin-top:18px}
+.amt-plus{color:#b91c1c;font-weight:900}
+.amt-minus{color:#047857;font-weight:900}
+.empty{text-align:center;color:#64748b;padding:16px}
 
+footer{
+  max-width:720px;margin:20px auto 0;padding:10px 14px;
+  text-align:center;font-size:12px;color:#475569;line-height:1.6;
+}
 @media print{
   body{background:#fff;padding:0}
-  .print-btn{display:none}
+  .head-actions{display:none}
   .card{box-shadow:none;border:1px solid #ccc}
 }
-@media(max-width:520px){
-  .stats{grid-template-columns:1fr}
-  th,td{padding:8px 5px;font-size:12px}
+@media(min-width:560px){
+  .sum-grid{grid-template-columns:repeat(3,1fr)}
 }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="top-bar">
+
+<header>
+  <div class="nav">
     <div>
       <div class="brand">🐔 ACH • Abhijith Chicken Hub (Est. 1991)</div>
       <div class="sub">డిజిటల్ ఖాతాబుక్ • Gambhiraopet</div>
     </div>
-    <button class="print-btn" onclick="window.print()">🖨️ Print / Save PDF</button>
+    <div class="head-actions">
+      <button type="button" class="btn-print" onclick="window.print()">🖨️ Print / Save PDF</button>
+      <a href="/" class="btn-home">🏠 Home</a>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div id="loadingCard" class="card" style="text-align:center;font-weight:700;color:#064e3b;">
+    లోడ్ అవుతోంది...
   </div>
 
-  <div id="content">
-    <div class="card empty">లోడ్ అవుతోంది...</div>
-  </div>
+  <div id="content" style="display:none;">
+    <div class="card">
+      <div class="type-badge" id="partyTypeBadge">🚚 సప్లయర్ ఖాతా (Supplier)</div>
+      <h1 class="party-name" id="partyName">-</h1>
+      <div class="party-phone" id="partyPhone">-</div>
 
-  <div class="foot">
-    A Venture of <strong>ABH (Abhijith Business Hub)</strong> • 🙏 Founder: కీ.శే. లింగంపల్లి మురళి గౌడ్ గారు
+      <div class="sum-grid">
+        <div class="sum-box">
+          <div class="sum-label" id="totalLabel">మొత్తం మెటీరియల్</div>
+          <div class="sum-val" id="totalDue">₹0</div>
+        </div>
+        <div class="sum-box paid">
+          <div class="sum-label">మొత్తం జమ (Paid)</div>
+          <div class="sum-val" id="totalPaid">₹0</div>
+        </div>
+        <div class="sum-box bal" id="balBox">
+          <div class="sum-label">మిగిలిన బాకీ (Balance)</div>
+          <div class="sum-val" id="balance">₹0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>📜 పూర్తి లావాదేవీల చరిత్ర (Full History)</h3>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>తేదీ</th>
+              <th>రకం</th>
+              <th>వివరాలు</th>
+              <th style="text-align:right;">మొత్తం</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody">
+            <tr><td colspan="4" class="empty">లావాదేవీలు ఏవీ లేవు.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
   </div>
 </div>
+
+<footer>
+  A Venture of <strong>ABH (Abhijith Business Hub)</strong> • 🙏 <strong>Founder:</strong> కీ.శే. లింగంపల్లి మురళి గౌడ్ గారు
+</footer>
 
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
@@ -101,115 +148,102 @@ const SUPABASE_KEY = 'sb_publishable_O3bV2fyqcnZMW9m5xcwtLQ_EhNkluJy';
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const params = new URLSearchParams(window.location.search);
-const token = (params.get('t') || '').trim();
-const content = document.getElementById('content');
+const token = params.get('t');
 
 function fmt(n) {
   return '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
 }
 
 function fmtDate(d) {
-  if (!d) return '';
-  try {
-    return new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
-  } catch { return d; }
+  if (!d) return '-';
+  const dt = new Date(d + 'T12:00:00');
+  return dt.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
 }
 
-if (!token) {
-  content.innerHTML = `<div class="err">చెల్లని లింక్. దయచేసి మీ WhatsApp లో వచ్చిన సరైన లింక్‌ను ఓపెన్ చేయండి.</div>`;
-} else {
-  const { data, error } = await supabase.rpc('get_ledger_by_token', { p_token: token });
-
-  if (error || !data || !data.found) {
-    content.innerHTML = `<div class="err">ఈ లింక్‌కు సంబంధించిన ఖాతా వివరాలు లభించలేదు.</div>`;
-  } else {
-    const isSupplier = data.kind === 'supplier';
-    const entries = data.entries || [];
-
-    let totalBilled = 0;
-    let totalPaid = 0;
-
-    entries.forEach(e => {
-      const amt = Number(e.amount || 0);
-      if (e.entry_type === 'payment') {
-        totalPaid += amt;
-      } else {
-        totalBilled += amt;
-      }
-    });
-
-    const balance = totalBilled - totalPaid;
-
-    let rowsHtml = '';
-    if (entries.length === 0) {
-      rowsHtml = `<tr><td colspan="4" class="empty">ఇంకా ఎంట్రీలు ఏవీ లేవు.</td></tr>`;
-    } else {
-      rowsHtml = entries.map(e => {
-        const isPay = e.entry_type === 'payment';
-        const typeLabel = isPay
-          ? '✅ జమ (Paid)'
-          : (isSupplier ? '🚚 మెటీరియల్' : '📝 ఉద్దెర');
-        const detail = [
-          e.item_name || '',
-          e.quantity ? `${e.quantity} KG` : '',
-          e.rate ? `@ ₹${e.rate}` : '',
-          e.note || ''
-        ].filter(Boolean).join(' • ') || '-';
-
-        return `
-          <tr>
-            <td>${fmtDate(e.entry_date || e.created_at)}</td>
-            <td><strong>${typeLabel}</strong></td>
-            <td>${detail}</td>
-            <td class="${isPay ? 'amt-minus' : 'amt-plus'}">${isPay ? '-' : '+'}${fmt(e.amount)}</td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    content.innerHTML = `
-      <div class="card">
-        <span class="badge ${isSupplier ? 'supplier' : 'customer'}">
-          ${isSupplier ? '🚚 సప్లయర్ ఖాతా (Supplier)' : '📝 కస్టమర్ ఉద్దెర ఖాతా (Credit)'}
-        </span>
-        <h1 class="party-name">${data.name}</h1>
-        ${data.phone ? `<div class="party-meta">📞 ${data.phone}</div>` : ''}
-
-        <div class="stats">
-          <div class="stat">
-            <div class="stat-label">${isSupplier ? 'మొత్తం మెటీరియల్' : 'మొత్తం ఉద్దెర'}</div>
-            <div class="stat-val">${fmt(totalBilled)}</div>
-          </div>
-          <div class="stat clear">
-            <div class="stat-label">మొత్తం జమ (Paid)</div>
-            <div class="stat-val">${fmt(totalPaid)}</div>
-          </div>
-          <div class="stat ${balance > 0 ? 'due' : 'clear'}">
-            <div class="stat-label">మిగిలిన బాకీ (Balance)</div>
-            <div class="stat-val">${fmt(balance)}</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <h3 style="margin:0 0 6px;color:#064e3b;font-size:15px;">📜 పూర్తి లావాదేవీల చరిత్ర (Full History)</h3>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>తేదీ</th>
-                <th>రకం</th>
-                <th>వివరాలు</th>
-                <th>మొత్తం</th>
-              </tr>
-            </thead>
-            <tbody>${rowsHtml}</tbody>
-          </table>
-        </div>
-      </div>
-    `;
+async function loadLedger() {
+  const loadingCard = document.getElementById('loadingCard');
+  if (!token) {
+    loadingCard.textContent = 'లింక్ సరైనది కాదు. దయచేసి సరైన లింక్ ఓపెన్ చేయండి.';
+    return;
   }
+
+  // Try suppliers first
+  let isSupplier = true;
+  let { data: party } = await supabase.from('suppliers').select('*').eq('token', token).maybeSingle();
+
+  if (!party) {
+    isSupplier = false;
+    const res = await supabase.from('credit_customers').select('*').eq('token', token).maybeSingle();
+    party = res.data;
+  }
+
+  if (!party) {
+    loadingCard.textContent = 'ఈ ఖాతా కనిపించలేదు.';
+    return;
+  }
+
+  const ledgerTable = isSupplier ? 'supplier_ledger' : 'credit_ledger';
+  const fk = isSupplier ? 'supplier_id' : 'customer_id';
+
+  const { data: entries } = await supabase
+    .from(ledgerTable)
+    .select('*')
+    .eq(fk, party.id)
+    .order('entry_date', { ascending: false })
+    .order('created_at', { ascending: false });
+
+  const badge = document.getElementById('partyTypeBadge');
+  badge.textContent = isSupplier ? '🚚 సప్లయర్ ఖాతా (Supplier)' : '📝 ఉద్దెర కస్టమర్ ఖాతా (Credit)';
+  badge.classList.toggle('cust', !isSupplier);
+
+  document.getElementById('totalLabel').textContent = isSupplier ? 'మొత్తం మెటీరియల్' : 'మొత్తం ఉద్దెర';
+  document.getElementById('partyName').textContent = party.name || '-';
+  document.getElementById('partyPhone').textContent = party.phone ? `📞 ${party.phone}` : '📞 నంబర్ లేదు';
+
+  let totalDue = 0, totalPaid = 0;
+  const rows = entries || [];
+  rows.forEach(e => {
+    const amt = Number(e.amount || 0);
+    if (e.entry_type === 'payment') totalPaid += amt;
+    else totalDue += amt;
+  });
+
+  const balance = totalDue - totalPaid;
+  document.getElementById('totalDue').textContent = fmt(totalDue);
+  document.getElementById('totalPaid').textContent = fmt(totalPaid);
+  document.getElementById('balance').textContent = fmt(balance);
+  document.getElementById('balBox').classList.toggle('clear', balance <= 0);
+
+  const body = document.getElementById('historyBody');
+  if (rows.length === 0) {
+    body.innerHTML = `<tr><td colspan="4" class="empty">లావాదేవీలు ఏవీ లేవు.</td></tr>`;
+  } else {
+    body.innerHTML = rows.map(e => {
+      const isPay = e.entry_type === 'payment';
+      const typeLabel = isPay ? '✅ జమ' : (isSupplier ? '🚚 మెటీరియల్' : '📝 ఉద్దెర');
+      const details = [
+        e.item_name || '',
+        e.quantity ? `${e.quantity} KG` : '',
+        e.rate ? `@ ₹${e.rate}` : '',
+        e.note || ''
+      ].filter(Boolean).join(' • ') || '-';
+
+      return `
+        <tr>
+          <td>${fmtDate(e.entry_date)}</td>
+          <td><strong>${typeLabel}</strong></td>
+          <td>${details}</td>
+          <td style="text-align:right;" class="${isPay ? 'amt-minus' : 'amt-plus'}">${isPay ? '−' : '+'}${fmt(e.amount)}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  loadingCard.style.display = 'none';
+  document.getElementById('content').style.display = 'block';
 }
+
+loadLedger();
 </script>
 </body>
 </html>
