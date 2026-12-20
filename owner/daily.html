@@ -61,10 +61,13 @@ th{background:#f0fdf4;color:#064e3b;font-size:12px}
 .badge.credit{background:#fef3c7;color:#92400e}
 
 .night-box{
-  display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap;
-  background:#fffbeb;padding:10px;border-radius:12px;border:1px solid #fcd34d;
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end;
+  margin-top:12px;background:#fffbeb;padding:12px;border-radius:12px;border:1px solid #fcd34d;
 }
-.night-box input{width:95px;padding:8px;border:1.5px solid #f59e0b;border-radius:8px;font-size:15px;font-weight:800;text-align:center}
+.night-box input{
+  width:100%;padding:9px;border:1.5px solid #f59e0b;border-radius:8px;
+  font-size:16px;font-weight:800;text-align:center;background:#fff;
+}
 
 @media print{
   body{background:#fff;padding:0}
@@ -135,11 +138,17 @@ th{background:#f0fdf4;color:#064e3b;font-size:12px}
         </div>
       </div>
 
-      <!-- Night Closing Stock Note -->
+      <!-- 2-Way Night Closing / Sold Birds Calculator -->
       <div class="night-box">
-        <strong style="font-size:13px;color:#92400e;">🌙 రాత్రి మిగిలిన కోళ్లు (Night Closing Count):</strong>
-        <input id="nightBirds" type="number" min="0" placeholder="సంఖ్య">
-        <span style="font-size:12px;color:#78350f;font-weight:700;" id="soldBirdsCalc"></span>
+        <div>
+          <label for="nightBirds" style="display:block;font-size:12px;color:#92400e;font-weight:800;margin-bottom:4px;">🌙 రాత్రి మిగిలిన కోళ్లు (Night Left):</label>
+          <input id="nightBirds" type="number" min="0" placeholder="ఉదా: 20">
+        </div>
+        <div>
+          <label for="soldBirdsInput" style="display:block;font-size:12px;color:#065f46;font-weight:800;margin-bottom:4px;">🛒 ఈరోజు అమ్మిన కోళ్లు (Sold):</label>
+          <input id="soldBirdsInput" type="number" min="0" placeholder="ఉదా: 30" style="border-color:#059669;">
+        </div>
+        <div style="grid-column:1/-1;font-size:12px;color:#78350f;font-weight:700;" id="soldBirdsCalc"></div>
       </div>
     </div>
 
@@ -230,19 +239,88 @@ function fmt(n) {
   return '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
 }
 
-function updateNightCalc() {
-  const val = document.getElementById('nightBirds').value;
-  const out = document.getElementById('soldBirdsCalc');
+const nightInput = document.getElementById('nightBirds');
+const soldInput = document.getElementById('soldBirdsInput');
+const calcNote = document.getElementById('soldBirdsCalc');
+
+function saveStockValues(nightVal, soldVal) {
   const d = dateInput.value;
-  if (val !== '') {
-    localStorage.setItem('ach_night_birds_' + d, val);
-    const sold = currentBirdsIn - Number(val);
-    out.textContent = currentBirdsIn > 0 ? `(ఈరోజు సేల్ అయిన బర్డ్స్: ${sold})` : '';
+  if (nightVal !== '') localStorage.setItem('ach_night_birds_' + d, nightVal);
+  else localStorage.removeItem('ach_night_birds_' + d);
+
+  if (soldVal !== '') localStorage.setItem('ach_sold_birds_' + d, soldVal);
+  else localStorage.removeItem('ach_sold_birds_' + d);
+}
+
+// రాత్రి మిగిలిన కోళ్లు కొడితే -> అమ్మిన కోళ్లు ఆటోమేటిక్ గా వస్తాయి
+nightInput.addEventListener('input', () => {
+  const nightVal = nightInput.value;
+  if (nightVal === '') {
+    soldInput.value = '';
+    calcNote.textContent = '';
+    saveStockValues('', '');
+    return;
+  }
+  const night = Number(nightVal);
+  if (currentBirdsIn > 0) {
+    const sold = currentBirdsIn - night;
+    soldInput.value = sold;
+    calcNote.textContent = `మొత్తం వచ్చినవి: ${currentBirdsIn} − రాత్రి మిగిలినవి: ${night} = అమ్మినవి: ${sold}`;
+    saveStockValues(nightVal, String(sold));
   } else {
-    out.textContent = '';
+    calcNote.textContent = 'సప్లయర్ బర్డ్స్ ఎంట్రీ వేస్తే ఆటోమేటిక్ లెక్క వస్తుంది.';
+    saveStockValues(nightVal, soldInput.value);
+  }
+});
+
+// అమ్మిన కోళ్లు కొడితే -> రాత్రి మిగిలిన కోళ్లు ఆటోమేటిక్ గా వస్తాయి
+soldInput.addEventListener('input', () => {
+  const soldVal = soldInput.value;
+  if (soldVal === '') {
+    nightInput.value = '';
+    calcNote.textContent = '';
+    saveStockValues('', '');
+    return;
+  }
+  const sold = Number(soldVal);
+  if (currentBirdsIn > 0) {
+    const night = currentBirdsIn - sold;
+    nightInput.value = night;
+    calcNote.textContent = `మొత్తం వచ్చినవి: ${currentBirdsIn} − అమ్మినవి: ${sold} = రాత్రి మిగిలినవి: ${night}`;
+    saveStockValues(String(night), soldVal);
+  } else {
+    calcNote.textContent = 'సప్లయర్ బర్డ్స్ ఎంట్రీ వేస్తే ఆటోమేటిక్ లెక్క వస్తుంది.';
+    saveStockValues(nightInput.value, soldVal);
+  }
+});
+
+function updateNightCalc() {
+  const d = dateInput.value;
+  const savedNight = localStorage.getItem('ach_night_birds_' + d);
+  const savedSold = localStorage.getItem('ach_sold_birds_' + d);
+
+  if (savedNight !== null) {
+    nightInput.value = savedNight;
+    if (currentBirdsIn > 0) {
+      const sold = currentBirdsIn - Number(savedNight);
+      soldInput.value = sold;
+      calcNote.textContent = `మొత్తం వచ్చినవి: ${currentBirdsIn} − రాత్రి మిగిలినవి: ${savedNight} = అమ్మినవి: ${sold}`;
+    } else if (savedSold !== null) {
+      soldInput.value = savedSold;
+    }
+  } else if (savedSold !== null) {
+    soldInput.value = savedSold;
+    if (currentBirdsIn > 0) {
+      const night = currentBirdsIn - Number(savedSold);
+      nightInput.value = night;
+      calcNote.textContent = `మొత్తం వచ్చినవి: ${currentBirdsIn} − అమ్మినవి: ${savedSold} = రాత్రి మిగిలినవి: ${night}`;
+    }
+  } else {
+    nightInput.value = '';
+    soldInput.value = '';
+    calcNote.textContent = '';
   }
 }
-document.getElementById('nightBirds').addEventListener('input', updateNightCalc);
 
 async function checkAuth() {
   const { data: { session } } = await supabase.auth.getSession();
@@ -269,13 +347,10 @@ dateInput.addEventListener('change', loadDailyReport);
 
 async function loadDailyReport() {
   const selectedDate = dateInput.value;
-  const savedNight = localStorage.getItem('ach_night_birds_' + selectedDate);
-  document.getElementById('nightBirds').value = savedNight !== null ? savedNight : '';
 
   const startIso = selectedDate + 'T00:00:00+05:30';
   const endIso = selectedDate + 'T23:59:59+05:30';
 
-  // Fetch Orders, Supplier Ledger, Credit Ledger, and Supplier Names in parallel
   const [ordersRes, supLedgerRes, credLedgerRes, supNamesRes] = await Promise.all([
     supabase.from('customer_orders').select('*').eq('shop_id', SHOP_ID).gte('created_at', startIso).lte('created_at', endIso).order('created_at', { ascending: false }),
     supabase.from('supplier_ledger').select('*').eq('shop_id', SHOP_ID).eq('entry_date', selectedDate),
@@ -297,7 +372,7 @@ async function loadDailyReport() {
     else cashUpi += amt;
   });
 
-  // 2. Supplier Summary (Birds, KG, Cost, Paid)
+  // 2. Supplier Summary
   const supEntries = supLedgerRes.data || [];
   let birdsIn = 0, weightIn = 0, supCost = 0, supPaid = 0;
   const supPurchases = [];
@@ -307,7 +382,6 @@ async function loadDailyReport() {
     } else {
       supCost += Number(e.amount || 0);
       weightIn += Number(e.quantity || 0);
-      // Extract birds count from note like "50 Birds"
       const m = (e.note || '').match(/(\d+)\s*Birds/i);
       if (m) birdsIn += Number(m[1]);
       supPurchases.push(e);
