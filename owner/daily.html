@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#064e3b">
-<title>ACH — రోజువారీ బిజినెస్ రిపోర్ట్ (Daily Summary)</title>
+<title>ACH — రోజువారీ బిజినెస్ రిపోర్ట్ (Smart Daily Summary)</title>
 <style>
 *{box-sizing:border-box}
 :root{--green:#065f46;--dark:#064e3b;--gold:#f59e0b;--border:#dbe7e0;--text:#172b24;--muted:#52645a}
@@ -35,8 +35,8 @@ header{
   color:#fff;font-weight:800;font-size:13px;cursor:pointer;
 }
 .btn-gold{background:#f59e0b;color:#172b24}
+.btn-sm{padding:6px 9px;border:0;border-radius:8px;color:#fff;font-size:11px;font-weight:800;cursor:pointer}
 
-/* Summary Grid Cards */
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
 .stat{
   background:#f8faf9;border:1.5px solid #e2e8f0;border-radius:14px;
@@ -46,36 +46,57 @@ header{
 .stat.blue{background:#f0f9ff;border-color:#7dd3fc}
 .stat.amber{background:#fffbeb;border-color:#fcd34d}
 .stat.red{background:#fef2f2;border-color:#fecaca}
-.stat-label{font-size:12px;color:#475569;font-weight:700}
-.stat-val{font-size:21px;font-weight:900;margin-top:4px;color:#064e3b}
+.stat-label{font-size:11px;color:#475569;font-weight:700}
+.stat-val{font-size:20px;font-weight:900;margin-top:4px;color:#064e3b}
 .stat.red .stat-val{color:#b91c1c}
 .stat.blue .stat-val{color:#075985}
 .stat.amber .stat-val{color:#92400e}
 
-table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}
-th,td{padding:9px 7px;border-bottom:1px solid #e5e7eb;text-align:left}
-th{background:#f0fdf4;color:#064e3b;font-size:12px}
+.stock-box{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:8px;
+  margin-top:12px;background:#fffbeb;padding:12px;border-radius:12px;border:1px solid #fcd34d;
+}
+.stock-box label{display:block;font-size:11px;font-weight:800;color:#78350f;margin-bottom:4px}
+.stock-box input{
+  width:100%;padding:8px;border:1.5px solid #f59e0b;border-radius:8px;
+  font-size:15px;font-weight:800;text-align:center;background:#fff;
+}
+.stock-note{
+  grid-column:1/-1;font-size:12px;color:#065f46;font-weight:800;
+  background:#ecfdf5;padding:7px 10px;border-radius:8px;text-align:center;
+}
+
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:12px}
+th,td{padding:8px 6px;border-bottom:1px solid #e5e7eb;text-align:left;vertical-align:middle}
+th{background:#f0fdf4;color:#064e3b;font-size:11px}
 .empty{text-align:center;color:#64748b;padding:14px;font-size:13px}
-.badge{display:inline-block;padding:3px 8px;border-radius:10px;font-size:11px;font-weight:800;background:#dcfce7;color:#166534}
+.badge{display:inline-block;padding:3px 7px;border-radius:10px;font-size:10px;font-weight:800;background:#dcfce7;color:#166534}
 .badge.upi{background:#e0f2fe;color:#075985}
 .badge.credit{background:#fef3c7;color:#92400e}
 
-.night-box{
-  display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end;
-  margin-top:12px;background:#fffbeb;padding:12px;border-radius:12px;border:1px solid #fcd34d;
+.modal{
+  display:none;position:fixed;inset:0;z-index:9999;
+  background:rgba(15,23,42,.7);padding:16px;align-items:center;justify-content:center;
 }
-.night-box input{
-  width:100%;padding:9px;border:1.5px solid #f59e0b;border-radius:8px;
-  font-size:16px;font-weight:800;text-align:center;background:#fff;
+.modal-box{
+  background:#fff;width:100%;max-width:420px;border-radius:18px;
+  padding:18px;border:2px solid #059669;max-height:92vh;overflow-y:auto;
+}
+.modal-box label{display:block;font-size:12px;font-weight:800;color:#374151;margin:10px 0 4px}
+.modal-box input,.modal-box select{
+  width:100%;padding:10px;border:1.5px solid var(--border);border-radius:10px;font-size:14px;
 }
 
 @media print{
   body{background:#fff;padding:0}
-  .nav-btn,.date-bar button{display:none}
+  .nav-btn,.date-bar button,.btn-sm{display:none}
   .card{box-shadow:none;border:1px solid #ccc}
 }
 @media(min-width:650px){
   .grid{grid-template-columns:repeat(4,1fr)}
+}
+@media(max-width:480px){
+  .stock-box{grid-template-columns:1fr 1fr}
 }
 </style>
 </head>
@@ -85,7 +106,7 @@ th{background:#f0fdf4;color:#064e3b;font-size:12px}
   <div class="nav">
     <div>
       <div class="brand">📊 ACH • రోజువారీ బిజినెస్ రిపోర్ట్</div>
-      <div class="sub">Day of Shop Summary • Orders, Stock & Sales</div>
+      <div class="sub">Smart Carry-Forward Stock & Direct Edit</div>
     </div>
     <div style="display:flex;gap:6px;">
       <a href="/owner/khata.html" class="nav-btn">📒 ఖాతాబుక్</a>
@@ -107,7 +128,6 @@ th{background:#f0fdf4;color:#064e3b;font-size:12px}
 
   <!-- Main Daily App -->
   <div id="app" style="display:none;">
-    <!-- Date Picker -->
     <div class="card">
       <div class="date-bar">
         <strong style="font-size:14px;color:#064e3b;">📅 తేదీ ఎంచుకోండి:</strong>
@@ -116,39 +136,43 @@ th{background:#f0fdf4;color:#064e3b;font-size:12px}
       </div>
     </div>
 
-    <!-- 1. Stock (Birds & Weight) Summary -->
+    <!-- 1. Stock Summary with Morning Carry-Forward -->
     <div class="card">
-      <h3 style="margin:0 0 6px;color:#064e3b;font-size:15px;">🐓 ఈరోజు కోళ్ల స్టాక్ (Birds & Weight)</h3>
+      <h3 style="margin:0 0 6px;color:#064e3b;font-size:15px;">🐓 ఈరోజు కోళ్ల స్టాక్ (Morning Opening + Suppliers)</h3>
       <div class="grid">
         <div class="stat blue">
-          <div class="stat-label">వచ్చిన బర్డ్స్ (Suppliers)</div>
+          <div class="stat-label">సప్లయర్ బర్డ్స్</div>
           <div class="stat-val" id="birdsIn">0</div>
         </div>
         <div class="stat blue">
+          <div class="stat-label">మొత్తం స్టాక్ (బర్డ్స్)</div>
+          <div class="stat-val" id="totalBirdsStat">0</div>
+        </div>
+        <div class="stat green">
           <div class="stat-label">వచ్చిన బరువు (KG)</div>
           <div class="stat-val" id="weightIn">0 KG</div>
         </div>
-        <div class="stat green">
-          <div class="stat-label">సేల్ అయిన బరువు (Orders)</div>
-          <div class="stat-val" id="weightSold">0 KG</div>
-        </div>
         <div class="stat amber">
-          <div class="stat-label">సుమారు మిగిలినవి (Est.)</div>
-          <div class="stat-val" id="weightLeft">0 KG</div>
+          <div class="stat-label">సేల్ బరువు (Orders)</div>
+          <div class="stat-val" id="weightSold">0 KG</div>
         </div>
       </div>
 
-      <!-- 2-Way Night Closing / Sold Birds Calculator -->
-      <div class="night-box">
+      <!-- 3-Way Smart Stock Box (Opening, Night Left, Sold) -->
+      <div class="stock-box">
         <div>
-          <label for="nightBirds" style="display:block;font-size:12px;color:#92400e;font-weight:800;margin-bottom:4px;">🌙 రాత్రి మిగిలిన కోళ్లు (Night Left):</label>
-          <input id="nightBirds" type="number" min="0" placeholder="ఉదా: 20">
+          <label for="openingBirds">🌅 నిన్నటి నుండి (Opening):</label>
+          <input id="openingBirds" type="number" min="0" placeholder="0">
         </div>
         <div>
-          <label for="soldBirdsInput" style="display:block;font-size:12px;color:#065f46;font-weight:800;margin-bottom:4px;">🛒 ఈరోజు అమ్మిన కోళ్లు (Sold):</label>
-          <input id="soldBirdsInput" type="number" min="0" placeholder="ఉదా: 30" style="border-color:#059669;">
+          <label for="nightBirds">🌙 రాత్రి మిగిలినవి (Night):</label>
+          <input id="nightBirds" type="number" min="0" placeholder="0">
         </div>
-        <div style="grid-column:1/-1;font-size:12px;color:#78350f;font-weight:700;" id="soldBirdsCalc"></div>
+        <div>
+          <label for="soldBirdsInput">🛒 అమ్మిన కోళ్లు (Sold):</label>
+          <input id="soldBirdsInput" type="number" min="0" placeholder="0" style="border-color:#059669;">
+        </div>
+        <div class="stock-note" id="soldBirdsCalc">ఈ లెక్క నిన్నటి మిగిలిన కోళ్లను ఆటోమేటిక్‌గా కలుపుకుంటుంది.</div>
       </div>
     </div>
 
@@ -165,7 +189,7 @@ th{background:#f0fdf4;color:#064e3b;font-size:12px}
           <div class="stat-val" id="cashUpiAmt">₹0</div>
         </div>
         <div class="stat amber">
-          <div class="stat-label">📝 ఉద్దెర (Credit Given)</div>
+          <div class="stat-label">📝 ఉద్దెర (Credit)</div>
           <div class="stat-val" id="creditAmt">₹0</div>
         </div>
         <div class="stat red">
@@ -179,7 +203,7 @@ th{background:#f0fdf4;color:#064e3b;font-size:12px}
       </div>
     </div>
 
-    <!-- 3. Today's Customer Orders Table -->
+    <!-- 3. Orders Table with Edit Button -->
     <div class="card">
       <h3 style="margin:0 0 4px;color:#064e3b;font-size:15px;">🛒 ఈరోజు వచ్చిన ఆర్డర్లు (<span id="orderCount">0</span>)</h3>
       <div style="overflow-x:auto;">
@@ -190,34 +214,88 @@ th{background:#f0fdf4;color:#064e3b;font-size:12px}
               <th>KG</th>
               <th>పేమెంట్</th>
               <th>మొత్తం</th>
+              <th>Edit</th>
             </tr>
           </thead>
           <tbody id="ordersBody">
-            <tr><td colspan="4" class="empty">లోడ్ అవుతోంది...</td></tr>
+            <tr><td colspan="5" class="empty">లోడ్ అవుతోంది...</td></tr>
           </tbody>
         </table>
       </div>
     </div>
 
-    <!-- 4. Today's Supplier Purchases Table -->
+    <!-- 4. Supplier Entries Table with Edit Button -->
     <div class="card">
-      <h3 style="margin:0 0 4px;color:#064e3b;font-size:15px;">🚚 ఈరోజు సప్లయర్ నుండి వచ్చిన మెటీరియల్</h3>
+      <h3 style="margin:0 0 4px;color:#064e3b;font-size:15px;">🚚 సప్లయర్ మెటీరియల్ ఎంట్రీలు</h3>
       <div style="overflow-x:auto;">
         <table>
           <thead>
             <tr>
               <th>సప్లయర్</th>
-              <th>వివరాలు (Birds / Note)</th>
+              <th>బర్డ్స్ / నోట్</th>
               <th>KG</th>
               <th>బిల్లు</th>
+              <th>Edit</th>
             </tr>
           </thead>
           <tbody id="suppliersBody">
-            <tr><td colspan="4" class="empty">లోడ్ అవుతోంది...</td></tr>
+            <tr><td colspan="5" class="empty">లోడ్ అవుతోంది...</td></tr>
           </tbody>
         </table>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- Edit Order Modal -->
+<div class="modal" id="editOrderModal">
+  <div class="modal-box">
+    <h3 style="margin:0 0 8px;color:#064e3b;">✏️ ఆర్డర్ మార్చండి (Edit Order)</h3>
+    <label>కస్టమర్ పేరు</label>
+    <input id="eoName" type="text">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div>
+        <label>బరువు (KG)</label>
+        <input id="eoQty" type="number" step="0.01">
+      </div>
+      <div>
+        <label>మొత్తం అమౌంట్ (₹)</label>
+        <input id="eoAmt" type="number" step="0.01">
+      </div>
+    </div>
+    <label>పేమెంట్ విధానం</label>
+    <select id="eoPay">
+      <option value="Cash">Cash</option>
+      <option value="UPI">UPI</option>
+      <option value="Credit">Credit (ఉద్దెర)</option>
+    </select>
+    <button type="button" class="btn btn-gold" style="width:100%;margin-top:14px;" id="saveOrderEditBtn">💾 మార్పులు సేవ్ చేయండి</button>
+    <button type="button" class="btn" style="width:100%;margin-top:8px;background:#64748b;" onclick="closeModal('editOrderModal')">Cancel</button>
+  </div>
+</div>
+
+<!-- Edit Supplier Entry Modal -->
+<div class="modal" id="editSupModal">
+  <div class="modal-box">
+    <h3 style="margin:0 0 8px;color:#064e3b;">✏️ సప్లయర్ ఎంట్రీ మార్చండి</h3>
+    <label>🐓 ఎన్ని బర్డ్స్ (Birds Count)</label>
+    <input id="esBirds" type="number" step="1" placeholder="ఉదా: 100">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div>
+        <label>బరువు (KG)</label>
+        <input id="esQty" type="number" step="0.01">
+      </div>
+      <div>
+        <label>రేటు (₹/KG)</label>
+        <input id="esRate" type="number" step="0.01">
+      </div>
+    </div>
+    <label>మొత్తం బిల్లు (₹)</label>
+    <input id="esAmt" type="number" step="0.01">
+    <label>నోట్ (Optional)</label>
+    <input id="esNote" type="text">
+    <button type="button" class="btn btn-gold" style="width:100%;margin-top:14px;" id="saveSupEditBtn">💾 మార్పులు సేవ్ చేయండి</button>
+    <button type="button" class="btn" style="width:100%;margin-top:8px;background:#64748b;" onclick="closeModal('editSupModal')">Cancel</button>
   </div>
 </div>
 
@@ -234,92 +312,87 @@ const dateInput = document.getElementById('reportDate');
 dateInput.value = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
 
 let currentBirdsIn = 0;
+let loadedOrders = [];
+let loadedSupPurchases = [];
+let editingOrderId = null;
+let editingSupId = null;
+
+window.closeModal = (id) => { document.getElementById(id).style.display = 'none'; };
 
 function fmt(n) {
   return '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
 }
 
+function getPrevDate(dateStr) {
+  const d = new Date(dateStr + 'T12:00:00');
+  d.setDate(d.getDate() - 1);
+  return d.toISOString().slice(0, 10);
+}
+
+const openingInput = document.getElementById('openingBirds');
 const nightInput = document.getElementById('nightBirds');
 const soldInput = document.getElementById('soldBirdsInput');
 const calcNote = document.getElementById('soldBirdsCalc');
 
-function saveStockValues(nightVal, soldVal) {
+function saveStockState() {
   const d = dateInput.value;
-  if (nightVal !== '') localStorage.setItem('ach_night_birds_' + d, nightVal);
+  if (openingInput.value !== '') localStorage.setItem('ach_opening_birds_' + d, openingInput.value);
+  else localStorage.removeItem('ach_opening_birds_' + d);
+
+  if (nightInput.value !== '') localStorage.setItem('ach_night_birds_' + d, nightInput.value);
   else localStorage.removeItem('ach_night_birds_' + d);
 
-  if (soldVal !== '') localStorage.setItem('ach_sold_birds_' + d, soldVal);
+  if (soldInput.value !== '') localStorage.setItem('ach_sold_birds_' + d, soldInput.value);
   else localStorage.removeItem('ach_sold_birds_' + d);
 }
 
-// రాత్రి మిగిలిన కోళ్లు కొడితే -> అమ్మిన కోళ్లు ఆటోమేటిక్ గా వస్తాయి
-nightInput.addEventListener('input', () => {
-  const nightVal = nightInput.value;
-  if (nightVal === '') {
-    soldInput.value = '';
-    calcNote.textContent = '';
-    saveStockValues('', '');
-    return;
-  }
-  const night = Number(nightVal);
-  if (currentBirdsIn > 0) {
-    const sold = currentBirdsIn - night;
-    soldInput.value = sold;
-    calcNote.textContent = `మొత్తం వచ్చినవి: ${currentBirdsIn} − రాత్రి మిగిలినవి: ${night} = అమ్మినవి: ${sold}`;
-    saveStockValues(nightVal, String(sold));
-  } else {
-    calcNote.textContent = 'సప్లయర్ బర్డ్స్ ఎంట్రీ వేస్తే ఆటోమేటిక్ లెక్క వస్తుంది.';
-    saveStockValues(nightVal, soldInput.value);
-  }
-});
+function recalcFrom(source) {
+  const opening = Number(openingInput.value) || 0;
+  const totalAvailable = opening + currentBirdsIn;
+  document.getElementById('totalBirdsStat').textContent = totalAvailable;
 
-// అమ్మిన కోళ్లు కొడితే -> రాత్రి మిగిలిన కోళ్లు ఆటోమేటిక్ గా వస్తాయి
-soldInput.addEventListener('input', () => {
-  const soldVal = soldInput.value;
-  if (soldVal === '') {
-    nightInput.value = '';
-    calcNote.textContent = '';
-    saveStockValues('', '');
-    return;
+  if (source === 'night' && nightInput.value !== '') {
+    const night = Number(nightInput.value);
+    soldInput.value = totalAvailable - night;
+  } else if (source === 'sold' && soldInput.value !== '') {
+    const sold = Number(soldInput.value);
+    nightInput.value = totalAvailable - sold;
+  } else if (source === 'opening') {
+    if (nightInput.value !== '') soldInput.value = totalAvailable - Number(nightInput.value);
+    else if (soldInput.value !== '') nightInput.value = totalAvailable - Number(soldInput.value);
   }
-  const sold = Number(soldVal);
-  if (currentBirdsIn > 0) {
-    const night = currentBirdsIn - sold;
-    nightInput.value = night;
-    calcNote.textContent = `మొత్తం వచ్చినవి: ${currentBirdsIn} − అమ్మినవి: ${sold} = రాత్రి మిగిలినవి: ${night}`;
-    saveStockValues(String(night), soldVal);
-  } else {
-    calcNote.textContent = 'సప్లయర్ బర్డ్స్ ఎంట్రీ వేస్తే ఆటోమేటిక్ లెక్క వస్తుంది.';
-    saveStockValues(nightInput.value, soldVal);
-  }
-});
 
-function updateNightCalc() {
+  saveStockState();
+  const nText = nightInput.value === '' ? '?' : nightInput.value;
+  const sText = soldInput.value === '' ? '?' : soldInput.value;
+  calcNote.textContent = `నిన్నటివి (${opening}) + సప్లయర్ (${currentBirdsIn}) = మొత్తం (${totalAvailable}) | రాత్రి మిగిలినవి: ${nText} | అమ్మినవి: ${sText}`;
+}
+
+openingInput.addEventListener('input', () => recalcFrom('opening'));
+nightInput.addEventListener('input', () => recalcFrom('night'));
+soldInput.addEventListener('input', () => recalcFrom('sold'));
+
+function loadStockState() {
   const d = dateInput.value;
+  const prevD = getPrevDate(d);
+
+  // Automatic Carry-Forward: yesterday's night closing -> today's morning opening!
+  const savedOpening = localStorage.getItem('ach_opening_birds_' + d);
+  const prevNight = localStorage.getItem('ach_night_birds_' + prevD);
+
+  if (savedOpening !== null) openingInput.value = savedOpening;
+  else if (prevNight !== null) openingInput.value = prevNight;
+  else openingInput.value = '';
+
   const savedNight = localStorage.getItem('ach_night_birds_' + d);
   const savedSold = localStorage.getItem('ach_sold_birds_' + d);
 
-  if (savedNight !== null) {
-    nightInput.value = savedNight;
-    if (currentBirdsIn > 0) {
-      const sold = currentBirdsIn - Number(savedNight);
-      soldInput.value = sold;
-      calcNote.textContent = `మొత్తం వచ్చినవి: ${currentBirdsIn} − రాత్రి మిగిలినవి: ${savedNight} = అమ్మినవి: ${sold}`;
-    } else if (savedSold !== null) {
-      soldInput.value = savedSold;
-    }
-  } else if (savedSold !== null) {
-    soldInput.value = savedSold;
-    if (currentBirdsIn > 0) {
-      const night = currentBirdsIn - Number(savedSold);
-      nightInput.value = night;
-      calcNote.textContent = `మొత్తం వచ్చినవి: ${currentBirdsIn} − అమ్మినవి: ${savedSold} = రాత్రి మిగిలినవి: ${night}`;
-    }
-  } else {
-    nightInput.value = '';
-    soldInput.value = '';
-    calcNote.textContent = '';
-  }
+  nightInput.value = savedNight !== null ? savedNight : '';
+  soldInput.value = savedSold !== null ? savedSold : '';
+
+  if (savedNight !== null) recalcFrom('night');
+  else if (savedSold !== null) recalcFrom('sold');
+  else recalcFrom('opening');
 }
 
 async function checkAuth() {
@@ -347,7 +420,6 @@ dateInput.addEventListener('change', loadDailyReport);
 
 async function loadDailyReport() {
   const selectedDate = dateInput.value;
-
   const startIso = selectedDate + 'T00:00:00+05:30';
   const endIso = selectedDate + 'T23:59:59+05:30';
 
@@ -361,10 +433,9 @@ async function loadDailyReport() {
   const supMap = {};
   (supNamesRes.data || []).forEach(s => { supMap[s.id] = s.name; });
 
-  // 1. Orders Summary
-  const orders = ordersRes.data || [];
+  loadedOrders = ordersRes.data || [];
   let orderAmt = 0, cashUpi = 0, orderCredit = 0, soldKg = 0;
-  orders.forEach(o => {
+  loadedOrders.forEach(o => {
     const amt = Number(o.total_amount || 0);
     orderAmt += amt;
     soldKg += Number(o.quantity || 0);
@@ -372,10 +443,9 @@ async function loadDailyReport() {
     else cashUpi += amt;
   });
 
-  // 2. Supplier Summary
   const supEntries = supLedgerRes.data || [];
   let birdsIn = 0, weightIn = 0, supCost = 0, supPaid = 0;
-  const supPurchases = [];
+  loadedSupPurchases = [];
   supEntries.forEach(e => {
     if (e.entry_type === 'payment') {
       supPaid += Number(e.amount || 0);
@@ -384,68 +454,142 @@ async function loadDailyReport() {
       weightIn += Number(e.quantity || 0);
       const m = (e.note || '').match(/(\d+)\s*Birds/i);
       if (m) birdsIn += Number(m[1]);
-      supPurchases.push(e);
+      loadedSupPurchases.push(e);
     }
   });
   currentBirdsIn = birdsIn;
 
-  // 3. Credit Ledger Summary
   let khataCredit = 0, custPaid = 0;
   (credLedgerRes.data || []).forEach(e => {
     if (e.entry_type === 'payment') custPaid += Number(e.amount || 0);
     else khataCredit += Number(e.amount || 0);
   });
 
-  // Update UI Stats
   document.getElementById('birdsIn').textContent = birdsIn;
   document.getElementById('weightIn').textContent = weightIn.toFixed(1) + ' KG';
   document.getElementById('weightSold').textContent = soldKg.toFixed(1) + ' KG';
-  document.getElementById('weightLeft').textContent = (weightIn - soldKg).toFixed(1) + ' KG';
-
   document.getElementById('totalOrderAmt').textContent = fmt(orderAmt);
   document.getElementById('cashUpiAmt').textContent = fmt(cashUpi);
   document.getElementById('creditAmt').textContent = fmt(orderCredit + khataCredit);
   document.getElementById('supplierAmt').textContent = fmt(supCost);
   document.getElementById('custPaidToday').textContent = `✅ కస్టమర్ల నుండి జమ: ${fmt(custPaid)}`;
   document.getElementById('supPaidToday').textContent = `💸 సప్లయర్లకు ఇచ్చినవి: ${fmt(supPaid)}`;
-  document.getElementById('orderCount').textContent = orders.length;
+  document.getElementById('orderCount').textContent = loadedOrders.length;
 
-  updateNightCalc();
+  loadStockState();
 
-  // Render Orders Table
+  // Orders Table
   const ordersBody = document.getElementById('ordersBody');
-  if (orders.length === 0) {
-    ordersBody.innerHTML = `<tr><td colspan="4" class="empty">ఈ రోజు ఆన్‌లైన్ ఆర్డర్లు ఏవీ లేవు.</td></tr>`;
+  if (loadedOrders.length === 0) {
+    ordersBody.innerHTML = `<tr><td colspan="5" class="empty">ఈ రోజు ఆన్‌లైన్ ఆర్డర్లు ఏవీ లేవు.</td></tr>`;
   } else {
-    ordersBody.innerHTML = orders.map(o => {
+    ordersBody.innerHTML = '';
+    loadedOrders.forEach(o => {
       const p = o.payment_method || 'Cash';
       const cls = p === 'UPI' ? 'upi' : (p === 'Credit' ? 'credit' : '');
-      return `
-        <tr>
-          <td><strong>${o.customer_name || '-'}</strong><br><span style="font-size:11px;color:#64748b;">${o.order_number}</span></td>
-          <td>${o.quantity} KG</td>
-          <td><span class="badge ${cls}">${p}</span></td>
-          <td><strong>${fmt(o.total_amount)}</strong></td>
-        </tr>
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><strong>${o.customer_name || '-'}</strong><br><span style="font-size:10px;color:#64748b;">${o.order_number}</span></td>
+        <td>${o.quantity} KG</td>
+        <td><span class="badge ${cls}">${p}</span></td>
+        <td><strong>${fmt(o.total_amount)}</strong></td>
+        <td><button type="button" class="btn-sm" style="background:#d97706;">✏️</button></td>
       `;
-    }).join('');
+      tr.querySelector('button').addEventListener('click', () => openEditOrder(o));
+      ordersBody.appendChild(tr);
+    });
   }
 
-  // Render Suppliers Table
+  // Supplier Table
   const suppliersBody = document.getElementById('suppliersBody');
-  if (supPurchases.length === 0) {
-    suppliersBody.innerHTML = `<tr><td colspan="4" class="empty">ఈ రోజు సప్లయర్ ఎంట్రీలు ఏవీ లేవు.</td></tr>`;
+  if (loadedSupPurchases.length === 0) {
+    suppliersBody.innerHTML = `<tr><td colspan="5" class="empty">ఈ రోజు సప్లయర్ ఎంట్రీలు ఏవీ లేవు.</td></tr>`;
   } else {
-    suppliersBody.innerHTML = supPurchases.map(e => `
-      <tr>
+    suppliersBody.innerHTML = '';
+    loadedSupPurchases.forEach(e => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
         <td><strong>${supMap[e.supplier_id] || 'Supplier'}</strong></td>
         <td>${e.note || '-'}</td>
         <td>${e.quantity || 0} KG</td>
         <td><strong>${fmt(e.amount)}</strong></td>
-      </tr>
-    `).join('');
+        <td><button type="button" class="btn-sm" style="background:#d97706;">✏️</button></td>
+      `;
+      tr.querySelector('button').addEventListener('click', () => openEditSup(e));
+      suppliersBody.appendChild(tr);
+    });
   }
 }
+
+// Edit Order Handlers
+function openEditOrder(o) {
+  editingOrderId = o.id;
+  document.getElementById('eoName').value = o.customer_name || '';
+  document.getElementById('eoQty').value = o.quantity || '';
+  document.getElementById('eoAmt').value = o.total_amount || '';
+  document.getElementById('eoPay').value = o.payment_method || 'Cash';
+  document.getElementById('editOrderModal').style.display = 'flex';
+}
+
+document.getElementById('saveOrderEditBtn').addEventListener('click', async () => {
+  if (!editingOrderId) return;
+  const payload = {
+    customer_name: document.getElementById('eoName').value.trim(),
+    quantity: Number(document.getElementById('eoQty').value) || 0,
+    total_amount: Number(document.getElementById('eoAmt').value) || 0,
+    payment_method: document.getElementById('eoPay').value
+  };
+  const { error } = await supabase.from('customer_orders').update(payload).eq('id', editingOrderId);
+  if (error) { alert('అప్‌డేట్ కాలేదు: ' + error.message); return; }
+  closeModal('editOrderModal');
+  loadDailyReport();
+});
+
+// Edit Supplier Entry Handlers
+function openEditSup(e) {
+  editingSupId = e.id;
+  let birdsVal = '';
+  let noteVal = e.note || '';
+  const m = noteVal.match(/^(\d+)\s*Birds(?:\s*•\s*)?/i);
+  if (m) {
+    birdsVal = m[1];
+    noteVal = noteVal.replace(m[0], '').trim();
+  }
+  document.getElementById('esBirds').value = birdsVal;
+  document.getElementById('esQty').value = e.quantity || '';
+  document.getElementById('esRate').value = e.rate || '';
+  document.getElementById('esAmt').value = e.amount || '';
+  document.getElementById('esNote').value = noteVal;
+  document.getElementById('editSupModal').style.display = 'flex';
+}
+
+document.getElementById('esQty').addEventListener('input', autoCalcSup);
+document.getElementById('esRate').addEventListener('input', autoCalcSup);
+function autoCalcSup() {
+  const q = Number(document.getElementById('esQty').value) || 0;
+  const r = Number(document.getElementById('esRate').value) || 0;
+  if (q > 0 && r > 0) document.getElementById('esAmt').value = (q * r).toFixed(2);
+}
+
+document.getElementById('saveSupEditBtn').addEventListener('click', async () => {
+  if (!editingSupId) return;
+  const birds = Number(document.getElementById('esBirds').value) || null;
+  const rawNote = document.getElementById('esNote').value.trim();
+  const noteParts = [];
+  if (birds) noteParts.push(`${birds} Birds`);
+  if (rawNote) noteParts.push(rawNote);
+
+  const payload = {
+    quantity: Number(document.getElementById('esQty').value) || null,
+    rate: Number(document.getElementById('esRate').value) || null,
+    amount: Number(document.getElementById('esAmt').value) || 0,
+    note: noteParts.join(' • ') || null
+  };
+  const { error } = await supabase.from('supplier_ledger').update(payload).eq('id', editingSupId);
+  if (error) { alert('అప్‌డేట్ కాలేదు: ' + error.message); return; }
+  closeModal('editSupModal');
+  loadDailyReport();
+});
 
 checkAuth();
 </script>
