@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#064e3b">
+<title>ACH — రోజువారీ బిజినెస్ రిపోర్ట్ (Daily Summary)</title>
+<style>
+*{box-sizing:border-box}
+:root{--green:#065f46;--dark:#064e3b;--gold:#f59e0b;--border:#dbe7e0;--text:#172b24;--muted:#52645a}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f7f5;color:var(--text);padding-bottom:40px}
+header{
+  background:linear-gradient(135deg,#042f2e,#064e3b);
+  color:#fff;padding:14px 16px;border-bottom:2px solid #d97706;
+}
+.nav{max-width:900px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.brand{font-size:17px;font-weight:800}
+.sub{font-size:11px;color:#a7f3d0}
+.nav-btn{
+  background:#f59e0b;color:#172b24;text-decoration:none;border:0;
+  padding:7px 12px;border-radius:10px;font-weight:800;font-size:12px;cursor:pointer;
+}
+.wrap{max-width:900px;margin:auto;padding:12px 14px}
+.card{
+  background:#fff;border-radius:16px;padding:16px;margin-top:12px;
+  box-shadow:0 4px 14px rgba(6,78,59,.07);border:1px solid var(--border);
+}
+.date-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.date-bar input{
+  flex:1;min-width:160px;padding:10px;border:1.5px solid var(--border);
+  border-radius:10px;font-size:15px;font-weight:800;color:#064e3b;
+}
+.btn{
+  padding:10px 14px;border:0;border-radius:10px;background:#065f46;
+  color:#fff;font-weight:800;font-size:13px;cursor:pointer;
+}
+.btn-gold{background:#f59e0b;color:#172b24}
+
+/* Summary Grid Cards */
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+.stat{
+  background:#f8faf9;border:1.5px solid #e2e8f0;border-radius:14px;
+  padding:12px 10px;text-align:center;
+}
+.stat.green{background:#ecfdf5;border-color:#6ee7b7}
+.stat.blue{background:#f0f9ff;border-color:#7dd3fc}
+.stat.amber{background:#fffbeb;border-color:#fcd34d}
+.stat.red{background:#fef2f2;border-color:#fecaca}
+.stat-label{font-size:12px;color:#475569;font-weight:700}
+.stat-val{font-size:21px;font-weight:900;margin-top:4px;color:#064e3b}
+.stat.red .stat-val{color:#b91c1c}
+.stat.blue .stat-val{color:#075985}
+.stat.amber .stat-val{color:#92400e}
+
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}
+th,td{padding:9px 7px;border-bottom:1px solid #e5e7eb;text-align:left}
+th{background:#f0fdf4;color:#064e3b;font-size:12px}
+.empty{text-align:center;color:#64748b;padding:14px;font-size:13px}
+.badge{display:inline-block;padding:3px 8px;border-radius:10px;font-size:11px;font-weight:800;background:#dcfce7;color:#166534}
+.badge.upi{background:#e0f2fe;color:#075985}
+.badge.credit{background:#fef3c7;color:#92400e}
+
+.night-box{
+  display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap;
+  background:#fffbeb;padding:10px;border-radius:12px;border:1px solid #fcd34d;
+}
+.night-box input{width:95px;padding:8px;border:1.5px solid #f59e0b;border-radius:8px;font-size:15px;font-weight:800;text-align:center}
+
+@media print{
+  body{background:#fff;padding:0}
+  .nav-btn,.date-bar button{display:none}
+  .card{box-shadow:none;border:1px solid #ccc}
+}
+@media(min-width:650px){
+  .grid{grid-template-columns:repeat(4,1fr)}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <div>
+      <div class="brand">📊 ACH • రోజువారీ బిజినెస్ రిపోర్ట్</div>
+      <div class="sub">Day of Shop Summary • Orders, Stock & Sales</div>
+    </div>
+    <div style="display:flex;gap:6px;">
+      <a href="/owner/khata.html" class="nav-btn">📒 ఖాతాబుక్</a>
+      <a href="/owner/index.html" class="nav-btn">⬅ Owner Home</a>
+      <button type="button" class="nav-btn" style="background:#fff;color:#064e3b;" onclick="window.print()">🖨️ Print</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- Login Box -->
+  <div id="loginBox" class="card" style="display:none;max-width:420px;margin:24px auto;">
+    <h2 style="margin:0 0 8px;color:#064e3b;">🔐 Owner Login</h2>
+    <input id="email" type="email" placeholder="Owner Email" style="width:100%;padding:11px;margin:6px 0;border:1.5px solid var(--border);border-radius:10px;">
+    <input id="password" type="password" placeholder="Password" style="width:100%;padding:11px;margin:6px 0;border:1.5px solid var(--border);border-radius:10px;">
+    <button type="button" class="btn" id="loginBtn" style="width:100%;margin-top:8px;">Login</button>
+    <p id="loginMsg" style="font-size:13px;color:#b91c1c;font-weight:700;"></p>
+  </div>
+
+  <!-- Main Daily App -->
+  <div id="app" style="display:none;">
+    <!-- Date Picker -->
+    <div class="card">
+      <div class="date-bar">
+        <strong style="font-size:14px;color:#064e3b;">📅 తేదీ ఎంచుకోండి:</strong>
+        <input id="reportDate" type="date">
+        <button type="button" class="btn btn-gold" id="loadBtn">🔄 లోడ్ చేయండి</button>
+      </div>
+    </div>
+
+    <!-- 1. Stock (Birds & Weight) Summary -->
+    <div class="card">
+      <h3 style="margin:0 0 6px;color:#064e3b;font-size:15px;">🐓 ఈరోజు కోళ్ల స్టాక్ (Birds & Weight)</h3>
+      <div class="grid">
+        <div class="stat blue">
+          <div class="stat-label">వచ్చిన బర్డ్స్ (Suppliers)</div>
+          <div class="stat-val" id="birdsIn">0</div>
+        </div>
+        <div class="stat blue">
+          <div class="stat-label">వచ్చిన బరువు (KG)</div>
+          <div class="stat-val" id="weightIn">0 KG</div>
+        </div>
+        <div class="stat green">
+          <div class="stat-label">సేల్ అయిన బరువు (Orders)</div>
+          <div class="stat-val" id="weightSold">0 KG</div>
+        </div>
+        <div class="stat amber">
+          <div class="stat-label">సుమారు మిగిలినవి (Est.)</div>
+          <div class="stat-val" id="weightLeft">0 KG</div>
+        </div>
+      </div>
+
+      <!-- Night Closing Stock Note -->
+      <div class="night-box">
+        <strong style="font-size:13px;color:#92400e;">🌙 రాత్రి మిగిలిన కోళ్లు (Night Closing Count):</strong>
+        <input id="nightBirds" type="number" min="0" placeholder="సంఖ్య">
+        <span style="font-size:12px;color:#78350f;font-weight:700;" id="soldBirdsCalc"></span>
+      </div>
+    </div>
+
+    <!-- 2. Money Summary -->
+    <div class="card">
+      <h3 style="margin:0 0 6px;color:#064e3b;font-size:15px;">💰 ఈరోజు డబ్బుల లెక్క (Day Business Total)</h3>
+      <div class="grid">
+        <div class="stat green">
+          <div class="stat-label">మొత్తం ఆర్డర్ల సేల్</div>
+          <div class="stat-val" id="totalOrderAmt">₹0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">💵 Cash + 📱 UPI</div>
+          <div class="stat-val" id="cashUpiAmt">₹0</div>
+        </div>
+        <div class="stat amber">
+          <div class="stat-label">📝 ఉద్దెర (Credit Given)</div>
+          <div class="stat-val" id="creditAmt">₹0</div>
+        </div>
+        <div class="stat red">
+          <div class="stat-label">🚚 సప్లయర్లకు ఖర్చు</div>
+          <div class="stat-val" id="supplierAmt">₹0</div>
+        </div>
+      </div>
+      <div style="margin-top:10px;padding:10px;border-radius:10px;background:#f0fdf4;border:1px solid #86efac;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:13px;font-weight:800;color:#064e3b;">
+        <span id="custPaidToday">✅ కస్టమర్ల నుండి జమ: ₹0</span>
+        <span id="supPaidToday">💸 సప్లయర్లకు ఇచ్చినవి: ₹0</span>
+      </div>
+    </div>
+
+    <!-- 3. Today's Customer Orders Table -->
+    <div class="card">
+      <h3 style="margin:0 0 4px;color:#064e3b;font-size:15px;">🛒 ఈరోజు వచ్చిన ఆర్డర్లు (<span id="orderCount">0</span>)</h3>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Order / కస్టమర్</th>
+              <th>KG</th>
+              <th>పేమెంట్</th>
+              <th>మొత్తం</th>
+            </tr>
+          </thead>
+          <tbody id="ordersBody">
+            <tr><td colspan="4" class="empty">లోడ్ అవుతోంది...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 4. Today's Supplier Purchases Table -->
+    <div class="card">
+      <h3 style="margin:0 0 4px;color:#064e3b;font-size:15px;">🚚 ఈరోజు సప్లయర్ నుండి వచ్చిన మెటీరియల్</h3>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>సప్లయర్</th>
+              <th>వివరాలు (Birds / Note)</th>
+              <th>KG</th>
+              <th>బిల్లు</th>
+            </tr>
+          </thead>
+          <tbody id="suppliersBody">
+            <tr><td colspan="4" class="empty">లోడ్ అవుతోంది...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const SUPABASE_URL = 'https://qgrsxemkkqjrtewxobqt.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_O3bV2fyqcnZMW9m5xcwtLQ_EhNkluJy';
+const SHOP_ID = '7cd7b962-67b5-4f40-a9a0-673fbe96cff8';
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const dateInput = document.getElementById('reportDate');
+dateInput.value = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+
+let currentBirdsIn = 0;
+
+function fmt(n) {
+  return '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+}
+
+function updateNightCalc() {
+  const val = document.getElementById('nightBirds').value;
+  const out = document.getElementById('soldBirdsCalc');
+  const d = dateInput.value;
+  if (val !== '') {
+    localStorage.setItem('ach_night_birds_' + d, val);
+    const sold = currentBirdsIn - Number(val);
+    out.textContent = currentBirdsIn > 0 ? `(ఈరోజు సేల్ అయిన బర్డ్స్: ${sold})` : '';
+  } else {
+    out.textContent = '';
+  }
+}
+document.getElementById('nightBirds').addEventListener('input', updateNightCalc);
+
+async function checkAuth() {
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) {
+    document.getElementById('loginBox').style.display = 'block';
+    document.getElementById('app').style.display = 'none';
+    return;
+  }
+  document.getElementById('loginBox').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  loadDailyReport();
+}
+
+document.getElementById('loginBtn').addEventListener('click', async () => {
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) { document.getElementById('loginMsg').textContent = error.message; return; }
+  checkAuth();
+});
+
+document.getElementById('loadBtn').addEventListener('click', loadDailyReport);
+dateInput.addEventListener('change', loadDailyReport);
+
+async function loadDailyReport() {
+  const selectedDate = dateInput.value;
+  const savedNight = localStorage.getItem('ach_night_birds_' + selectedDate);
+  document.getElementById('nightBirds').value = savedNight !== null ? savedNight : '';
+
+  const startIso = selectedDate + 'T00:00:00+05:30';
+  const endIso = selectedDate + 'T23:59:59+05:30';
+
+  // Fetch Orders, Supplier Ledger, Credit Ledger, and Supplier Names in parallel
+  const [ordersRes, supLedgerRes, credLedgerRes, supNamesRes] = await Promise.all([
+    supabase.from('customer_orders').select('*').eq('shop_id', SHOP_ID).gte('created_at', startIso).lte('created_at', endIso).order('created_at', { ascending: false }),
+    supabase.from('supplier_ledger').select('*').eq('shop_id', SHOP_ID).eq('entry_date', selectedDate),
+    supabase.from('credit_ledger').select('*').eq('shop_id', SHOP_ID).eq('entry_date', selectedDate),
+    supabase.from('suppliers').select('id, name').eq('shop_id', SHOP_ID)
+  ]);
+
+  const supMap = {};
+  (supNamesRes.data || []).forEach(s => { supMap[s.id] = s.name; });
+
+  // 1. Orders Summary
+  const orders = ordersRes.data || [];
+  let orderAmt = 0, cashUpi = 0, orderCredit = 0, soldKg = 0;
+  orders.forEach(o => {
+    const amt = Number(o.total_amount || 0);
+    orderAmt += amt;
+    soldKg += Number(o.quantity || 0);
+    if (o.payment_method === 'Credit') orderCredit += amt;
+    else cashUpi += amt;
+  });
+
+  // 2. Supplier Summary (Birds, KG, Cost, Paid)
+  const supEntries = supLedgerRes.data || [];
+  let birdsIn = 0, weightIn = 0, supCost = 0, supPaid = 0;
+  const supPurchases = [];
+  supEntries.forEach(e => {
+    if (e.entry_type === 'payment') {
+      supPaid += Number(e.amount || 0);
+    } else {
+      supCost += Number(e.amount || 0);
+      weightIn += Number(e.quantity || 0);
+      // Extract birds count from note like "50 Birds"
+      const m = (e.note || '').match(/(\d+)\s*Birds/i);
+      if (m) birdsIn += Number(m[1]);
+      supPurchases.push(e);
+    }
+  });
+  currentBirdsIn = birdsIn;
+
+  // 3. Credit Ledger Summary
+  let khataCredit = 0, custPaid = 0;
+  (credLedgerRes.data || []).forEach(e => {
+    if (e.entry_type === 'payment') custPaid += Number(e.amount || 0);
+    else khataCredit += Number(e.amount || 0);
+  });
+
+  // Update UI Stats
+  document.getElementById('birdsIn').textContent = birdsIn;
+  document.getElementById('weightIn').textContent = weightIn.toFixed(1) + ' KG';
+  document.getElementById('weightSold').textContent = soldKg.toFixed(1) + ' KG';
+  document.getElementById('weightLeft').textContent = (weightIn - soldKg).toFixed(1) + ' KG';
+
+  document.getElementById('totalOrderAmt').textContent = fmt(orderAmt);
+  document.getElementById('cashUpiAmt').textContent = fmt(cashUpi);
+  document.getElementById('creditAmt').textContent = fmt(orderCredit + khataCredit);
+  document.getElementById('supplierAmt').textContent = fmt(supCost);
+  document.getElementById('custPaidToday').textContent = `✅ కస్టమర్ల నుండి జమ: ${fmt(custPaid)}`;
+  document.getElementById('supPaidToday').textContent = `💸 సప్లయర్లకు ఇచ్చినవి: ${fmt(supPaid)}`;
+  document.getElementById('orderCount').textContent = orders.length;
+
+  updateNightCalc();
+
+  // Render Orders Table
+  const ordersBody = document.getElementById('ordersBody');
+  if (orders.length === 0) {
+    ordersBody.innerHTML = `<tr><td colspan="4" class="empty">ఈ రోజు ఆన్‌లైన్ ఆర్డర్లు ఏవీ లేవు.</td></tr>`;
+  } else {
+    ordersBody.innerHTML = orders.map(o => {
+      const p = o.payment_method || 'Cash';
+      const cls = p === 'UPI' ? 'upi' : (p === 'Credit' ? 'credit' : '');
+      return `
+        <tr>
+          <td><strong>${o.customer_name || '-'}</strong><br><span style="font-size:11px;color:#64748b;">${o.order_number}</span></td>
+          <td>${o.quantity} KG</td>
+          <td><span class="badge ${cls}">${p}</span></td>
+          <td><strong>${fmt(o.total_amount)}</strong></td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  // Render Suppliers Table
+  const suppliersBody = document.getElementById('suppliersBody');
+  if (supPurchases.length === 0) {
+    suppliersBody.innerHTML = `<tr><td colspan="4" class="empty">ఈ రోజు సప్లయర్ ఎంట్రీలు ఏవీ లేవు.</td></tr>`;
+  } else {
+    suppliersBody.innerHTML = supPurchases.map(e => `
+      <tr>
+        <td><strong>${supMap[e.supplier_id] || 'Supplier'}</strong></td>
+        <td>${e.note || '-'}</td>
+        <td>${e.quantity || 0} KG</td>
+        <td><strong>${fmt(e.amount)}</strong></td>
+      </tr>
+    `).join('');
+  }
+}
+
+checkAuth();
+</script>
+</body>
+</html>
