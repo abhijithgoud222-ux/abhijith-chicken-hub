@@ -54,7 +54,10 @@ input,select{
   background:#f8faf9;border:1.5px solid #dbe7e0;border-radius:14px;
   padding:12px;margin-top:10px;
 }
-.party-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.party-head{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;
+  cursor:pointer;
+}
 .party-name{font-size:16px;font-weight:900;color:#064e3b}
 .party-bal{font-size:17px;font-weight:900;color:#b91c1c}
 .party-bal.clear{color:#047857}
@@ -356,10 +359,10 @@ function renderList() {
     const div = document.createElement('div');
     div.className = 'party-card';
     div.innerHTML = `
-      <div class="party-head">
+      <div class="party-head" title="పాత ఎంట్రీలు చూడటానికి క్లిక్ చేయండి">
         <div>
           <div class="party-name">${p.name}</div>
-          <div style="font-size:12px;color:#52645a;">📞 ${p.phone || 'నంబర్ లేదు'}</div>
+          <div style="font-size:12px;color:#52645a;">📞 ${p.phone || 'నంబర్ లేదు'} • <span style="color:#075985;font-weight:700;">క్లిక్ చేసి హిస్టరీ చూడండి</span></div>
         </div>
         <div class="party-bal ${bal <= 0 ? 'clear' : ''}">${fmt(bal)}</div>
       </div>
@@ -373,6 +376,7 @@ function renderList() {
         ${p.phone ? `<a href="${waUrl}" target="_blank" class="btn-sm" style="background:#16a34a;text-decoration:none;">📲 WA</a>` : ''}
       </div>
     `;
+    div.querySelector('.party-head').addEventListener('click', () => openHistoryModal(p));
     div.querySelector('[data-act="due"]').addEventListener('click', () => openEntryModal(p, 'due', null));
     div.querySelector('[data-act="pay"]').addEventListener('click', () => openEntryModal(p, 'payment', null));
     div.querySelector('[data-act="history"]').addEventListener('click', () => openHistoryModal(p));
@@ -607,7 +611,6 @@ document.getElementById('saveEntryBtn').addEventListener('click', async () => {
   const finalNote = noteParts.join(' • ') || null;
 
   if (editingEntryId) {
-    // Update existing entry
     const updatePayload = isCust
       ? { entry_type: typeVal === 'payment' ? 'payment' : 'credit', quantity: qty, item_name: item, amount, note: finalNote, entry_date: entryDate }
       : { entry_type: typeVal === 'payment' ? 'payment' : 'purchase', quantity: qty, rate, amount, note: finalNote, entry_date: entryDate };
@@ -621,7 +624,6 @@ document.getElementById('saveEntryBtn').addEventListener('click', async () => {
     return;
   }
 
-  // Insert new entry
   const entriesToInsert = [];
   if (isCust) {
     entriesToInsert.push({
