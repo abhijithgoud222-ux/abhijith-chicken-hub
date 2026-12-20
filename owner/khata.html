@@ -130,6 +130,7 @@ input,select{
           <input id="newPhone" type="tel" maxlength="10" placeholder="10 digit number">
         </div>
       </div>
+      <button type="button" class="btn" id="pickContactBtn" style="background:#075985;margin-top:10px;">📱 ఫోన్ కాంటాక్ట్స్ నుండి సెలెక్ట్ చేయండి</button>
       <button type="button" class="btn btn-gold" id="addPartyBtn">➕ ఖాతా క్రియేట్ చేయండి</button>
     </div>
 
@@ -321,6 +322,29 @@ function renderList() {
 }
 
 document.getElementById('searchParty').addEventListener('input', renderList);
+
+// Pick from Phone Contacts (Android Chrome Support)
+document.getElementById('pickContactBtn').addEventListener('click', async () => {
+  if (!('contacts' in navigator && 'ContactsManager' in window)) {
+    alert('ఈ బ్రౌజర్‌లో డైరెక్ట్ కాంటాక్ట్ పికర్ సపోర్ట్ లేదు. దయచేసి పేరు, నంబర్ మామూలుగా టైప్ చేయండి (Android Chrome లో పనిచేస్తుంది).');
+    return;
+  }
+  try {
+    const selected = await navigator.contacts.select(['name', 'tel'], { multiple: false });
+    if (selected && selected.length > 0) {
+      const contact = selected[0];
+      if (contact.name && contact.name[0]) {
+        document.getElementById('newName').value = contact.name[0];
+      }
+      if (contact.tel && contact.tel[0]) {
+        const cleanPhone = contact.tel[0].replace(/\D/g, '').slice(-10);
+        document.getElementById('newPhone').value = cleanPhone;
+      }
+    }
+  } catch (err) {
+    // యూజర్ క్యాన్సిల్ చేసినప్పుడు ఏమీ చేయనవసరం లేదు
+  }
+});
 
 // Add Party
 document.getElementById('addPartyBtn').addEventListener('click', async () => {
