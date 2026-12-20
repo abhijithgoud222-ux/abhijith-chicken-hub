@@ -354,7 +354,9 @@ function renderList() {
       ? `నమస్తే ${p.name} గారు 🙏\nఅభిజిత్ చికెన్ హబ్ (ACH) లో మీ ప్రస్తుత బాకీ: ${fmt(bal)}\n\nమీ పూర్తి పాత లెక్కలు చూడటానికి ఈ లింక్ ఓపెన్ చేయండి:\n${link}`
       : `నమస్తే ${p.name} గారు 🙏\nఅభిజిత్ చికెన్ హబ్ (ACH) ఖాతా బాకీ: ${fmt(bal)}\n\nపూర్తి రిపోర్ట్ కోసం ఈ లింక్ ఓపెన్ చేయండి:\n${link}`;
 
-    const waUrl = p.phone ? `https://wa.me/91${p.phone.replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(waText)}` : '#';
+    const cleanNum = p.phone ? p.phone.replace(/\D/g, '').slice(-10) : '';
+    const waUrl = cleanNum ? `https://wa.me/91${cleanNum}?text=${encodeURIComponent(waText)}` : '#';
+    const smsUrl = cleanNum ? `sms:+91${cleanNum}?body=${encodeURIComponent(waText)}` : '#';
 
     const div = document.createElement('div');
     div.className = 'party-card';
@@ -373,7 +375,8 @@ function renderList() {
         <button type="button" class="btn-sm" style="background:#d97706;" data-act="editParty">✏️</button>
         <button type="button" class="btn-sm" style="background:#dc2626;" data-act="delParty">🗑️</button>
         <a href="${link}" target="_blank" class="btn-sm" style="background:#075985;text-decoration:none;">📄 లింక్</a>
-        ${p.phone ? `<a href="${waUrl}" target="_blank" class="btn-sm" style="background:#16a34a;text-decoration:none;">📲 WA</a>` : ''}
+        ${cleanNum ? `<a href="${waUrl}" target="_blank" class="btn-sm" style="background:#16a34a;text-decoration:none;">📲 WA</a>` : ''}
+        ${cleanNum ? `<a href="${smsUrl}" class="btn-sm" style="background:#0284c7;text-decoration:none;">💬 SMS</a>` : ''}
       </div>
     `;
     div.querySelector('.party-head').addEventListener('click', () => openHistoryModal(p));
