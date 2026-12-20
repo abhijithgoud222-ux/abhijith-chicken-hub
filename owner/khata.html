@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#064e3b">
+<title>ACH — Owner Khata Book (Suppliers & Credit)</title>
+<style>
+*{box-sizing:border-box}
+:root{--green:#065f46;--dark:#064e3b;--gold:#f59e0b;--border:#dbe7e0;--text:#172b24;--muted:#52645a}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f7f5;color:var(--text);padding-bottom:40px}
+header{
+  background:linear-gradient(135deg,#042f2e,#064e3b);
+  color:#fff;padding:14px 16px;border-bottom:2px solid #d97706;
+}
+.nav{max-width:900px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.brand{font-size:17px;font-weight:800}
+.sub{font-size:11px;color:#a7f3d0}
+.nav-btn{
+  background:#f59e0b;color:#172b24;text-decoration:none;border:0;
+  padding:7px 12px;border-radius:10px;font-weight:800;font-size:12px;cursor:pointer;
+}
+.wrap{max-width:900px;margin:auto;padding:12px 14px}
+.card{
+  background:#fff;border-radius:16px;padding:16px;margin-top:12px;
+  box-shadow:0 4px 14px rgba(6,78,59,.07);border:1px solid var(--border);
+}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.tab-btn{
+  padding:13px 10px;border-radius:14px;border:2px solid #cbd5e1;
+  background:#fff;color:#1f2937;font-size:14px;font-weight:800;cursor:pointer;
+}
+.tab-btn.active{background:#064e3b;color:#fff;border-color:#064e3b}
+
+.summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.sum-box{background:#fff;border:1.5px solid #e2e8f0;border-radius:14px;padding:12px;text-align:center}
+.sum-box.due{background:#fef2f2;border-color:#fecaca}
+.sum-label{font-size:12px;color:#475569;font-weight:700}
+.sum-val{font-size:20px;font-weight:900;color:#b91c1c;margin-top:4px}
+
+label{display:block;font-size:12px;font-weight:800;color:#374151;margin:10px 0 4px}
+input,select{
+  width:100%;padding:11px;border:1.5px solid var(--border);
+  border-radius:10px;font-size:14px;background:#fff;color:var(--text);
+}
+.btn{
+  width:100%;margin-top:10px;padding:12px;border:0;border-radius:12px;
+  font-size:14px;font-weight:800;cursor:pointer;color:#fff;background:#065f46;
+}
+.btn-gold{background:#f59e0b;color:#172b24}
+.btn-red{background:#b91c1c}
+.btn-wa{background:#16a34a}
+.btn-sm{padding:8px 10px;font-size:12px;border-radius:9px;border:0;font-weight:800;cursor:pointer;color:#fff}
+
+.party-card{
+  background:#f8faf9;border:1.5px solid #dbe7e0;border-radius:14px;
+  padding:12px;margin-top:10px;
+}
+.party-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.party-name{font-size:16px;font-weight:900;color:#064e3b}
+.party-bal{font-size:17px;font-weight:900;color:#b91c1c}
+.party-bal.clear{color:#047857}
+.party-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+
+.modal{
+  display:none;position:fixed;inset:0;z-index:9999;
+  background:rgba(15,23,42,.7);padding:16px;align-items:center;justify-content:center;
+}
+.modal-box{
+  background:#fff;width:100%;max-width:420px;border-radius:18px;
+  padding:18px;border:2px solid #059669;max-height:92vh;overflow-y:auto;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <div>
+      <div class="brand">📒 ACH • డిజిటల్ ఖాతాబుక్</div>
+      <div class="sub">Suppliers & Credit Customers Manager</div>
+    </div>
+    <div style="display:flex;gap:6px;">
+      <a href="/owner/index.html" class="nav-btn">⬅ Owner Home</a>
+      <button type="button" id="logoutBtn" class="nav-btn" style="background:#b91c1c;color:#fff;display:none;">Logout</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- Login Section (if not logged in) -->
+  <div id="loginBox" class="card" style="display:none;max-width:420px;margin:24px auto;">
+    <h2 style="margin:0 0 8px;color:#064e3b;">🔐 Owner Login</h2>
+    <label>Owner Email</label>
+    <input id="email" type="email" placeholder="Owner Email">
+    <label>Password</label>
+    <input id="password" type="password" placeholder="Password">
+    <button type="button" class="btn" id="loginBtn">Login</button>
+    <p id="loginMsg" style="font-size:13px;color:#b91c1c;font-weight:700;margin-top:8px;"></p>
+  </div>
+
+  <!-- Main Khata App -->
+  <div id="app" style="display:none;">
+    <div class="tabs">
+      <button type="button" class="tab-btn active" id="tabCustomers">📝 ఉద్దెర కస్టమర్లు (Credit)</button>
+      <button type="button" class="tab-btn" id="tabSuppliers">🚚 సప్లయర్లు (Suppliers)</button>
+    </div>
+
+    <div class="summary-grid">
+      <div class="sum-box due">
+        <div class="sum-label" id="sumLabel">మొత్తం రావాల్సిన బాకీ</div>
+        <div class="sum-val" id="sumDue">₹0</div>
+      </div>
+      <div class="sum-box">
+        <div class="sum-label" id="countLabel">మొత్తం ఖాతాలు</div>
+        <div class="sum-val" id="sumCount" style="color:#064e3b;">0</div>
+      </div>
+    </div>
+
+    <!-- Add New Party Card -->
+    <div class="card">
+      <h3 style="margin:0 0 8px;color:#064e3b;font-size:15px;" id="addTitle">➕ కొత్త ఉద్దెర కస్టమర్‌ను యాడ్ చేయండి</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div>
+          <label>పేరు *</label>
+          <input id="newName" placeholder="ఉదా: రమేష్ గారు">
+        </div>
+        <div>
+          <label>Mobile Number *</label>
+          <input id="newPhone" type="tel" maxlength="10" placeholder="10 digit number">
+        </div>
+      </div>
+      <button type="button" class="btn btn-gold" id="addPartyBtn">➕ ఖాతా క్రియేట్ చేయండి</button>
+    </div>
+
+    <!-- Parties List -->
+    <div class="card">
+      <h3 style="margin:0 0 6px;color:#064e3b;font-size:15px;" id="listTitle">📋 కస్టమర్ల బాకీ లిస్ట్</h3>
+      <input id="searchParty" placeholder="పేరు లేదా ఫోన్ నంబర్‌తో వెతకండి..." style="margin-top:6px;">
+      <div id="partyList" style="margin-top:8px;">లోడ్ అవుతోంది...</div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Entry Modal -->
+<div class="modal" id="entryModal">
+  <div class="modal-box">
+    <h3 style="margin:0 0 4px;color:#064e3b;" id="modalTitle">ఎంట్రీ వేయండి</h3>
+    <div style="font-size:12px;color:#52645a;margin-bottom:8px;" id="modalPartyName"></div>
+
+    <label>రకం (Type)</label>
+    <select id="entryType">
+      <option value="due">📝 బాకీ / మెటీరియల్ (+)</option>
+      <option value="payment">✅ జమ / చెల్లింపు (−)</option>
+    </select>
+
+    <div id="extraFields">
+      <label>ఐటమ్ / వివరాలు</label>
+      <input id="entryItem" placeholder="ఉదా: Skinless Chicken / లైవ్ కోళ్లు">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div>
+          <label>పరిమాణం (KG)</label>
+          <input id="entryQty" type="number" step="0.1" placeholder="ఉదా: 2">
+        </div>
+        <div>
+          <label>రేటు (₹/KG - ఐచ్ఛికం)</label>
+          <input id="entryRate" type="number" step="1" placeholder="ఉదా: 250">
+        </div>
+      </div>
+    </div>
+
+    <label>మొత్తం అమౌంట్ (₹) *</label>
+    <input id="entryAmount" type="number" step="0.01" placeholder="ఉదా: 500">
+
+    <label>తేదీ</label>
+    <input id="entryDate" type="date">
+
+    <label>నోట్ (Optional)</label>
+    <input id="entryNote" placeholder="ఏమైనా అదనపు వివరాలు">
+
+    <button type="button" class="btn btn-gold" id="saveEntryBtn">💾 సేవ్ చేసి WhatsApp పంపండి</button>
+    <button type="button" class="btn" style="background:#64748b;" onclick="closeModal()">Cancel</button>
+  </div>
+</div>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const SUPABASE_URL = 'https://qgrsxemkkqjrtewxobqt.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_O3bV2fyqcnZMW9m5xcwtLQ_EhNkluJy';
+const SHOP_ID = '7cd7b962-67b5-4f40-a9a0-673fbe96cff8';
+const BASE_LEDGER_URL = 'https://abhijithchickenhub.in/ledger.html?t=';
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let mode = 'customer'; // 'customer' | 'supplier'
+let parties = [];
+let balances = {};
+let activeParty = null;
+
+function fmt(n) {
+  return '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+}
+
+window.closeModal = () => { document.getElementById('entryModal').style.display = 'none'; };
+
+// Auth Check
+async function checkAuth() {
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) {
+    document.getElementById('loginBox').style.display = 'block';
+    document.getElementById('app').style.display = 'none';
+    document.getElementById('logoutBtn').style.display = 'none';
+    return;
+  }
+  document.getElementById('loginBox').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  document.getElementById('logoutBtn').style.display = 'inline-block';
+  loadData();
+}
+
+document.getElementById('loginBtn').addEventListener('click', async () => {
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) { document.getElementById('loginMsg').textContent = error.message; return; }
+  checkAuth();
+});
+document.getElementById('logoutBtn').addEventListener('click', async () => {
+  await supabase.auth.signOut();
+  checkAuth();
+});
+
+// Tabs
+document.getElementById('tabCustomers').addEventListener('click', () => switchMode('customer'));
+document.getElementById('tabSuppliers').addEventListener('click', () => switchMode('supplier'));
+
+function switchMode(newMode) {
+  mode = newMode;
+  const isCust = mode === 'customer';
+  document.getElementById('tabCustomers').classList.toggle('active', isCust);
+  document.getElementById('tabSuppliers').classList.toggle('active', !isCust);
+  document.getElementById('sumLabel').textContent = isCust ? 'మొత్తం రావాల్సిన బాకీ' : 'సప్లయర్లకు కట్టాల్సిన బాకీ';
+  document.getElementById('addTitle').textContent = isCust ? '➕ కొత్త ఉద్దెర కస్టమర్‌ను యాడ్ చేయండి' : '➕ కొత్త సప్లయర్‌ను యాడ్ చేయండి';
+  document.getElementById('listTitle').textContent = isCust ? '📋 కస్టమర్ల బాకీ లిస్ట్' : '📋 సప్లయర్ల బాకీ లిస్ట్';
+  loadData();
+}
+
+async function loadData() {
+  const isCust = mode === 'customer';
+  const partyTable = isCust ? 'credit_customers' : 'suppliers';
+  const ledgerTable = isCust ? 'credit_ledger' : 'supplier_ledger';
+  const fk = isCust ? 'customer_id' : 'supplier_id';
+
+  document.getElementById('partyList').innerHTML = 'లోడ్ అవుతోంది...';
+
+  const { data: pData } = await supabase.from(partyTable).select('*').eq('shop_id', SHOP_ID).order('name');
+  const { data: lData } = await supabase.from(ledgerTable).select('*').eq('shop_id', SHOP_ID);
+
+  parties = pData || [];
+  balances = {};
+  (lData || []).forEach(e => {
+    const id = e[fk];
+    if (!balances[id]) balances[id] = 0;
+    balances[id] += (e.entry_type === 'payment' ? -Number(e.amount) : Number(e.amount));
+  });
+
+  renderList();
+}
+
+function renderList() {
+  const q = document.getElementById('searchParty').value.trim().toLowerCase();
+  const filtered = parties
+    .filter(p => p.name.toLowerCase().includes(q) || (p.phone || '').includes(q))
+    .sort((a, b) => (balances[b.id] || 0) - (balances[a.id] || 0));
+
+  let totalDue = 0;
+  parties.forEach(p => { if ((balances[p.id] || 0) > 0) totalDue += balances[p.id]; });
+
+  document.getElementById('sumDue').textContent = fmt(totalDue);
+  document.getElementById('sumCount').textContent = parties.length;
+
+  const listDiv = document.getElementById('partyList');
+  if (filtered.length === 0) {
+    listDiv.innerHTML = `<p style="color:#64748b;text-align:center;">ఖాతాలు ఏవీ లేవు. పైన యాడ్ చేయండి.</p>`;
+    return;
+  }
+
+  listDiv.innerHTML = '';
+  filtered.forEach(p => {
+    const bal = balances[p.id] || 0;
+    const link = BASE_LEDGER_URL + p.token;
+    const isCust = mode === 'customer';
+    const waText = isCust
+      ? `నమస్తే ${p.name} గారు 🙏\nఅభిజిత్ చికెన్ హబ్ (ACH) లో మీ ప్రస్తుత బాకీ: ${fmt(bal)}\n\nమీ పూర్తి పాత లెక్కలు చూడటానికి ఈ లింక్ ఓపెన్ చేయండి:\n${link}`
+      : `నమస్తే ${p.name} గారు 🙏\nఅభిజిత్ చికెన్ హబ్ (ACH) ఖాతా బాకీ: ${fmt(bal)}\n\nపూర్తి రిపోర్ట్ కోసం ఈ లింక్ ఓపెన్ చేయండి:\n${link}`;
+
+    const waUrl = p.phone ? `https://wa.me/91${p.phone.replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(waText)}` : '#';
+
+    const div = document.createElement('div');
+    div.className = 'party-card';
+    div.innerHTML = `
+      <div class="party-head">
+        <div>
+          <div class="party-name">${p.name}</div>
+          <div style="font-size:12px;color:#52645a;">📞 ${p.phone || 'నంబర్ లేదు'}</div>
+        </div>
+        <div class="party-bal ${bal <= 0 ? 'clear' : ''}">${fmt(bal)}</div>
+      </div>
+      <div class="party-actions">
+        <button type="button" class="btn-sm" style="background:#b91c1c;" data-act="due">+ ${isCust ? 'ఉద్దెర' : 'మెటీరియల్'}</button>
+        <button type="button" class="btn-sm" style="background:#047857;" data-act="pay">− జమ (Paid)</button>
+        <a href="${link}" target="_blank" class="btn-sm" style="background:#075985;text-decoration:none;">📄 రిపోర్ట్</a>
+        ${p.phone ? `<a href="${waUrl}" target="_blank" class="btn-sm" style="background:#16a34a;text-decoration:none;">📲 WhatsApp</a>` : ''}
+      </div>
+    `;
+    div.querySelector('[data-act="due"]').addEventListener('click', () => openEntryModal(p, 'due'));
+    div.querySelector('[data-act="pay"]').addEventListener('click', () => openEntryModal(p, 'payment'));
+    listDiv.appendChild(div);
+  });
+}
+
+document.getElementById('searchParty').addEventListener('input', renderList);
+
+// Add Party
+document.getElementById('addPartyBtn').addEventListener('click', async () => {
+  const name = document.getElementById('newName').value.trim();
+  const phone = document.getElementById('newPhone').value.trim();
+  if (!name) { alert('పేరు నమోదు చేయండి.'); return; }
+  if (mode === 'customer' && !/^[6-9][0-9]{9}$/.test(phone)) { alert('సరైన 10 అంకెల Mobile Number ఇవ్వండి.'); return; }
+
+  const table = mode === 'customer' ? 'credit_customers' : 'suppliers';
+  const { error } = await supabase.from(table).insert([{ shop_id: SHOP_ID, name, phone: phone || null }]);
+  if (error) { alert('సేవ్ కాలేదు: ' + error.message); return; }
+
+  document.getElementById('newName').value = '';
+  document.getElementById('newPhone').value = '';
+  loadData();
+});
+
+// Auto-calc amount from qty * rate
+function autoCalc() {
+  const q = Number(document.getElementById('entryQty').value) || 0;
+  const r = Number(document.getElementById('entryRate').value) || 0;
+  if (q > 0 && r > 0) document.getElementById('entryAmount').value = (q * r).toFixed(2);
+}
+document.getElementById('entryQty').addEventListener('input', autoCalc);
+document.getElementById('entryRate').addEventListener('input', autoCalc);
+
+document.getElementById('entryType').addEventListener('change', (e) => {
+  document.getElementById('extraFields').style.display = e.target.value === 'due' ? 'block' : 'none';
+});
+
+function openEntryModal(party, type) {
+  activeParty = party;
+  const isCust = mode === 'customer';
+  document.getElementById('modalPartyName').textContent = `${party.name} (ప్రస్తుత బాకీ: ${fmt(balances[party.id] || 0)})`;
+  document.getElementById('entryType').value = type;
+  document.getElementById('extraFields').style.display = type === 'due' ? 'block' : 'none';
+  document.getElementById('entryItem').value = '';
+  document.getElementById('entryQty').value = '';
+  document.getElementById('entryRate').value = '';
+  document.getElementById('entryAmount').value = '';
+  document.getElementById('entryNote').value = '';
+  document.getElementById('entryDate').value = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+  document.getElementById('entryModal').style.display = 'flex';
+}
+
+document.getElementById('saveEntryBtn').addEventListener('click', async () => {
+  if (!activeParty) return;
+  const typeVal = document.getElementById('entryType').value;
+  const amount = Number(document.getElementById('entryAmount').value);
+  const qty = Number(document.getElementById('entryQty').value) || null;
+  const rate = Number(document.getElementById('entryRate').value) || null;
+  const item = document.getElementById('entryItem').value.trim() || null;
+  const note = document.getElementById('entryNote').value.trim() || null;
+  const entryDate = document.getElementById('entryDate').value;
+
+  if (!amount || amount <= 0) { alert('సరైన అమౌంట్ నమోదు చేయండి.'); return; }
+
+  const isCust = mode === 'customer';
+  const table = isCust ? 'credit_ledger' : 'supplier_ledger';
+  const payload = isCust
+    ? { shop_id: SHOP_ID, customer_id: activeParty.id, entry_type: typeVal === 'payment' ? 'payment' : 'credit', quantity: qty, item_name: item, amount, note, entry_date: entryDate }
+    : { shop_id: SHOP_ID, supplier_id: activeParty.id, entry_type: typeVal === 'payment' ? 'payment' : 'purchase', quantity: qty, rate, amount, note, entry_date: entryDate };
+
+  const { error } = await supabase.from(table).insert([payload]);
+  if (error) { alert('సేవ్ కాలేదు: ' + error.message); return; }
+
+  const oldBal = balances[activeParty.id] || 0;
+  const newBal = typeVal === 'payment' ? oldBal - amount : oldBal + amount;
+  const link = BASE_LEDGER_URL + activeParty.token;
+
+  closeModal();
+  await loadData();
+
+  if (activeParty.phone) {
+    const label = typeVal === 'payment' ? `✅ జమ (Paid): ${fmt(amount)}` : `📝 కొత్త ${isCust ? 'ఉద్దెర' : 'మెటీరియల్'}: ${fmt(amount)}`;
+    const msg = `🐔 ACH — Abhijith Chicken Hub\n\nనమస్తే ${activeParty.name} గారు,\n${label}${item ? `\nవివరాలు: ${item}` : ''}${qty ? ` (${qty} KG)` : ''}\n\nప్రస్తుత మొత్తం బాకీ: ${fmt(newBal)}\n\nపూర్తి పాత రిపోర్ట్ చూడటానికి:\n${link}`;
+    window.open(`https://wa.me/91${activeParty.phone.replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(msg)}`, '_blank');
+  }
+});
+
+checkAuth();
+</script>
+</body>
+</html>
