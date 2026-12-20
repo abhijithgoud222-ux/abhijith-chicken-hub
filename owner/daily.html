@@ -110,7 +110,7 @@ th{background:#f0fdf4;color:#064e3b;font-size:11px}
 
 @media print{
   body{background:#fff;padding:0}
-  .nav-btn,.date-bar button,.btn-sm,.edit-all-btn{display:none}
+  .nav-btn,.date-bar button,.btn-sm,.edit-all-btn,#confirmStockBtn{display:none}
   .card{box-shadow:none;border:1px solid #ccc}
 }
 @media(min-width:650px){
@@ -159,7 +159,7 @@ th{background:#f0fdf4;color:#064e3b;font-size:11px}
       </div>
     </div>
 
-    <!-- 1. Stock Summary with Auto-Sync Database -->
+    <!-- 1. Stock Summary with Auto-Sync Database & Confirm Button -->
     <div class="card">
       <h3 style="margin:0 0 6px;color:#064e3b;font-size:15px;">
         🐓 ఈరోజు కోళ్ల స్టాక్
@@ -184,7 +184,7 @@ th{background:#f0fdf4;color:#064e3b;font-size:11px}
         </div>
       </div>
 
-      <!-- 3-Way Auto-Saving Stock Box -->
+      <!-- 3-Way Auto-Saving Stock Box + Confirm Button -->
       <div class="stock-box">
         <div>
           <label for="openingBirds">🌅 నిన్నటి నుండి (Opening):</label>
@@ -199,6 +199,7 @@ th{background:#f0fdf4;color:#064e3b;font-size:11px}
           <input id="soldBirdsInput" type="number" min="0" placeholder="0" style="border-color:#059669;">
         </div>
         <div class="stock-note" id="soldBirdsCalc">నంబర్ టైప్ చేయగానే ఆటోమేటిక్‌గా సేవ్ అవుతుంది.</div>
+        <button type="button" class="btn btn-gold" id="confirmStockBtn" style="grid-column:1/-1;width:100%;padding:12px;font-size:14px;">✅ కన్ఫర్మ్ & సేవ్ చేయండి (ఈ తేదీకి ఫీడ్ చేయండి)</button>
       </div>
 
       <!-- List View of Today's Bird Stock Flow -->
@@ -460,6 +461,53 @@ function scheduleCloudSave() {
     }
   }, 500);
 }
+
+// Manual Confirm & Feed button handler
+document.getElementById('confirmStockBtn').addEventListener('click', async () => {
+  const d = dateInput.value;
+  const opening = Number(openingInput.value) || 0;
+  const totalAvailable = opening + currentBirdsIn;
+
+  let night = nightInput.value === '' ? null : Number(nightInput.value);
+  let sold = soldInput.value === '' ? null : Number(soldInput.value);
+
+  if (sold !== null && night === null) {
+    night = totalAvailable - sold;
+    nightInput.value = night;
+  } else if (night !== null && sold === null) {
+    sold = totalAvailable - night;
+    soldInput.value = sold;
+  }
+
+  updateFlowList(opening, totalAvailable);
+
+  const btn = document.getElementById('confirmStockBtn');
+  btn.disabled = true;
+  btn.textContent = 'సేవ్ అవుతోంది...';
+
+  const { error } = await supabase.from('daily_stock').upsert({
+    shop_id: SHOP_ID,
+    stock_date: d,
+    opening_birds: opening,
+    night_birds: night,
+    sold_birds: sold,
+    updated_at: new Date().toISOString()
+  }, { onConflict: 'shop_id,stock_date' });
+
+  btn.disabled = false;
+  if (error) {
+    btn.textContent = '✅ కన్ఫర్మ్ & సేవ్ చేయండి (ఈ తేదీకి ఫీడ్ చేయండి)';
+    alert('సేవ్ కాలేదు: ' + error.message);
+  } else {
+    btn.textContent = `✅ ${d} కు ఫీడ్ అయిపోయింది!`;
+    syncStatus.textContent = '✅ Confirmed';
+    syncStatus.style.background = '#dcfce7';
+    syncStatus.style.color = '#166534';
+    setTimeout(() => {
+      btn.textContent = '✅ కన్ఫర్మ్ & సేవ్ చేయండి (ఈ తేదీకి ఫీడ్ చేయండి)';
+    }, 2500);
+  }
+});
 
 function recalcFrom(source, triggerSave = true) {
   const opening = Number(openingInput.value) || 0;
