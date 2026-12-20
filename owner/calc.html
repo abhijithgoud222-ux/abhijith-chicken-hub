@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#064e3b">
+<title>ACH — నా చికెన్ రేట్ క్యాలిక్యులేటర్</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f7f5;color:#172b24;padding-bottom:30px}
+header{
+  background:linear-gradient(135deg,#042f2e,#064e3b);
+  color:#fff;padding:14px 16px;border-bottom:2px solid #d97706;
+}
+.nav{max-width:520px;margin:auto;display:flex;justify-content:space-between;align-items:center}
+.brand{font-size:17px;font-weight:800}
+.nav-btn{
+  background:#f59e0b;color:#172b24;text-decoration:none;
+  padding:7px 12px;border-radius:10px;font-weight:800;font-size:12px;
+}
+.wrap{max-width:520px;margin:auto;padding:14px}
+.card{
+  background:#fff;border-radius:16px;padding:16px;margin-top:12px;
+  box-shadow:0 4px 14px rgba(6,78,59,.08);border:1px solid #dbe7e0;
+}
+label{display:block;font-size:13px;font-weight:800;color:#92400e;text-align:center;margin-bottom:6px}
+.live-input{
+  width:100%;padding:12px;font-size:26px;font-weight:900;text-align:center;
+  border:2px solid #f59e0b;border-radius:12px;color:#064e3b;background:#fffbeb;
+}
+.result-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:14px;border-radius:12px;background:#f8faf9;border:1.5px solid #dbe7e0;
+  margin-top:10px;
+}
+.r-name{font-size:16px;font-weight:900;color:#064e3b}
+.r-sub{font-size:11px;color:#52645a;margin-top:2px}
+.r-val{font-size:24px;font-weight:900;color:#b91c1c}
+.note{font-size:12px;color:#475569;text-align:center;margin-top:12px;line-height:1.5}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <div class="brand">🧮 ACH • రేట్ క్యాలిక్యులేటర్</div>
+    <a href="/owner/daily.html" class="nav-btn">⬅ Daily Report</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="card">
+    <label for="liveRate">🐓 ఈరోజు లైవ్ కోడి పడిన ధర (₹ / KG)</label>
+    <input id="liveRate" class="live-input" type="number" step="1" placeholder="ఉదా: 120" value="120">
+  </div>
+
+  <div class="card">
+    <div style="font-size:14px;font-weight:800;color:#064e3b;margin-bottom:4px;">మీకు పడే అసలు ధరలు (Cost Only):</div>
+
+    <div class="result-row">
+      <div>
+        <div class="r-name">🍗 With Skin (విత్ స్కిన్)</div>
+        <div class="r-sub">సుమారు 75% మాంసం</div>
+      </div>
+      <div class="r-val" id="cSkin">₹160</div>
+    </div>
+
+    <div class="result-row">
+      <div>
+        <div class="r-name">🍖 Skinless (స్కిన్‌లెస్)</div>
+        <div class="r-sub">సుమారు 65% మాంసం</div>
+      </div>
+      <div class="r-val" id="cSkinless">₹185</div>
+    </div>
+
+    <div class="result-row">
+      <div>
+        <div class="r-name">🥩 Boneless (బోన్‌లెస్)</div>
+        <div class="r-sub">సుమారు 43% మాంసం</div>
+      </div>
+      <div class="r-val" id="cBoneless">₹279</div>
+    </div>
+
+    <div class="note">
+      * ఇవి కేవలం మీరు చూసుకోవడానికి మాత్రమే (వెబ్‌సైట్‌లో ఏవీ మారవు).
+    </div>
+  </div>
+</div>
+
+<script>
+const liveInput = document.getElementById('liveRate');
+function calc() {
+  const live = Number(liveInput.value) || 0;
+  document.getElementById('cSkin').textContent = '₹' + Math.round(live / 0.75);
+  document.getElementById('cSkinless').textContent = '₹' + Math.round(live / 0.65);
+  document.getElementById('cBoneless').textContent = '₹' + Math.round(live / 0.43);
+}
+liveInput.addEventListener('input', calc);
+calc();
+</script>
+</body>
+</html>
