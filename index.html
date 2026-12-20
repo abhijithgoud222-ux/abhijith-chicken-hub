@@ -488,9 +488,10 @@ footer a{color:#065f46;font-weight:800;text-decoration:none}
     </div>
 
     <label>పేమెంట్ విధానం</label>
-    <div class="toggle-grid" id="paymentToggle">
-      <div class="toggle-card active" data-val="Cash">💵 Cash on Delivery</div>
-      <div class="toggle-card" data-val="UPI">📱 UPI / PhonePe / GPay</div>
+    <div class="toggle-grid" id="paymentToggle" style="grid-template-columns:repeat(3,1fr);">
+      <div class="toggle-card active" data-val="Cash">💵 Cash</div>
+      <div class="toggle-card" data-val="UPI">📱 UPI</div>
+      <div class="toggle-card" data-val="Credit">📝 ఉద్దెర</div>
     </div>
 
     <div class="bill-box">
@@ -537,6 +538,7 @@ footer a{color:#065f46;font-weight:800;text-decoration:none}
     <div id="ownerDashboard" style="display:none;">
       <p style="font-weight:800;color:#065f46;">✅ Owner Logged In</p>
       <button type="button" class="green-btn" onclick="window.location.href='/owner/index.html'">Open Owner Dashboard</button>
+      <button type="button" class="green-btn" style="background:#075985;" onclick="window.location.href='/owner/khata.html'">📒 ఖాతాబుక్ (Suppliers & Credit)</button>
       <button type="button" id="ownerLogoutBtn" class="green-btn" style="background:#b42318;">Logout</button>
     </div>
   </section>
@@ -777,6 +779,8 @@ function updateTotal() {
     orderBtn.textContent = "🔴 షాప్ ఇప్పుడు క్లోజ్‌లో ఉంది";
   } else if (payment === "UPI") {
     orderBtn.textContent = `📲 Pay ₹${total.toLocaleString("en-IN", { maximumFractionDigits: 2 })} via UPI & Order`;
+  } else if (payment === "Credit") {
+    orderBtn.textContent = `📝 ఉద్దెర (Credit) లో ఆర్డర్ చేయండి`;
   } else {
     orderBtn.textContent = "✅ WhatsApp ద్వారా ఆర్డర్ చేయండి";
   }
@@ -974,7 +978,7 @@ document.getElementById("orderButton").addEventListener("click", async () => {
     address: address || null,
     payment_method: payment,
     status: "New",
-    note: payment === "UPI" ? "Website Order (UPI)" : "Website Order",
+    note: payment === "UPI" ? "Website Order (UPI)" : (payment === "Credit" ? "Website Order (Credit / ఉద్దెర)" : "Website Order"),
     cutting_details: cuttingSummary,
     delivery_slot: slotSummary,
     latitude: delivery === "Home Delivery" ? customerLatitude : null,
@@ -991,7 +995,8 @@ document.getElementById("orderButton").addEventListener("click", async () => {
     return;
   }
 
-  const msg = `🐔 ABH • ACH (EST. 1991) ORDER\n\nOrder No: ${orderNumber}\nCustomer: ${name} (${phone})\nItem: ${product} (${qty} KG)\nDetails: ${cuttingSummary}\nTime: ${slotSummary}\nTotal: ₹${total}\nDelivery: ${delivery}${address ? "\nAddress: " + address : ""}${customerMapsUrl ? "\nLocation: " + customerMapsUrl : ""}\nPayment: ${payment}`;
+  const paymentLabel = payment === "Credit" ? "Credit (ఉద్దెర / బాకీ)" : payment;
+  const msg = `🐔 ABH • ACH (EST. 1991) ORDER\n\nOrder No: ${orderNumber}\nCustomer: ${name} (${phone})\nItem: ${product} (${qty} KG)\nDetails: ${cuttingSummary}\nTime: ${slotSummary}\nTotal: ₹${total}\nDelivery: ${delivery}${address ? "\nAddress: " + address : ""}${customerMapsUrl ? "\nLocation: " + customerMapsUrl : ""}\nPayment: ${paymentLabel}`;
   const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
 
   orderMessage.style.color = "#047857";
