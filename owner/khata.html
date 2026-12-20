@@ -48,8 +48,6 @@ input,select{
   font-size:14px;font-weight:800;cursor:pointer;color:#fff;background:#065f46;
 }
 .btn-gold{background:#f59e0b;color:#172b24}
-.btn-red{background:#b91c1c}
-.btn-wa{background:#16a34a}
 .btn-sm{padding:8px 10px;font-size:12px;border-radius:9px;border:0;font-weight:800;cursor:pointer;color:#fff}
 
 .party-card{
@@ -70,6 +68,10 @@ input,select{
   background:#fff;width:100%;max-width:420px;border-radius:18px;
   padding:18px;border:2px solid #059669;max-height:92vh;overflow-y:auto;
 }
+.calc-summary{
+  background:#ecfdf5;border:1.5px solid #6ee7b7;border-radius:10px;
+  padding:10px;margin-top:10px;font-size:13px;color:#064e3b;font-weight:800;
+}
 </style>
 </head>
 <body>
@@ -88,7 +90,7 @@ input,select{
 </header>
 
 <div class="wrap">
-  <!-- Login Section (if not logged in) -->
+  <!-- Login Section -->
   <div id="loginBox" class="card" style="display:none;max-width:420px;margin:24px auto;">
     <h2 style="margin:0 0 8px;color:#064e3b;">🔐 Owner Login</h2>
     <label>Owner Email</label>
@@ -156,22 +158,38 @@ input,select{
     </select>
 
     <div id="extraFields">
-      <label>ఐటమ్ / వివరాలు</label>
-      <input id="entryItem" placeholder="ఉదా: Skinless Chicken / లైవ్ కోళ్లు">
+      <!-- Birds count (shown for Suppliers) -->
+      <div id="birdsBox" style="display:none;">
+        <label>🐓 ఎన్ని బర్డ్స్ (Birds Count)</label>
+        <input id="entryBirds" type="number" step="1" placeholder="ఉదా: 50">
+      </div>
+
+      <div id="itemBox">
+        <label>ఐటమ్ / వివరాలు</label>
+        <input id="entryItem" placeholder="ఉదా: Skinless Chicken / లైవ్ కోళ్లు">
+      </div>
+
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
         <div>
-          <label>పరిమాణం (KG)</label>
-          <input id="entryQty" type="number" step="0.1" placeholder="ఉదా: 2">
+          <label>బరువు (Weight in KG)</label>
+          <input id="entryQty" type="number" step="0.01" placeholder="ఉదా: 100">
         </div>
         <div>
-          <label>రేటు (₹/KG - ఐచ్ఛికం)</label>
-          <input id="entryRate" type="number" step="1" placeholder="ఉదా: 250">
+          <label>రేటు (₹ / KG)</label>
+          <input id="entryRate" type="number" step="0.01" placeholder="ఉదా: 120">
         </div>
       </div>
     </div>
 
-    <label>మొత్తం అమౌంట్ (₹) *</label>
-    <input id="entryAmount" type="number" step="0.01" placeholder="ఉదా: 500">
+    <label id="amountLabel">మొత్తం అమౌంట్ (₹) *</label>
+    <input id="entryAmount" type="number" step="0.01" placeholder="ఉదా: 12000">
+
+    <!-- Optional Immediate Payment (shown when adding material/credit) -->
+    <div id="paidNowBox" style="display:none;background:#f0f9ff;padding:10px;border-radius:10px;border:1px solid #bae6fd;margin-top:10px;">
+      <label for="entryPaidNow" style="margin:0 0 4px;color:#075985;">💸 ఇప్పుడు చెల్లించిన అమౌంట్ (Paid Now ₹ - ఐచ్ఛికం)</label>
+      <input id="entryPaidNow" type="number" step="0.01" placeholder="ఉదా: 5000 (ఇవ్వకపోతే 0 వదిలేయండి)">
+      <div class="calc-summary" id="calcSummary" style="display:none;"></div>
+    </div>
 
     <label>తేదీ</label>
     <input id="entryDate" type="date">
@@ -341,9 +359,7 @@ document.getElementById('pickContactBtn').addEventListener('click', async () => 
         document.getElementById('newPhone').value = cleanPhone;
       }
     }
-  } catch (err) {
-    // యూజర్ క్యాన్సిల్ చేసినప్పుడు ఏమీ చేయనవసరం లేదు
-  }
+  } catch (err) {}
 });
 
 // Add Party
@@ -362,31 +378,61 @@ document.getElementById('addPartyBtn').addEventListener('click', async () => {
   loadData();
 });
 
-// Auto-calc amount from qty * rate
+// Auto-calc Total & Remaining Balance
 function autoCalc() {
   const q = Number(document.getElementById('entryQty').value) || 0;
   const r = Number(document.getElementById('entryRate').value) || 0;
-  if (q > 0 && r > 0) document.getElementById('entryAmount').value = (q * r).toFixed(2);
+  if (q > 0 && r > 0) {
+    document.getElementById('entryAmount').value = (q * r).toFixed(2);
+  }
+  updateCalcSummary();
 }
+
+function updateCalcSummary() {
+  const total = Number(document.getElementById('entryAmount').value) || 0;
+  const paidNow = Number(document.getElementById('entryPaidNow').value) || 0;
+  const summaryEl = document.getElementById('calcSummary');
+  if (document.getElementById('entryType').value === 'due' && (total > 0 || paidNow > 0)) {
+    const netAdded = total - paidNow;
+    summaryEl.style.display = 'block';
+    summaryEl.textContent = `మొత్తం: ${fmt(total)} − చెల్లించింది: ${fmt(paidNow)} = ఈ బిల్లు బాకీ: ${fmt(netAdded)}`;
+  } else {
+    summaryEl.style.display = 'none';
+  }
+}
+
 document.getElementById('entryQty').addEventListener('input', autoCalc);
 document.getElementById('entryRate').addEventListener('input', autoCalc);
+document.getElementById('entryAmount').addEventListener('input', updateCalcSummary);
+document.getElementById('entryPaidNow').addEventListener('input', updateCalcSummary);
 
-document.getElementById('entryType').addEventListener('change', (e) => {
-  document.getElementById('extraFields').style.display = e.target.value === 'due' ? 'block' : 'none';
-});
+function syncModalFields() {
+  const typeVal = document.getElementById('entryType').value;
+  const isDue = typeVal === 'due';
+  const isSupplier = mode === 'supplier';
+  document.getElementById('extraFields').style.display = isDue ? 'block' : 'none';
+  document.getElementById('birdsBox').style.display = (isDue && isSupplier) ? 'block' : 'none';
+  document.getElementById('itemBox').style.display = (isDue && !isSupplier) ? 'block' : 'none';
+  document.getElementById('paidNowBox').style.display = isDue ? 'block' : 'none';
+  document.getElementById('amountLabel').textContent = isDue ? 'మొత్తం బిల్లు (Total ₹) *' : 'చెల్లించిన అమౌంట్ (Paid ₹) *';
+  updateCalcSummary();
+}
+
+document.getElementById('entryType').addEventListener('change', syncModalFields);
 
 function openEntryModal(party, type) {
   activeParty = party;
-  const isCust = mode === 'customer';
   document.getElementById('modalPartyName').textContent = `${party.name} (ప్రస్తుత బాకీ: ${fmt(balances[party.id] || 0)})`;
   document.getElementById('entryType').value = type;
-  document.getElementById('extraFields').style.display = type === 'due' ? 'block' : 'none';
+  document.getElementById('entryBirds').value = '';
   document.getElementById('entryItem').value = '';
   document.getElementById('entryQty').value = '';
   document.getElementById('entryRate').value = '';
   document.getElementById('entryAmount').value = '';
+  document.getElementById('entryPaidNow').value = '';
   document.getElementById('entryNote').value = '';
   document.getElementById('entryDate').value = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+  syncModalFields();
   document.getElementById('entryModal').style.display = 'flex';
 }
 
@@ -394,33 +440,91 @@ document.getElementById('saveEntryBtn').addEventListener('click', async () => {
   if (!activeParty) return;
   const typeVal = document.getElementById('entryType').value;
   const amount = Number(document.getElementById('entryAmount').value);
+  const paidNow = typeVal === 'due' ? (Number(document.getElementById('entryPaidNow').value) || 0) : 0;
+  const birds = Number(document.getElementById('entryBirds').value) || null;
   const qty = Number(document.getElementById('entryQty').value) || null;
   const rate = Number(document.getElementById('entryRate').value) || null;
   const item = document.getElementById('entryItem').value.trim() || null;
-  const note = document.getElementById('entryNote').value.trim() || null;
+  const rawNote = document.getElementById('entryNote').value.trim();
   const entryDate = document.getElementById('entryDate').value;
 
   if (!amount || amount <= 0) { alert('సరైన అమౌంట్ నమోదు చేయండి.'); return; }
 
   const isCust = mode === 'customer';
   const table = isCust ? 'credit_ledger' : 'supplier_ledger';
-  const payload = isCust
-    ? { shop_id: SHOP_ID, customer_id: activeParty.id, entry_type: typeVal === 'payment' ? 'payment' : 'credit', quantity: qty, item_name: item, amount, note, entry_date: entryDate }
-    : { shop_id: SHOP_ID, supplier_id: activeParty.id, entry_type: typeVal === 'payment' ? 'payment' : 'purchase', quantity: qty, rate, amount, note, entry_date: entryDate };
 
-  const { error } = await supabase.from(table).insert([payload]);
+  const noteParts = [];
+  if (!isCust && birds) noteParts.push(`${birds} Birds`);
+  if (rawNote) noteParts.push(rawNote);
+  const finalNote = noteParts.join(' • ') || null;
+
+  const entriesToInsert = [];
+  if (isCust) {
+    entriesToInsert.push({
+      shop_id: SHOP_ID,
+      customer_id: activeParty.id,
+      entry_type: typeVal === 'payment' ? 'payment' : 'credit',
+      quantity: qty,
+      item_name: item,
+      amount,
+      note: finalNote,
+      entry_date: entryDate
+    });
+    if (paidNow > 0) {
+      entriesToInsert.push({
+        shop_id: SHOP_ID,
+        customer_id: activeParty.id,
+        entry_type: 'payment',
+        amount: paidNow,
+        note: 'అప్పుడే జమ (Paid on spot)',
+        entry_date: entryDate
+      });
+    }
+  } else {
+    entriesToInsert.push({
+      shop_id: SHOP_ID,
+      supplier_id: activeParty.id,
+      entry_type: typeVal === 'payment' ? 'payment' : 'purchase',
+      quantity: qty,
+      rate,
+      amount,
+      note: finalNote,
+      entry_date: entryDate
+    });
+    if (paidNow > 0) {
+      entriesToInsert.push({
+        shop_id: SHOP_ID,
+        supplier_id: activeParty.id,
+        entry_type: 'payment',
+        amount: paidNow,
+        note: 'అప్పుడే చెల్లింపు (Paid on spot)',
+        entry_date: entryDate
+      });
+    }
+  }
+
+  const { error } = await supabase.from(table).insert(entriesToInsert);
   if (error) { alert('సేవ్ కాలేదు: ' + error.message); return; }
 
   const oldBal = balances[activeParty.id] || 0;
-  const newBal = typeVal === 'payment' ? oldBal - amount : oldBal + amount;
+  const newBal = typeVal === 'payment' ? (oldBal - amount) : (oldBal + amount - paidNow);
   const link = BASE_LEDGER_URL + activeParty.token;
 
   closeModal();
   await loadData();
 
   if (activeParty.phone) {
-    const label = typeVal === 'payment' ? `✅ జమ (Paid): ${fmt(amount)}` : `📝 కొత్త ${isCust ? 'ఉద్దెర' : 'మెటీరియల్'}: ${fmt(amount)}`;
-    const msg = `🐔 ACH — Abhijith Chicken Hub\n\nనమస్తే ${activeParty.name} గారు,\n${label}${item ? `\nవివరాలు: ${item}` : ''}${qty ? ` (${qty} KG)` : ''}\n\nప్రస్తుత మొత్తం బాకీ: ${fmt(newBal)}\n\nపూర్తి పాత రిపోర్ట్ చూడటానికి:\n${link}`;
+    const details = [];
+    if (!isCust && birds) details.push(`బర్డ్స్: ${birds}`);
+    if (qty) details.push(`బరువు: ${qty} KG`);
+    if (rate) details.push(`రేటు: ₹${rate}/KG`);
+    if (item) details.push(`ఐటమ్: ${item}`);
+
+    const label = typeVal === 'payment'
+      ? `✅ జమ (Paid): ${fmt(amount)}`
+      : `📝 కొత్త ${isCust ? 'ఉద్దెర' : 'మెటీరియల్'} బిల్లు: ${fmt(amount)}${paidNow > 0 ? `\n💸 చెల్లించింది (Paid Now): ${fmt(paidNow)}` : ''}`;
+
+    const msg = `🐔 ACH — Abhijith Chicken Hub\n\nనమస్తే ${activeParty.name} గారు,\n${label}${details.length ? '\n' + details.join(' | ') : ''}\n\nప్రస్తుత మొత్తం బాకీ: ${fmt(newBal)}\n\nపూర్తి పాత రిపోర్ట్ చూడటానికి:\n${link}`;
     window.open(`https://wa.me/91${activeParty.phone.replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(msg)}`, '_blank');
   }
 });
