@@ -57,6 +57,14 @@ th,td{padding:10px 6px;border-bottom:1px solid #e5e7eb;text-align:left;vertical-
 th{background:#f0fdf4;color:#064e3b;font-size:12px}
 .amt-plus{color:#b91c1c;font-weight:900}
 .amt-minus{color:#047857;font-weight:900}
+.bill-link{
+  display:inline-block;margin-top:5px;background:#e0f2fe;color:#075985;
+  padding:3px 8px;border-radius:6px;text-decoration:none;font-size:11px;font-weight:800;
+}
+.retry-btn{
+  background:#065f46;color:#fff;border:0;padding:9px 16px;
+  border-radius:10px;font-weight:800;font-size:13px;cursor:pointer;margin-top:10px;
+}
 .empty{text-align:center;color:#64748b;padding:16px}
 
 footer{
@@ -65,7 +73,7 @@ footer{
 }
 @media print{
   body{background:#fff;padding:0}
-  .head-actions{display:none}
+  .head-actions,.bill-link{display:none}
   .card{box-shadow:none;border:1px solid #ccc}
 }
 @media(min-width:560px){
@@ -147,8 +155,10 @@ const SUPABASE_URL = 'https://qgrsxemkkqjrtewxobqt.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_O3bV2fyqcnZMW9m5xcwtLQ_EhNkluJy';
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
+// లింక్ చివర స్పేస్‌లు లేదా అదనపు అక్షరాలు వచ్చినా క్లీన్ చేస్తుంది
 const params = new URLSearchParams(window.location.search);
-const token = params.get('t');
+const rawToken = params.get('t') || '';
+const token = rawToken.trim().replace(/[^a-zA-Z0-9-]/g, '');
 
 function fmt(n) {
   return '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
@@ -160,87 +170,123 @@ function fmtDate(d) {
   return dt.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
 }
 
-async function loadLedger() {
+async function loadLedger(retryCount = 0) {
   const loadingCard = document.getElementById('loadingCard');
   if (!token) {
-    loadingCard.textContent = 'లింక్ సరైనది కాదు. దయచేసి సరైన లింక్ ఓపెన్ చేయండి.';
+    loadingCard.innerHTML = `<div style="color:#b91c1c;">లింక్ సరైనది కాదు. దయచేసి పూర్తి లింక్ ఓపెన్ చేయండి.</div>`;
     return;
   }
 
-  // Try suppliers first
-  let isSupplier = true;
-  let { data: party } = await supabase.from('suppliers').select('*').eq('token', token).maybeSingle();
+  loadingCard.style.display = 'block';
+  loadingCard.textContent = retryCount > 0 ? 'నెట్‌వర్క్ స్లోగా ఉంది, మళ్లీ ప్రయత్నిస్తోంది...' : 'లోడ్ అవుతోంది...';
 
-  if (!party) {
-    isSupplier = false;
-    const res = await supabase.from('credit_customers').select('*').eq('token', token).maybeSingle();
-    party = res.data;
-  }
+  try {
+    let isSupplier = true;
+    let { data: party, error: err1 } = await supabase
+      .from('suppliers').select('*').eq('token', token).maybeSingle();
 
-  if (!party) {
-    loadingCard.textContent = 'ఈ ఖాతా కనిపించలేదు.';
-    return;
-  }
+    if (!party && !err1) {
+      isSupplier = false;
+      const res = await supabase
+        .from('credit_customers').select('*').eq('token', token).maybeSingle();
+      party = res.data;
+      if (res.error) err1 = res.error;
+    }
 
-  const ledgerTable = isSupplier ? 'supplier_ledger' : 'credit_ledger';
-  const fk = isSupplier ? 'supplier_id' : 'customer_id';
+    if (err1) {
+      if (retryCount < 2) {
+        setTimeout(() => loadLedger(retryCount + 1), 1500);
+        return;
+      }
+      throw err1;
+    }
 
-  const { data: entries } = await supabase
-    .from(ledgerTable)
-    .select('*')
-    .eq(fk, party.id)
-    .order('entry_date', { ascending: false })
-    .order('created_at', { ascending: false });
-
-  const badge = document.getElementById('partyTypeBadge');
-  badge.textContent = isSupplier ? '🚚 సప్లయర్ ఖాతా (Supplier)' : '📝 ఉద్దెర కస్టమర్ ఖాతా (Credit)';
-  badge.classList.toggle('cust', !isSupplier);
-
-  document.getElementById('totalLabel').textContent = isSupplier ? 'మొత్తం మెటీరియల్' : 'మొత్తం ఉద్దెర';
-  document.getElementById('partyName').textContent = party.name || '-';
-  document.getElementById('partyPhone').textContent = party.phone ? `📞 ${party.phone}` : '📞 నంబర్ లేదు';
-
-  let totalDue = 0, totalPaid = 0;
-  const rows = entries || [];
-  rows.forEach(e => {
-    const amt = Number(e.amount || 0);
-    if (e.entry_type === 'payment') totalPaid += amt;
-    else totalDue += amt;
-  });
-
-  const balance = totalDue - totalPaid;
-  document.getElementById('totalDue').textContent = fmt(totalDue);
-  document.getElementById('totalPaid').textContent = fmt(totalPaid);
-  document.getElementById('balance').textContent = fmt(balance);
-  document.getElementById('balBox').classList.toggle('clear', balance <= 0);
-
-  const body = document.getElementById('historyBody');
-  if (rows.length === 0) {
-    body.innerHTML = `<tr><td colspan="4" class="empty">లావాదేవీలు ఏవీ లేవు.</td></tr>`;
-  } else {
-    body.innerHTML = rows.map(e => {
-      const isPay = e.entry_type === 'payment';
-      const typeLabel = isPay ? '✅ జమ' : (isSupplier ? '🚚 మెటీరియల్' : '📝 ఉద్దెర');
-      const details = [
-        e.item_name || '',
-        e.quantity ? `${e.quantity} KG` : '',
-        e.rate ? `@ ₹${e.rate}` : '',
-        e.note || ''
-      ].filter(Boolean).join(' • ') || '-';
-
-      return `
-        <tr>
-          <td>${fmtDate(e.entry_date)}</td>
-          <td><strong>${typeLabel}</strong></td>
-          <td>${details}</td>
-          <td style="text-align:right;" class="${isPay ? 'amt-minus' : 'amt-plus'}">${isPay ? '−' : '+'}${fmt(e.amount)}</td>
-        </tr>
+    if (!party) {
+      loadingCard.innerHTML = `
+        <div style="color:#b91c1c;">ఈ ఖాతా కనిపించలేదు.</div>
+        <div style="font-size:12px;color:#52645a;margin-top:4px;">ఒకవేళ ఖాతా కొత్తగా అప్‌డేట్ చేసి ఉంటే, దయచేసి కొత్త లింక్ ఓపెన్ చేయండి.</div>
+        <button type="button" class="retry-btn" onclick="location.reload()">🔄 మళ్లీ ప్రయత్నించండి</button>
       `;
-    }).join('');
-  }
+      return;
+    }
 
-  loadingCard.style.display = 'none';
-  document.getElementById('content').style.display = 'block';
+    const ledgerTable = isSupplier ? 'supplier_ledger' : 'credit_ledger';
+    const fk = isSupplier ? 'supplier_id' : 'customer_id';
+
+    const { data: entries, error: err2 } = await supabase
+      .from(ledgerTable)
+      .select('*')
+      .eq(fk, party.id)
+      .order('entry_date', { ascending: false })
+      .order('created_at', { ascending: false });
+
+    if (err2) {
+      if (retryCount < 2) {
+        setTimeout(() => loadLedger(retryCount + 1), 1500);
+        return;
+      }
+      throw err2;
+    }
+
+    const badge = document.getElementById('partyTypeBadge');
+    badge.textContent = isSupplier ? '🚚 సప్లయర్ ఖాతా (Supplier)' : '📝 ఉద్దెర కస్టమర్ ఖాతా (Credit)';
+    badge.classList.toggle('cust', !isSupplier);
+
+    document.getElementById('totalLabel').textContent = isSupplier ? 'మొత్తం మెటీరియల్' : 'మొత్తం ఉద్దెర';
+    document.getElementById('partyName').textContent = party.name || '-';
+    document.getElementById('partyPhone').textContent = party.phone ? `📞 ${party.phone}` : '📞 నంబర్ లేదు';
+
+    let totalDue = 0, totalPaid = 0;
+    const rows = entries || [];
+    rows.forEach(e => {
+      const amt = Number(e.amount || 0);
+      if (e.entry_type === 'payment') totalPaid += amt;
+      else totalDue += amt;
+    });
+
+    const balance = totalDue - totalPaid;
+    document.getElementById('totalDue').textContent = fmt(totalDue);
+    document.getElementById('totalPaid').textContent = fmt(totalPaid);
+    document.getElementById('balance').textContent = fmt(balance);
+    document.getElementById('balBox').classList.toggle('clear', balance <= 0);
+
+    const body = document.getElementById('historyBody');
+    if (rows.length === 0) {
+      body.innerHTML = `<tr><td colspan="4" class="empty">లావాదేవీలు ఏవీ లేవు.</td></tr>`;
+    } else {
+      body.innerHTML = rows.map(e => {
+        const isPay = e.entry_type === 'payment';
+        const typeLabel = isPay ? '✅ జమ' : (isSupplier ? '🚚 మెటీరియల్' : '📝 ఉద్దెర');
+        const details = [
+          e.item_name || '',
+          e.quantity ? `${e.quantity} KG` : '',
+          e.rate ? `@ ₹${e.rate}` : '',
+          e.note || ''
+        ].filter(Boolean).join(' • ') || '-';
+
+        const photoHtml = e.bill_image_url
+          ? `<br><a href="${e.bill_image_url}" target="_blank" class="bill-link">📷 బిల్లు ఫోటో</a>`
+          : '';
+
+        return `
+          <tr>
+            <td>${fmtDate(e.entry_date)}</td>
+            <td><strong>${typeLabel}</strong></td>
+            <td>${details}${photoHtml}</td>
+            <td style="text-align:right;" class="${isPay ? 'amt-minus' : 'amt-plus'}">${isPay ? '−' : '+'}${fmt(e.amount)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    loadingCard.style.display = 'none';
+    document.getElementById('content').style.display = 'block';
+  } catch (err) {
+    loadingCard.innerHTML = `
+      <div style="color:#b91c1c;">నెట్‌వర్క్ సమస్య ఉంది. దయచేసి మళ్లీ ట్రై చేయండి.</div>
+      <button type="button" class="retry-btn" onclick="location.reload()">🔄 Retry</button>
+    `;
+  }
 }
 
 loadLedger();
