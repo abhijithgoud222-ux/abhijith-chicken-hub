@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#064e3b">
-<title>ACH — Owner Khata Book (Suppliers & Credit)</title>
+<title>ACH — Owner Khata Book (With Bill Photos)</title>
 <style>
 *{box-sizing:border-box}
 :root{--green:#065f46;--dark:#064e3b;--gold:#f59e0b;--border:#dbe7e0;--text:#172b24;--muted:#52645a}
@@ -83,6 +83,9 @@ input,select{
 .entry-amt{font-size:15px;font-weight:900}
 .entry-amt.plus{color:#b91c1c}
 .entry-amt.minus{color:#047857}
+.bill-preview{
+  margin-top:8px;max-width:100%;max-height:160px;border-radius:10px;border:1.5px solid #cbd5e1;display:none;
+}
 </style>
 </head>
 <body>
@@ -102,7 +105,6 @@ input,select{
 </header>
 
 <div class="wrap">
-  <!-- Login Section -->
   <div id="loginBox" class="card" style="display:none;max-width:420px;margin:24px auto;">
     <h2 style="margin:0 0 8px;color:#064e3b;">🔐 Owner Login</h2>
     <label>Owner Email</label>
@@ -113,7 +115,6 @@ input,select{
     <p id="loginMsg" style="font-size:13px;color:#b91c1c;font-weight:700;margin-top:8px;"></p>
   </div>
 
-  <!-- Main Khata App -->
   <div id="app" style="display:none;">
     <div class="tabs">
       <button type="button" class="tab-btn active" id="tabCustomers">📝 ఉద్దెర కస్టమర్లు (Credit)</button>
@@ -131,7 +132,6 @@ input,select{
       </div>
     </div>
 
-    <!-- Add New Party Card -->
     <div class="card">
       <h3 style="margin:0 0 8px;color:#064e3b;font-size:15px;" id="addTitle">➕ కొత్త ఉద్దెర కస్టమర్‌ను యాడ్ చేయండి</h3>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
@@ -148,7 +148,6 @@ input,select{
       <button type="button" class="btn btn-gold" id="addPartyBtn">➕ ఖాతా క్రియేట్ చేయండి</button>
     </div>
 
-    <!-- Parties List -->
     <div class="card">
       <h3 style="margin:0 0 6px;color:#064e3b;font-size:15px;" id="listTitle">📋 కస్టమర్ల బాకీ లిస్ట్</h3>
       <input id="searchParty" placeholder="పేరు లేదా ఫోన్ నంబర్‌తో వెతకండి..." style="margin-top:6px;">
@@ -157,7 +156,7 @@ input,select{
   </div>
 </div>
 
-<!-- 1. Add / Edit Entry Modal -->
+<!-- 1. Add / Edit Entry Modal (With Bill Photo Upload) -->
 <div class="modal" id="entryModal">
   <div class="modal-box">
     <h3 style="margin:0 0 4px;color:#064e3b;" id="modalTitle">ఎంట్రీ వేయండి</h3>
@@ -207,6 +206,11 @@ input,select{
     <label>నోట్ (Optional)</label>
     <input id="entryNote" placeholder="ఏమైనా అదనపు వివరాలు">
 
+    <!-- NEW: Bill Photo Upload -->
+    <label style="color:#075985;">📷 బిల్లు ఫోటో / స్క్రీన్‌షాట్ (Optional)</label>
+    <input id="entryBillPhoto" type="file" accept="image/*" style="padding:8px;font-size:13px;">
+    <img id="billPreview" class="bill-preview" alt="Bill Preview">
+
     <button type="button" class="btn btn-gold" id="saveEntryBtn">💾 సేవ్ చేసి WhatsApp పంపండి</button>
     <button type="button" class="btn" style="background:#64748b;" onclick="closeModal('entryModal')">Cancel</button>
   </div>
@@ -225,7 +229,7 @@ input,select{
   </div>
 </div>
 
-<!-- 3. History Modal (Edit & Delete Entries) -->
+<!-- 3. History Modal -->
 <div class="modal" id="historyModal">
   <div class="modal-box">
     <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -246,12 +250,13 @@ const BASE_LEDGER_URL = 'https://abhijithchickenhub.in/ledger.html?t=';
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-let mode = 'customer'; // 'customer' | 'supplier'
+let mode = 'customer';
 let parties = [];
 let allEntries = [];
 let balances = {};
 let activeParty = null;
 let editingEntryId = null;
+let editingEntryOldPhoto = null;
 let editingPartyId = null;
 
 function fmt(n) {
@@ -260,7 +265,31 @@ function fmt(n) {
 
 window.closeModal = (id) => { document.getElementById(id).style.display = 'none'; };
 
-// Auth Check
+// Photo preview
+document.getElementById('entryBillPhoto').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  const prev = document.getElementById('billPreview');
+  if (file) {
+    prev.src = URL.createObjectURL(file);
+    prev.style.display = 'block';
+  } else {
+    prev.style.display = 'none';
+  }
+});
+
+async function uploadBillPhoto(file) {
+  if (!file) return null;
+  const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+  const fileName = `${SHOP_ID}/${Date.now()}_${Math.random().toString(36).slice(2,8)}.${ext}`;
+  const { error } = await supabase.storage.from('bill-photos').upload(fileName, file, { upsert: true });
+  if (error) {
+    alert('ఫోటో అప్‌లోడ్ కాలేదు: ' + error.message);
+    return null;
+  }
+  const { data } = supabase.storage.from('bill-photos').getPublicUrl(fileName);
+  return data?.publicUrl || null;
+}
+
 async function checkAuth() {
   const { data: { session } } = await supabase.auth.getSession();
   if (!session) {
@@ -287,7 +316,6 @@ document.getElementById('logoutBtn').addEventListener('click', async () => {
   checkAuth();
 });
 
-// Tabs
 document.getElementById('tabCustomers').addEventListener('click', () => switchMode('customer'));
 document.getElementById('tabSuppliers').addEventListener('click', () => switchMode('supplier'));
 
@@ -351,8 +379,8 @@ function renderList() {
     const link = BASE_LEDGER_URL + p.token;
     const isCust = mode === 'customer';
     const waText = isCust
-      ? `నమస్తే ${p.name} గారు 🙏\nఅభిజిత్ చికెన్ హబ్ (ACH) లో మీ ప్రస్తుత బాకీ: ${fmt(bal)}\n\nమీ పూర్తి పాత లెక్కలు చూడటానికి ఈ లింక్ ఓపెన్ చేయండి:\n${link}`
-      : `నమస్తే ${p.name} గారు 🙏\nఅభిజిత్ చికెన్ హబ్ (ACH) ఖాతా బాకీ: ${fmt(bal)}\n\nపూర్తి రిపోర్ట్ కోసం ఈ లింక్ ఓపెన్ చేయండి:\n${link}`;
+      ? `నమస్తే ${p.name} గారు 🙏\nఅభిజిత్ చికెన్ హబ్ (ACH) లో మీ ప్రస్తుత బాకీ: ${fmt(bal)}\n\nమీ పూర్తి పాత లెక్కలు & బిల్లు ఫోటోలు చూడటానికి ఈ లింక్ ఓపెన్ చేయండి:\n${link}`
+      : `నమస్తే ${p.name} గారు 🙏\nఅభిజిత్ చికెన్ హబ్ (ACH) ఖాతా బాకీ: ${fmt(bal)}\n\nపూర్తి రిపోర్ట్ & బిల్లు ఫోటోల కోసం ఈ లింక్ ఓపెన్ చేయండి:\n${link}`;
 
     const cleanNum = p.phone ? p.phone.replace(/\D/g, '').slice(-10) : '';
     const waUrl = cleanNum ? `https://wa.me/91${cleanNum}?text=${encodeURIComponent(waText)}` : '#';
@@ -391,10 +419,9 @@ function renderList() {
 
 document.getElementById('searchParty').addEventListener('input', renderList);
 
-// Pick from Phone Contacts
 document.getElementById('pickContactBtn').addEventListener('click', async () => {
   if (!('contacts' in navigator && 'ContactsManager' in window)) {
-    alert('ఈ బ్రౌజర్‌లో డైరెక్ట్ కాంటాక్ట్ పికర్ సపోర్ట్ లేదు. దయచేసి పేరు, నంబర్ మామూలుగా టైప్ చేయండి (Android Chrome లో పనిచేస్తుంది).');
+    alert('ఈ బ్రౌజర్‌లో డైరెక్ట్ కాంటాక్ట్ పికర్ సపోర్ట్ లేదు.');
     return;
   }
   try {
@@ -407,7 +434,6 @@ document.getElementById('pickContactBtn').addEventListener('click', async () => 
   } catch (err) {}
 });
 
-// Add Party
 document.getElementById('addPartyBtn').addEventListener('click', async () => {
   const name = document.getElementById('newName').value.trim();
   const phone = document.getElementById('newPhone').value.trim();
@@ -423,7 +449,6 @@ document.getElementById('addPartyBtn').addEventListener('click', async () => {
   loadData();
 });
 
-// Edit Party
 function openEditPartyModal(party) {
   editingPartyId = party.id;
   document.getElementById('editPartyName').value = party.name;
@@ -445,7 +470,6 @@ document.getElementById('savePartyEditBtn').addEventListener('click', async () =
   loadData();
 });
 
-// Delete Party
 async function deleteParty(party) {
   if (!confirm(`"${party.name}" ఖాతా మరియు అందులోని అన్ని ఎంట్రీలను పూర్తిగా తొలగించాలా?`)) return;
   const table = mode === 'customer' ? 'credit_customers' : 'suppliers';
@@ -454,7 +478,6 @@ async function deleteParty(party) {
   loadData();
 }
 
-// History Modal (Edit & Delete Entries)
 function openHistoryModal(party) {
   activeParty = party;
   const fk = mode === 'customer' ? 'customer_id' : 'supplier_id';
@@ -483,6 +506,7 @@ function openHistoryModal(party) {
         <div class="entry-info">
           <strong>${isPay ? '✅ జమ (Paid)' : (mode === 'supplier' ? '🚚 మెటీరియల్' : '📝 ఉద్దెర')}</strong><br>
           <span style="color:#52645a;">${detail}</span>
+          ${e.bill_image_url ? `<br><a href="${e.bill_image_url}" target="_blank" style="color:#075985;font-weight:800;font-size:11px;">📷 బిల్లు ఫోటో చూడండి</a>` : ''}
         </div>
         <div style="text-align:right;">
           <div class="entry-amt ${isPay ? 'minus' : 'plus'}">${isPay ? '−' : '+'}${fmt(e.amount)}</div>
@@ -512,7 +536,6 @@ async function deleteEntry(entry, party) {
   openHistoryModal(party);
 }
 
-// Auto-calc Total & Remaining Balance
 function autoCalc() {
   const q = Number(document.getElementById('entryQty').value) || 0;
   const r = Number(document.getElementById('entryRate').value) || 0;
@@ -556,9 +579,20 @@ document.getElementById('entryType').addEventListener('change', syncModalFields)
 function openEntryModal(party, type, existingEntry) {
   activeParty = party;
   editingEntryId = existingEntry ? existingEntry.id : null;
+  editingEntryOldPhoto = existingEntry ? existingEntry.bill_image_url : null;
+
   document.getElementById('modalTitle').textContent = editingEntryId ? '✏️ ఎంట్రీ మార్చండి (Edit)' : 'ఎంట్రీ వేయండి';
   document.getElementById('modalPartyName').textContent = `${party.name} (ప్రస్తుత బాకీ: ${fmt(balances[party.id] || 0)})`;
   document.getElementById('entryType').value = type;
+  document.getElementById('entryBillPhoto').value = '';
+
+  const prev = document.getElementById('billPreview');
+  if (editingEntryOldPhoto) {
+    prev.src = editingEntryOldPhoto;
+    prev.style.display = 'block';
+  } else {
+    prev.style.display = 'none';
+  }
 
   if (existingEntry) {
     let birdsVal = '';
@@ -602,8 +636,19 @@ document.getElementById('saveEntryBtn').addEventListener('click', async () => {
   const item = document.getElementById('entryItem').value.trim() || null;
   const rawNote = document.getElementById('entryNote').value.trim();
   const entryDate = document.getElementById('entryDate').value;
+  const photoFile = document.getElementById('entryBillPhoto').files[0];
 
   if (!amount || amount <= 0) { alert('సరైన అమౌంట్ నమోదు చేయండి.'); return; }
+
+  const saveBtn = document.getElementById('saveEntryBtn');
+  saveBtn.disabled = true;
+  saveBtn.textContent = 'సేవ్ అవుతోంది...';
+
+  let billUrl = editingEntryOldPhoto || null;
+  if (photoFile) {
+    const uploadedUrl = await uploadBillPhoto(photoFile);
+    if (uploadedUrl) billUrl = uploadedUrl;
+  }
 
   const isCust = mode === 'customer';
   const table = isCust ? 'credit_ledger' : 'supplier_ledger';
@@ -615,11 +660,12 @@ document.getElementById('saveEntryBtn').addEventListener('click', async () => {
 
   if (editingEntryId) {
     const updatePayload = isCust
-      ? { entry_type: typeVal === 'payment' ? 'payment' : 'credit', quantity: qty, item_name: item, amount, note: finalNote, entry_date: entryDate }
-      : { entry_type: typeVal === 'payment' ? 'payment' : 'purchase', quantity: qty, rate, amount, note: finalNote, entry_date: entryDate };
+      ? { entry_type: typeVal === 'payment' ? 'payment' : 'credit', quantity: qty, item_name: item, amount, note: finalNote, entry_date: entryDate, bill_image_url: billUrl }
+      : { entry_type: typeVal === 'payment' ? 'payment' : 'purchase', quantity: qty, rate, amount, note: finalNote, entry_date: entryDate, bill_image_url: billUrl };
 
     const { error } = await supabase.from(table).update(updatePayload).eq('id', editingEntryId);
-    if (error) { alert('అప్‌డేట్ కాలేదు: ' + error.message); return; }
+    saveBtn.disabled = false;
+    if (error) { alert('అప్‌డేట్ కాలేదు: ' + error.message); syncModalFields(); return; }
 
     closeModal('entryModal');
     editingEntryId = null;
@@ -637,7 +683,8 @@ document.getElementById('saveEntryBtn').addEventListener('click', async () => {
       item_name: item,
       amount,
       note: finalNote,
-      entry_date: entryDate
+      entry_date: entryDate,
+      bill_image_url: billUrl
     });
     if (paidNow > 0) {
       entriesToInsert.push({
@@ -658,7 +705,8 @@ document.getElementById('saveEntryBtn').addEventListener('click', async () => {
       rate,
       amount,
       note: finalNote,
-      entry_date: entryDate
+      entry_date: entryDate,
+      bill_image_url: billUrl
     });
     if (paidNow > 0) {
       entriesToInsert.push({
@@ -673,7 +721,8 @@ document.getElementById('saveEntryBtn').addEventListener('click', async () => {
   }
 
   const { error } = await supabase.from(table).insert(entriesToInsert);
-  if (error) { alert('సేవ్ కాలేదు: ' + error.message); return; }
+  saveBtn.disabled = false;
+  if (error) { alert('సేవ్ కాలేదు: ' + error.message); syncModalFields(); return; }
 
   const oldBal = balances[activeParty.id] || 0;
   const newBal = typeVal === 'payment' ? (oldBal - amount) : (oldBal + amount - paidNow);
@@ -693,7 +742,7 @@ document.getElementById('saveEntryBtn').addEventListener('click', async () => {
       ? `✅ జమ (Paid): ${fmt(amount)}`
       : `📝 కొత్త ${isCust ? 'ఉద్దెర' : 'మెటీరియల్'} బిల్లు: ${fmt(amount)}${paidNow > 0 ? `\n💸 చెల్లించింది (Paid Now): ${fmt(paidNow)}` : ''}`;
 
-    const msg = `🐔 ACH — Abhijith Chicken Hub\n\nనమస్తే ${activeParty.name} గారు,\n${label}${details.length ? '\n' + details.join(' | ') : ''}\n\nప్రస్తుత మొత్తం బాకీ: ${fmt(newBal)}\n\nపూర్తి పాత రిపోర్ట్ చూడటానికి:\n${link}`;
+    const msg = `🐔 ACH — Abhijith Chicken Hub\n\nనమస్తే ${activeParty.name} గారు,\n${label}${details.length ? '\n' + details.join(' | ') : ''}\n\nప్రస్తుత మొత్తం బాకీ: ${fmt(newBal)}\n\nపూర్తి పాత రిపోర్ట్ & బిల్లు ఫోటో చూడటానికి:\n${link}`;
     window.open(`https://wa.me/91${activeParty.phone.replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(msg)}`, '_blank');
   }
 });
