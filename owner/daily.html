@@ -79,6 +79,13 @@ header{
 }
 .flow-row:last-child{border-bottom:0;background:#f0fdf4;font-weight:900}
 
+.filter-bar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.f-btn{
+  padding:7px 11px;border:1.5px solid #cbd5e1;border-radius:10px;
+  background:#fff;color:#064e3b;font-size:12px;font-weight:800;cursor:pointer;
+}
+.f-btn.active{background:#064e3b;color:#fff;border-color:#064e3b}
+
 table{width:100%;border-collapse:collapse;margin-top:8px;font-size:12px}
 th,td{padding:8px 6px;border-bottom:1px solid #e5e7eb;text-align:left;vertical-align:middle}
 th{background:#f0fdf4;color:#064e3b;font-size:11px}
@@ -110,7 +117,7 @@ th{background:#f0fdf4;color:#064e3b;font-size:11px}
 
 @media print{
   body{background:#fff;padding:0}
-  .nav-btn,.date-bar button,.btn-sm,.edit-all-btn,#confirmStockBtn{display:none}
+  .nav-btn,.date-bar button,.btn-sm,.edit-all-btn,#confirmStockBtn,.filter-bar{display:none}
   .card{box-shadow:none;border:1px solid #ccc}
 }
 @media(min-width:650px){
@@ -131,6 +138,7 @@ th{background:#f0fdf4;color:#064e3b;font-size:11px}
     </div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;">
       <button type="button" class="nav-btn edit-all-btn" style="background:#d97706;color:#fff;" id="openEditAllBtn">✏️ Edit All</button>
+      <a href="/owner/calc.html" class="nav-btn" style="background:#047857;color:#fff;">🧮 Calc</a>
       <a href="/owner/khata.html" class="nav-btn">📒 ఖాతాబుక్</a>
       <a href="/owner/index.html" class="nav-btn">⬅ Home</a>
       <button type="button" class="nav-btn" style="background:#fff;color:#064e3b;" onclick="window.print()">🖨️</button>
@@ -280,6 +288,33 @@ th{background:#f0fdf4;color:#064e3b;font-size:11px}
         </table>
       </div>
     </div>
+
+    <!-- 5. History Table (Last 5 Days / Week / Month) -->
+    <div class="card">
+      <h3 style="margin:0 0 6px;color:#064e3b;font-size:15px;">📜 పాత రోజుల బిజినెస్ & స్టాక్ హిస్టరీ</h3>
+      <div class="filter-bar">
+        <button type="button" class="f-btn active" data-days="5">గత 5 రోజులు</button>
+        <button type="button" class="f-btn" data-days="7">గత వారం (7)</button>
+        <button type="button" class="f-btn" data-days="30">గత నెల (30)</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>తేదీ</th>
+              <th>Open</th>
+              <th>వచ్చినవి</th>
+              <th>అమ్మినవి</th>
+              <th>రాత్రి</th>
+              <th>సేల్ (₹)</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody">
+            <tr><td colspan="6" class="empty">లోడ్ అవుతోంది...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -398,6 +433,7 @@ let supMapGlobal = {};
 let editingOrderId = null;
 let editingSupId = null;
 let saveTimer = null;
+let historyDays = 5;
 
 window.closeModal = (id) => { document.getElementById(id).style.display = 'none'; };
 
@@ -458,6 +494,7 @@ function scheduleCloudSave() {
       syncStatus.textContent = '✅ Auto-Saved';
       syncStatus.style.background = '#dcfce7';
       syncStatus.style.color = '#166534';
+      loadHistoryTable();
     }
   }, 500);
 }
@@ -503,6 +540,7 @@ document.getElementById('confirmStockBtn').addEventListener('click', async () =>
     syncStatus.textContent = '✅ Confirmed';
     syncStatus.style.background = '#dcfce7';
     syncStatus.style.color = '#166534';
+    loadHistoryTable();
     setTimeout(() => {
       btn.textContent = '✅ కన్ఫర్మ్ & సేవ్ చేయండి (ఈ తేదీకి ఫీడ్ చేయండి)';
     }, 2500);
@@ -529,6 +567,86 @@ function recalcFrom(source, triggerSave = true) {
 openingInput.addEventListener('input', () => recalcFrom('opening', true));
 nightInput.addEventListener('input', () => recalcFrom('night', true));
 soldInput.addEventListener('input', () => recalcFrom('sold', true));
+
+// History Filter Buttons
+document.querySelectorAll('.f-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    historyDays = Number(btn.dataset.days);
+    loadHistoryTable();
+  });
+});
+
+async function loadHistoryTable() {
+  const tbody = document.getElementById('historyBody');
+  if (!tbody) return;
+  tbody.innerHTML = `<tr><td colspan="6" class="empty">లోడ్ అవుతోంది...</td></tr>`;
+
+  const endD = new Date(dateInput.value + 'T12:00:00');
+  const startD = new Date(endD);
+  startD.setDate(endD.getDate() - (historyDays - 1));
+  const startDateStr = startD.toISOString().slice(0, 10);
+  const endDateStr = endD.toISOString().slice(0, 10);
+
+  const [stockRes, supRes, ordRes] = await Promise.all([
+    supabase.from('daily_stock').select('*').eq('shop_id', SHOP_ID).gte('stock_date', startDateStr).lte('stock_date', endDateStr),
+    supabase.from('supplier_ledger').select('entry_date, entry_type, note').eq('shop_id', SHOP_ID).gte('entry_date', startDateStr).lte('entry_date', endDateStr),
+    supabase.from('customer_orders').select('created_at, total_amount').eq('shop_id', SHOP_ID).gte('created_at', startDateStr + 'T00:00:00+05:30').lte('created_at', endDateStr + 'T23:59:59+05:30')
+  ]);
+
+  const map = {};
+  for (let i = 0; i < historyDays; i++) {
+    const d = new Date(endD);
+    d.setDate(endD.getDate() - i);
+    const ds = d.toISOString().slice(0, 10);
+    map[ds] = { open: 0, birdsIn: 0, sold: '-', night: '-', sales: 0 };
+  }
+
+  (stockRes.data || []).forEach(s => {
+    if (map[s.stock_date]) {
+      map[s.stock_date].open = s.opening_birds ?? 0;
+      map[s.stock_date].sold = s.sold_birds !== null ? s.sold_birds : '-';
+      map[s.stock_date].night = s.night_birds !== null ? s.night_birds : '-';
+    }
+  });
+
+  (supRes.data || []).forEach(e => {
+    if (e.entry_type !== 'payment' && map[e.entry_date]) {
+      const m = (e.note || '').match(/(\d+)\s*Birds/i);
+      if (m) map[e.entry_date].birdsIn += Number(m[1]);
+    }
+  });
+
+  (ordRes.data || []).forEach(o => {
+    const ds = new Date(o.created_at).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+    if (map[ds]) map[ds].sales += Number(o.total_amount || 0);
+  });
+
+  const dates = Object.keys(map).sort().reverse();
+  tbody.innerHTML = dates.map(ds => {
+    const r = map[ds];
+    const shortD = ds.slice(8, 10) + '/' + ds.slice(5, 7);
+    return `
+      <tr style="cursor:pointer;" data-date="${ds}">
+        <td><strong style="color:#075985;text-decoration:underline;">${shortD}</strong></td>
+        <td>${r.open}</td>
+        <td>+${r.birdsIn}</td>
+        <td style="color:#065f46;font-weight:800;">${r.sold}</td>
+        <td style="color:#b45309;font-weight:800;">${r.night}</td>
+        <td><strong>${fmt(r.sales)}</strong></td>
+      </tr>
+    `;
+  }).join('');
+
+  tbody.querySelectorAll('tr[data-date]').forEach(tr => {
+    tr.addEventListener('click', () => {
+      dateInput.value = tr.dataset.date;
+      loadDailyReport();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+}
 
 // Master Edit All Modal
 function openEditAllModal() {
@@ -747,6 +865,8 @@ async function loadDailyReport() {
       suppliersBody.appendChild(tr);
     });
   }
+
+  loadHistoryTable();
 }
 
 function openEditOrder(o) {
