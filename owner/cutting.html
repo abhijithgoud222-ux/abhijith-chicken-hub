@@ -262,15 +262,15 @@ function shiftDate(dateStr, days) {
   return d.toISOString().slice(0, 10);
 }
 
-dateInput.addEventListener('change', loadAll);
-document.getElementById('loadDateBtn').addEventListener('click', loadAll);
+dateInput.addEventListener('change', () => loadAll(false));
+document.getElementById('loadDateBtn').addEventListener('click', () => loadAll(false));
 document.getElementById('prevDayBtn').addEventListener('click', () => {
   dateInput.value = shiftDate(dateInput.value || todayStr, -1);
-  loadAll();
+  loadAll(false);
 });
 document.getElementById('todayBtn').addEventListener('click', () => {
   dateInput.value = todayStr;
-  loadAll();
+  loadAll(false);
 });
 
 function playBeep() {
@@ -362,7 +362,7 @@ async function checkAuth() {
   }
   document.getElementById('loginBox').style.display = 'none';
   document.getElementById('app').style.display = 'block';
-  loadAll();
+  loadAll(false);
 }
 
 document.getElementById('loginBtn').addEventListener('click', async () => {
@@ -411,8 +411,8 @@ async function loadAll(shouldSync = false) {
   document.getElementById('remLive').textContent = remaining;
   document.getElementById('totalWeight').textContent = totalWeight.toFixed(1) + ' KG';
 
-  // కటింగ్ ఎంట్రీ సేవ్/డిలీట్ అయిన వెంటనే మెయిన్ daily_stock లో అప్‌డేట్ అవుతుంది
-  if (shouldSync) {
+  // కటింగ్ ఎంట్రీలు ఉన్నా, సేవ్/డిలీట్ చేసినా వెంటనే daily_stock లో అప్‌డేట్ అవుతుంది
+  if (shouldSync || logs.length > 0) {
     await syncDailyStock(selectedDate, opening, totalCut, remaining);
   }
 
