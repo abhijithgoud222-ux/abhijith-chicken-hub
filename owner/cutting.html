@@ -340,6 +340,18 @@ document.getElementById('wReset').addEventListener('click', () => {
   wInput.value = '0';
 });
 
+// daily_stock టేబుల్‌లో ఆటోమేటిక్‌గా అప్‌డేట్ చేసే ఫంక్షన్
+async function syncDailyStock(selectedDate, opening, soldBirds, nightBirds) {
+  await supabase.from('daily_stock').upsert({
+    shop_id: SHOP_ID,
+    stock_date: selectedDate,
+    opening_birds: opening,
+    sold_birds: soldBirds,
+    night_birds: nightBirds,
+    updated_at: new Date().toISOString()
+  }, { onConflict: 'shop_id,stock_date' });
+}
+
 // Auth
 async function checkAuth() {
   const { data: { session } } = await supabase.auth.getSession();
@@ -361,7 +373,7 @@ document.getElementById('loginBtn').addEventListener('click', async () => {
   checkAuth();
 });
 
-async function loadAll() {
+async function loadAll(shouldSync = false) {
   const selectedDate = dateInput.value || todayStr;
   const prevDateStr = shiftDate(selectedDate, -1);
 
@@ -392,10 +404,17 @@ async function loadAll() {
     totalWeight += Number(l.meat_weight || 0);
   });
 
+  const remaining = totalLiveStock - totalCut;
+
   document.getElementById('totalLive').textContent = totalLiveStock;
   document.getElementById('totalCut').textContent = totalCut;
-  document.getElementById('remLive').textContent = totalLiveStock - totalCut;
+  document.getElementById('remLive').textContent = remaining;
   document.getElementById('totalWeight').textContent = totalWeight.toFixed(1) + ' KG';
+
+  // కటింగ్ ఎంట్రీ సేవ్/డిలీట్ అయిన వెంటనే మెయిన్ daily_stock లో అప్‌డేట్ అవుతుంది
+  if (shouldSync) {
+    await syncDailyStock(selectedDate, opening, totalCut, remaining);
+  }
 
   const listEl = document.getElementById('logList');
   if (logs.length === 0) {
@@ -419,7 +438,7 @@ async function loadAll() {
     div.querySelector('.del-btn').addEventListener('click', async () => {
       if (!confirm('ఈ ఎంట్రీని డిలీట్ చేయాలా?')) return;
       await supabase.from('cutting_log').delete().eq('id', l.id);
-      loadAll();
+      loadAll(true);
     });
     listEl.appendChild(div);
   });
@@ -464,7 +483,7 @@ document.getElementById('saveCutBtn').addEventListener('click', async () => {
   birdsCount = 0;
   wInput.value = '0';
   updateBirdsUI();
-  loadAll();
+  loadAll(true);
 });
 
 checkAuth();
