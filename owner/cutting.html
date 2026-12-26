@@ -340,9 +340,9 @@ document.getElementById('wReset').addEventListener('click', () => {
   wInput.value = '0';
 });
 
-// daily_stock టేబుల్‌లో ఆటోమేటిక్‌గా అప్‌డేట్ చేసే ఫంక్షన్
+// daily_stock టేబుల్‌లో ఆటోమేటిక్‌గా అప్‌డేట్ చేసే ఫంక్షన్ (ఎర్రర్ చెకింగ్‌తో)
 async function syncDailyStock(selectedDate, opening, soldBirds, nightBirds) {
-  await supabase.from('daily_stock').upsert({
+  const { error } = await supabase.from('daily_stock').upsert({
     shop_id: SHOP_ID,
     stock_date: selectedDate,
     opening_birds: opening,
@@ -350,6 +350,11 @@ async function syncDailyStock(selectedDate, opening, soldBirds, nightBirds) {
     night_birds: nightBirds,
     updated_at: new Date().toISOString()
   }, { onConflict: 'shop_id,stock_date' });
+
+  if (error) {
+    console.error('Sync Error:', error);
+    alert('Daily Stock సింక్ కాలేదు: ' + error.message);
+  }
 }
 
 // Auth
