@@ -24,6 +24,20 @@ header{
   box-shadow:0 4px 12px rgba(6,78,59,.08);border:1px solid #dbe7e0;
 }
 
+/* Date Bar */
+.date-bar{
+  display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:10px;
+}
+.date-bar input{
+  flex:1;min-width:130px;padding:8px;border:1.5px solid #cbd5e1;
+  border-radius:10px;font-size:14px;font-weight:800;color:#064e3b;
+}
+.d-btn{
+  background:#f59e0b;color:#172b24;border:0;padding:8px 10px;
+  border-radius:10px;font-weight:800;font-size:12px;cursor:pointer;
+}
+.d-btn.sec{background:#e2e8f0;color:#1e293b}
+
 /* Live Counters */
 .top-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .stat{
@@ -129,8 +143,14 @@ header{
 
   <!-- Main App -->
   <div id="app" style="display:none;">
-    <!-- 1. Live Stock Counters -->
+    <!-- 1. Date Picker + Live Stock Counters -->
     <div class="card">
+      <div class="date-bar">
+        <button type="button" class="d-btn sec" id="prevDayBtn">← నిన్న</button>
+        <input id="cutDate" type="date">
+        <button type="button" class="d-btn sec" id="todayBtn">ఈరోజు</button>
+        <button type="button" class="d-btn" id="loadDateBtn">లోడ్</button>
+      </div>
       <div class="top-stats">
         <div class="stat total">
           <div class="stat-lbl">📦 మొత్తం</div>
@@ -205,9 +225,9 @@ header{
       <button type="button" class="save-btn" id="saveCutBtn">✅ OK / సేవ్ చేయండి</button>
     </div>
 
-    <!-- 4. Today's Timeline List -->
+    <!-- 4. Selected Date's Timeline List -->
     <div class="card">
-      <div class="step-title">📜 ఈరోజు కటింగ్ లిస్ట్ (Live Tracking)</div>
+      <div class="step-title">📜 కటింగ్ లిస్ట్ (<span id="listDateLabel">ఈరోజు</span>)</div>
       <div id="logList"><div class="empty">లోడ్ అవుతోంది...</div></div>
     </div>
   </div>
@@ -228,10 +248,30 @@ const CUT_IMAGES = {
   'Boneless': '/boneless.png.jpg'
 };
 
-const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+const dateInput = document.getElementById('cutDate');
+const todayStr = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+dateInput.value = todayStr;
+
 let selectedType = 'Skinless';
 let birdsCount = 0;
 let totalLiveStock = 0;
+
+function shiftDate(dateStr, days) {
+  const d = new Date(dateStr + 'T12:00:00');
+  d.setDate(d.getDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+dateInput.addEventListener('change', loadAll);
+document.getElementById('loadDateBtn').addEventListener('click', loadAll);
+document.getElementById('prevDayBtn').addEventListener('click', () => {
+  dateInput.value = shiftDate(dateInput.value || todayStr, -1);
+  loadAll();
+});
+document.getElementById('todayBtn').addEventListener('click', () => {
+  dateInput.value = todayStr;
+  loadAll();
+});
 
 function playBeep() {
   try {
@@ -322,15 +362,17 @@ document.getElementById('loginBtn').addEventListener('click', async () => {
 });
 
 async function loadAll() {
-  const prevD = new Date(today + 'T12:00:00');
-  prevD.setDate(prevD.getDate() - 1);
-  const prevDateStr = prevD.toISOString().slice(0, 10);
+  const selectedDate = dateInput.value || todayStr;
+  const prevDateStr = shiftDate(selectedDate, -1);
+
+  document.getElementById('listDateLabel').textContent =
+    selectedDate === todayStr ? `ఈరోజు (${selectedDate})` : selectedDate;
 
   const [todayStockRes, prevStockRes, supRes, cutRes] = await Promise.all([
-    supabase.from('daily_stock').select('opening_birds').eq('shop_id', SHOP_ID).eq('stock_date', today).maybeSingle(),
+    supabase.from('daily_stock').select('opening_birds').eq('shop_id', SHOP_ID).eq('stock_date', selectedDate).maybeSingle(),
     supabase.from('daily_stock').select('night_birds').eq('shop_id', SHOP_ID).eq('stock_date', prevDateStr).maybeSingle(),
-    supabase.from('supplier_ledger').select('entry_type, note').eq('shop_id', SHOP_ID).eq('entry_date', today),
-    supabase.from('cutting_log').select('*').eq('shop_id', SHOP_ID).eq('cut_date', today).order('created_at', { ascending: false })
+    supabase.from('supplier_ledger').select('entry_type, note').eq('shop_id', SHOP_ID).eq('entry_date', selectedDate),
+    supabase.from('cutting_log').select('*').eq('shop_id', SHOP_ID).eq('cut_date', selectedDate).order('created_at', { ascending: false })
   ]);
 
   const opening = todayStockRes.data?.opening_birds ?? (prevStockRes.data?.night_birds ?? 0);
@@ -357,7 +399,7 @@ async function loadAll() {
 
   const listEl = document.getElementById('logList');
   if (logs.length === 0) {
-    listEl.innerHTML = `<div class="empty">ఈరోజు ఇంకా కటింగ్ ఎంట్రీలు వేయలేదు.</div>`;
+    listEl.innerHTML = `<div class="empty">${selectedDate} నాడు కటింగ్ ఎంట్రీలు ఏవీ లేవు.</div>`;
     return;
   }
 
@@ -401,7 +443,7 @@ document.getElementById('saveCutBtn').addEventListener('click', async () => {
 
   const { error } = await supabase.from('cutting_log').insert([{
     shop_id: SHOP_ID,
-    cut_date: today,
+    cut_date: dateInput.value || todayStr,
     cut_time: nowTime,
     cut_type: selectedType,
     birds_count: birdsCount,
