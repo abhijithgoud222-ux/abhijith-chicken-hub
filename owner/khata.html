@@ -38,6 +38,26 @@ header{
 .sum-label{font-size:12px;color:#475569;font-weight:700}
 .sum-val{font-size:20px;font-weight:900;color:#b91c1c;margin-top:4px}
 
+/* History Modal Summary (పెద్దగా బాకీ, కింద చిన్నగా మిగిలిన రెండు) */
+.hist-bal-hero{
+  margin-top:12px;padding:14px 10px;text-align:center;
+  border-radius:14px;background:#fef2f2;border:2px solid #fca5a5;
+}
+.hist-bal-hero.clear{background:#ecfdf5;border-color:#6ee7b7}
+.hist-bal-hero .h-label{font-size:12px;font-weight:800;color:#991b1b}
+.hist-bal-hero.clear .h-label{color:#065f46}
+.hist-bal-hero .h-val{font-size:32px;font-weight:900;color:#dc2626;margin-top:2px}
+.hist-bal-hero.clear .h-val{color:#047857}
+
+.hist-sub-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;margin-bottom:10px}
+.hist-sub-box{
+  border-radius:12px;padding:9px 6px;text-align:center;
+  background:#f8fafc;border:1.5px solid #e2e8f0;
+}
+.hist-sub-box.paid{background:#ecfdf5;border-color:#a7f3d0}
+.hist-sub-box .h-label{font-size:11px;font-weight:700;color:#475569}
+.hist-sub-box .h-val{font-size:16px;font-weight:900;color:#064e3b;margin-top:2px}
+
 label{display:block;font-size:12px;font-weight:800;color:#374151;margin:10px 0 4px}
 input,select{
   width:100%;padding:11px;border:1.5px solid var(--border);
@@ -206,7 +226,6 @@ input,select{
     <label>నోట్ (Optional)</label>
     <input id="entryNote" placeholder="ఏమైనా అదనపు వివరాలు">
 
-    <!-- NEW: Bill Photo Upload -->
     <label style="color:#075985;">📷 బిల్లు ఫోటో / స్క్రీన్‌షాట్ (Optional)</label>
     <input id="entryBillPhoto" type="file" accept="image/*" style="padding:8px;font-size:13px;">
     <img id="billPreview" class="bill-preview" alt="Bill Preview">
@@ -229,14 +248,32 @@ input,select{
   </div>
 </div>
 
-<!-- 3. History Modal -->
+<!-- 3. History Modal (పైన పెద్దగా మిగిలిన బాకీ, కింద చిన్నగా మొత్తం మెటీరియల్ & జమ) -->
 <div class="modal" id="historyModal">
   <div class="modal-box">
     <div style="display:flex;justify-content:space-between;align-items:center;">
       <h3 style="margin:0;color:#064e3b;" id="historyTitle">📜 ఎంట్రీల చరిత్ర</h3>
       <button type="button" class="btn-sm" style="background:#64748b;" onclick="closeModal('historyModal')">✕</button>
     </div>
-    <div id="historyList" style="margin-top:10px;">లోడ్ అవుతోంది...</div>
+
+    <div id="historySummary">
+      <div class="hist-bal-hero" id="histBalBox">
+        <div class="h-label">మిగిలిన బాకీ (Balance)</div>
+        <div class="h-val" id="histBal">₹0</div>
+      </div>
+      <div class="hist-sub-grid">
+        <div class="hist-sub-box">
+          <div class="h-label" id="histDueLabel">మొత్తం మెటీరియల్</div>
+          <div class="h-val" id="histDue">₹0</div>
+        </div>
+        <div class="hist-sub-box paid">
+          <div class="h-label">మొత్తం జమ (Paid)</div>
+          <div class="h-val" id="histPaid">₹0</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="historyList" style="margin-top:6px;">లోడ్ అవుతోంది...</div>
   </div>
 </div>
 
@@ -265,7 +302,6 @@ function fmt(n) {
 
 window.closeModal = (id) => { document.getElementById(id).style.display = 'none'; };
 
-// Photo preview
 document.getElementById('entryBillPhoto').addEventListener('change', (e) => {
   const file = e.target.files[0];
   const prev = document.getElementById('billPreview');
@@ -483,7 +519,22 @@ function openHistoryModal(party) {
   const fk = mode === 'customer' ? 'customer_id' : 'supplier_id';
   const list = allEntries.filter(e => e[fk] === party.id);
 
+  // లెక్కలు: మొత్తం మెటీరియల్/ఉద్దెర, మొత్తం జమ, మిగిలిన బాకీ
+  let totalDue = 0, totalPaid = 0;
+  list.forEach(e => {
+    const amt = Number(e.amount || 0);
+    if (e.entry_type === 'payment') totalPaid += amt;
+    else totalDue += amt;
+  });
+  const bal = totalDue - totalPaid;
+
   document.getElementById('historyTitle').textContent = `📜 ${party.name} — ఎంట్రీలు`;
+  document.getElementById('histDueLabel').textContent = mode === 'customer' ? 'మొత్తం ఉద్దెర' : 'మొత్తం మెటీరియల్';
+  document.getElementById('histDue').textContent = fmt(totalDue);
+  document.getElementById('histPaid').textContent = fmt(totalPaid);
+  document.getElementById('histBal').textContent = fmt(bal);
+  document.getElementById('histBalBox').classList.toggle('clear', bal <= 0);
+
   const container = document.getElementById('historyList');
 
   if (list.length === 0) {
