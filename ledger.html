@@ -38,18 +38,34 @@ header{
 .party-name{font-size:24px;font-weight:900;color:#064e3b;margin:0}
 .party-phone{font-size:14px;color:#475569;margin-top:4px;font-weight:700}
 
-.sum-grid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:14px}
+/* Balance Hero (పెద్దగా కనిపించే మిగిలిన బాకీ) */
 .sum-box{
-  border-radius:14px;padding:14px;text-align:center;
+  border-radius:14px;padding:12px 10px;text-align:center;
   border:1.5px solid #e2e8f0;background:#f8fafc;
 }
-.sum-box.paid{background:#ecfdf5;border-color:#a7f3d0}
-.sum-box.bal{background:#fef2f2;border-color:#fecaca}
-.sum-box.bal.clear{background:#ecfdf5;border-color:#6ee7b7}
-.sum-label{font-size:13px;color:#475569;font-weight:700}
-.sum-val{font-size:24px;font-weight:900;margin-top:4px;color:#064e3b}
-.sum-box.bal .sum-val{color:#b91c1c}
+.sum-box.bal{
+  margin-top:14px;padding:18px 14px;
+  background:#fef2f2;border:2px solid #fca5a5;
+}
+.sum-box.bal.clear{
+  background:#ecfdf5;border:2px solid #6ee7b7;
+}
+.sum-box.bal .sum-label{
+  font-size:14px;font-weight:800;color:#991b1b;
+}
+.sum-box.bal.clear .sum-label{color:#065f46}
+.sum-box.bal .sum-val{
+  font-size:34px;font-weight:900;color:#dc2626;margin-top:4px;
+}
 .sum-box.bal.clear .sum-val{color:#047857}
+
+/* కింద చిన్నగా పక్కపక్కన కనిపించే మిగిలిన రెండు */
+.sub-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;
+}
+.sum-box.paid{background:#ecfdf5;border-color:#a7f3d0}
+.sum-label{font-size:11px;color:#475569;font-weight:700}
+.sum-val{font-size:17px;font-weight:900;margin-top:3px;color:#064e3b}
 
 h3{margin:0 0 10px;font-size:16px;color:#064e3b}
 table{width:100%;border-collapse:collapse;font-size:13px}
@@ -75,9 +91,6 @@ footer{
   body{background:#fff;padding:0}
   .head-actions,.bill-link{display:none}
   .card{box-shadow:none;border:1px solid #ccc}
-}
-@media(min-width:560px){
-  .sum-grid{grid-template-columns:repeat(3,1fr)}
 }
 </style>
 </head>
@@ -107,7 +120,14 @@ footer{
       <h1 class="party-name" id="partyName">-</h1>
       <div class="party-phone" id="partyPhone">-</div>
 
-      <div class="sum-grid">
+      <!-- 1. పెద్దగా కనిపించే మిగిలిన బాకీ -->
+      <div class="sum-box bal" id="balBox">
+        <div class="sum-label">మిగిలిన బాకీ (Balance)</div>
+        <div class="sum-val" id="balance">₹0</div>
+      </div>
+
+      <!-- 2. కింద చిన్నగా పక్కపక్కన కనిపించే మిగిలిన రెండు -->
+      <div class="sub-grid">
         <div class="sum-box">
           <div class="sum-label" id="totalLabel">మొత్తం మెటీరియల్</div>
           <div class="sum-val" id="totalDue">₹0</div>
@@ -115,10 +135,6 @@ footer{
         <div class="sum-box paid">
           <div class="sum-label">మొత్తం జమ (Paid)</div>
           <div class="sum-val" id="totalPaid">₹0</div>
-        </div>
-        <div class="sum-box bal" id="balBox">
-          <div class="sum-label">మిగిలిన బాకీ (Balance)</div>
-          <div class="sum-val" id="balance">₹0</div>
         </div>
       </div>
     </div>
