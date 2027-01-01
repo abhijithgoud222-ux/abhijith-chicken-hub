@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#064e3b">
+<title>ACH — Workers Salary & Leaves Manager</title>
+<style>
+*{box-sizing:border-box}
+:root{--green:#065f46;--dark:#064e3b;--gold:#f59e0b;--border:#dbe7e0;--text:#172b24;--muted:#52645a}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f7f5;color:var(--text);padding-bottom:40px}
+header{
+  background:linear-gradient(135deg,#042f2e,#064e3b);
+  color:#fff;padding:14px 16px;border-bottom:2px solid #d97706;
+}
+.nav{max-width:900px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.brand{font-size:17px;font-weight:800}
+.sub{font-size:11px;color:#a7f3d0}
+.nav-btn{
+  background:#f59e0b;color:#172b24;text-decoration:none;border:0;
+  padding:7px 12px;border-radius:10px;font-weight:800;font-size:12px;cursor:pointer;
+}
+.wrap{max-width:900px;margin:auto;padding:12px 14px}
+.card{
+  background:#fff;border-radius:16px;padding:16px;margin-top:12px;
+  box-shadow:0 4px 14px rgba(6,78,59,.07);border:1px solid var(--border);
+}
+.top-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.tab-btn{
+  padding:12px 8px;border-radius:12px;border:2px solid #cbd5e1;
+  background:#fff;color:#1f2937;font-size:13px;font-weight:800;cursor:pointer;
+}
+.tab-btn.active{background:#064e3b;color:#fff;border-color:#064e3b}
+
+.worker-card{
+  background:#f8faf9;border:1.5px solid #dbe7e0;border-radius:14px;
+  padding:14px;margin-top:12px;
+}
+.w-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap}
+.w-name{font-size:17px;font-weight:900;color:#064e3b}
+.date-hero{
+  background:#fef3c7;border:1.5px solid #f59e0b;border-radius:10px;
+  padding:8px 10px;text-align:center;margin-top:8px;
+  font-size:13px;font-weight:800;color:#78350f;
+}
+.date-hero strong{font-size:16px;color:#b45309}
+
+.stat-mini{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.sm-box{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:7px 4px;text-align:center}
+.sm-lbl{font-size:10px;color:#475569;font-weight:700}
+.sm-val{font-size:13px;font-weight:900;color:#064e3b;margin-top:2px}
+.sm-box.abs .sm-val{color:#b91c1c}
+.sm-box.pay .sm-val{color:#075985}
+.sm-box.bal .sm-val{color:#047857}
+
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.btn{
+  width:100%;padding:11px;border:0;border-radius:12px;
+  font-size:13px;font-weight:800;cursor:pointer;color:#fff;background:#065f46;
+}
+.btn-gold{background:#f59e0b;color:#172b24}
+.btn-sm{padding:7px 10px;font-size:11px;border-radius:8px;border:0;font-weight:800;cursor:pointer;color:#fff}
+
+.entry-row{
+  border:1px solid #dbe7e0;background:#f8faf9;border-radius:12px;
+  padding:10px;margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;
+}
+.badge{display:inline-block;padding:3px 8px;border-radius:8px;font-size:11px;font-weight:800}
+.b-absent{background:#fee2e2;color:#991b1b}
+.b-half{background:#fef3c7;color:#92400e}
+
+label{display:block;font-size:12px;font-weight:800;color:#374151;margin:10px 0 4px}
+input,select{
+  width:100%;padding:10px;border:1.5px solid var(--border);
+  border-radius:10px;font-size:14px;background:#fff;color:var(--text);
+}
+.modal{
+  display:none;position:fixed;inset:0;z-index:9999;
+  background:rgba(15,23,42,.7);padding:16px;align-items:center;justify-content:center;
+}
+.modal-box{
+  background:#fff;width:100%;max-width:440px;border-radius:18px;
+  padding:18px;border:2px solid #059669;max-height:92vh;overflow-y:auto;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <div>
+      <div class="brand">👷 ACH • వర్కర్స్ మేనేజర్</div>
+      <div class="sub">పేరు, జీతం, నెలవారీ లీవులు, పేమెంట్స్ & రాని రోజులు (Full Edit)</div>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <a href="/owner/daily.html" class="nav-btn" style="background:#047857;color:#fff;">📊 Daily</a>
+      <a href="/owner/index.html" class="nav-btn">⬅ Home</a>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div id="loginBox" class="card" style="display:none;max-width:420px;margin:24px auto;">
+    <h2 style="margin:0 0 8px;color:#064e3b;">🔐 Owner Login</h2>
+    <label>Owner Email</label>
+    <input id="email" type="email" placeholder="Owner Email">
+    <label>Password</label>
+    <input id="password" type="password" placeholder="Password">
+    <button type="button" class="btn" id="loginBtn" style="margin-top:12px;">Login</button>
+    <p id="loginMsg" style="font-size:13px;color:#b91c1c;font-weight:700;"></p>
+  </div>
+
+  <div id="app" style="display:none;">
+    <div class="card">
+      <div class="top-bar">
+        <div style="font-size:12px;font-weight:800;color:#064e3b;">💡 ఉచిత లీవులు దాటి రాలేకపోయిన రోజులే జీతం తేదీని ముందుకు జరుపుతాయి</div>
+        <button type="button" class="nav-btn" onclick="openWorkerModal()">➕ కొత్త వర్కర్</button>
+      </div>
+    </div>
+
+    <div id="workersList">లోడ్ అవుతోంది...</div>
+  </div>
+</div>
+
+<!-- 1. Add/Edit Worker Modal -->
+<div class="modal" id="workerModal">
+  <div class="modal-box">
+    <h3 style="margin:0 0 8px;color:#064e3b;" id="wModalTitle">➕ కొత్త వర్కర్</h3>
+    <label>పేరు *</label>
+    <input id="wName" placeholder="ఉదా: రాజు">
+    <label>Mobile Number</label>
+    <input id="wPhone" type="tel" maxlength="10" placeholder="10 digit number">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div>
+        <label>నెల జీతం (₹) *</label>
+        <input id="wSalary" type="number" step="100" placeholder="ఉదా: 15000">
+      </div>
+      <div>
+        <label>నెలకు లీవులు (ఫ్రీ)</label>
+        <input id="wLeaves" type="number" step="0.5" min="0" placeholder="ఉదా: 2">
+      </div>
+    </div>
+    <label>జీతం స్టార్ట్ అయిన తేదీ (Start Date) *</label>
+    <input id="wStartDate" type="date">
+    <button type="button" class="btn btn-gold" style="margin-top:12px;" id="saveWorkerBtn">💾 సేవ్ చేయండి</button>
+    <button type="button" class="btn" style="background:#64748b;margin-top:8px;" onclick="closeModal('workerModal')">Cancel</button>
+  </div>
+</div>
+
+<!-- 2. Absent / Half Day Modal (Add & Edit) -->
+<div class="modal" id="attModal">
+  <div class="modal-box">
+    <h3 style="margin:0 0 8px;color:#b91c1c;" id="attModalTitle">❌ రాని రోజు యాడ్ చేయండి</h3>
+    <label>రాలేకపోయిన తేదీ *</label>
+    <input id="attDate" type="date">
+    <label>రకం</label>
+    <select id="attStatus">
+      <option value="absent">❌ పూర్తి రోజు రాలేదు (1 రోజు)</option>
+      <option value="half">🌓 సగం రోజు రాలేదు (0.5 రోజు)</option>
+    </select>
+    <label>కారణం / నోట్ (Optional)</label>
+    <input id="attNote" placeholder="ఉదా: జ్వరం, సెలవు">
+    <button type="button" class="btn btn-gold" style="margin-top:12px;" id="saveAttBtn">💾 సేవ్ చేయండి</button>
+    <button type="button" class="btn" style="background:#64748b;margin-top:8px;" onclick="closeModal('attModal')">Cancel</button>
+  </div>
+</div>
+
+<!-- 3. Payment / Advance Modal (Add & Edit) -->
+<div class="modal" id="payModal">
+  <div class="modal-box">
+    <h3 style="margin:0 0 8px;color:#075985;" id="payModalTitle">💸 అడ్వాన్స్ / పేమెంట్</h3>
+    <label>పేమెంట్ ఇచ్చిన తేదీ *</label>
+    <input id="payDate" type="date">
+    <label>రకం</label>
+    <select id="payType">
+      <option value="advance">💵 అడ్వాన్స్ (Advance)</option>
+      <option value="salary">✅ జీతం సెటిల్మెంట్ (Full Salary)</option>
+    </select>
+    <label>అమౌంట్ (₹) *</label>
+    <input id="payAmt" type="number" step="0.01" placeholder="ఉదా: 2000">
+    <label>నోట్ (Optional)</label>
+    <input id="payNote" placeholder="ఉదా: UPI / Cash">
+    <button type="button" class="btn btn-gold" style="margin-top:12px;" id="savePayBtn">💾 సేవ్ చేయండి</button>
+    <button type="button" class="btn" style="background:#64748b;margin-top:8px;" onclick="closeModal('payModal')">Cancel</button>
+  </div>
+</div>
+
+<!-- 4. Worker History Modal -->
+<div class="modal" id="histModal">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="margin:0;color:#064e3b;" id="histTitle">📜 రిపోర్ట్</h3>
+      <button type="button" class="btn-sm" style="background:#64748b;" onclick="closeModal('histModal')">✕</button>
+    </div>
+    <div class="tabs">
+      <button type="button" class="tab-btn active" id="hTabAtt">❌ రాని రోజులు (Dates)</button>
+      <button type="button" class="tab-btn" id="hTabPay">💸 పేమెంట్స్ (Dates)</button>
+    </div>
+    <div id="histList" style="margin-top:10px;"></div>
+  </div>
+</div>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const SUPABASE_URL = 'https://qgrsxemkkqjrtewxobqt.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_O3bV2fyqcnZMW9m5xcwtLQ_EhNkluJy';
+const SHOP_ID = '7cd7b962-67b5-4f40-a9a0-673fbe96cff8';
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const nowStr = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+
+let workers = [];
+let attendance = [];
+let payments = [];
+let activeWorker = null;
+let editingWorkerId = null;
+let editingAttId = null;
+let editingPayId = null;
+let histTab = 'att';
+
+function fmt(n) { return '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 }); }
+function addDays(dateStr, days) {
+  const d = new Date(dateStr + 'T12:00:00');
+  d.setDate(d.getDate() + Math.ceil(days));
+  return d.toISOString().slice(0, 10);
+}
+window.closeModal = (id) => { document.getElementById(id).style.display = 'none'; };
+
+async function checkAuth() {
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) {
+    document.getElementById('loginBox').style.display = 'block';
+    document.getElementById('app').style.display = 'none';
+    return;
+  }
+  document.getElementById('loginBox').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  loadAll();
+}
+
+document.getElementById('loginBtn').addEventListener('click', async () => {
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) { document.getElementById('loginMsg').textContent = error.message; return; }
+  checkAuth();
+});
+
+async function loadAll() {
+  const [wRes, aRes, pRes] = await Promise.all([
+    supabase.from('workers').select('*').eq('shop_id', SHOP_ID).order('name'),
+    supabase.from('worker_attendance').select('*').eq('shop_id', SHOP_ID).order('att_date', { ascending: false }),
+    supabase.from('worker_payments').select('*').eq('shop_id', SHOP_ID).order('pay_date', { ascending: false })
+  ]);
+
+  workers = wRes.data || [];
+  attendance = aRes.data || [];
+  payments = pRes.data || [];
+  renderWorkers();
+}
+
+function renderWorkers() {
+  const c = document.getElementById('workersList');
+  if (workers.length === 0) {
+    c.innerHTML = `<div class="card"><p style="text-align:center;color:#64748b;">వర్కర్లు ఎవరూ లేరు. పైన "కొత్త వర్కర్" నొక్కి యాడ్ చేయండి.</p></div>`;
+    return;
+  }
+
+  c.innerHTML = workers.map(w => {
+    const startDate = w.salary_start_date || nowStr;
+    const salary = Number(w.monthly_salary || 0);
+    const allowedLeaves = Number(w.allowed_leaves || 0);
+
+    const wAtt = attendance.filter(a => a.worker_id === w.id && a.att_date >= startDate && (a.status === 'absent' || a.status === 'half'));
+    const wPay = payments.filter(p => p.worker_id === w.id && p.pay_date >= startDate);
+
+    const absentDays = wAtt.reduce((s, a) => s + (a.status === 'absent' ? 1 : 0.5), 0);
+    const extraDays = Math.max(0, absentDays - allowedLeaves);
+    const totalAdvance = wPay.reduce((s, p) => s + Number(p.amount || 0), 0);
+    const balance = salary - totalAdvance;
+
+    const baseDueDate = addDays(startDate, 30);
+    const newDueDate = addDays(startDate, 30 + extraDays);
+
+    return `
+      <div class="worker-card">
+        <div class="w-head">
+          <div>
+            <div class="w-name">👷 ${w.name}</div>
+            <div style="font-size:11px;color:#52645a;">స్టార్ట్: <strong>${startDate}</strong> • ఫ్రీ లీవులు: <strong>${allowedLeaves}</strong> ${w.phone ? `• 📞 ${w.phone}` : ''}</div>
+          </div>
+          <button type="button" class="btn-sm" style="background:#d97706;" onclick="editWorker('${w.id}')">✏️ ఎడిట్</button>
+        </div>
+
+        <div class="date-hero">
+          📅 కొత్త జీతం తేదీ: <strong>${newDueDate}</strong>
+          ${extraDays > 0
+            ? `<div style="font-size:11px;color:#92400e;margin-top:2px;">(సాధారణ తేదీ: ${baseDueDate} + ${extraDays} అదనపు రాని రోజులు)</div>`
+            : `<div style="font-size:11px;color:#065f46;margin-top:2px;">(సాధారణ తేదీ: ${baseDueDate} • లీవుల పరిమితి లోపే ఉంది)</div>`}
+        </div>
+
+        <div class="stat-mini">
+          <div class="sm-box"><div class="sm-lbl">నెల జీతం</div><div class="sm-val">${fmt(salary)}</div></div>
+          <div class="sm-box abs"><div class="sm-lbl">రానివి / లీవులు</div><div class="sm-val">${absentDays} / ${allowedLeaves}</div></div>
+          <div class="sm-box pay"><div class="sm-lbl">అడ్వాన్స్</div><div class="sm-val">${fmt(totalAdvance)}</div></div>
+          <div class="sm-box bal"><div class="sm-lbl">ఇవ్వాల్సినవి</div><div class="sm-val">${fmt(balance)}</div></div>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn-sm" style="background:#dc2626;" onclick="openAttModal('${w.id}')">❌ + రాని రోజు</button>
+          <button type="button" class="btn-sm" style="background:#075985;" onclick="openPayModal('${w.id}')">💸 + పేమెంట్</button>
+          <button type="button" class="btn-sm" style="background:#475569;" onclick="openHistModal('${w.id}')">📜 తేదీల లిస్ట్</button>
+          <button type="button" class="btn-sm" style="background:#059669;" onclick="resetCycle('${w.id}')">🔄 కొత్త నెల స్టార్ట్</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+/* Worker Add/Edit */
+window.openWorkerModal = () => {
+  editingWorkerId = null;
+  document.getElementById('wModalTitle').textContent = '➕ కొత్త వర్కర్';
+  document.getElementById('wName').value = '';
+  document.getElementById('wPhone').value = '';
+  document.getElementById('wSalary').value = '';
+  document.getElementById('wLeaves').value = '0';
+  document.getElementById('wStartDate').value = nowStr;
+  document.getElementById('workerModal').style.display = 'flex';
+};
+window.editWorker = (id) => {
+  const w = workers.find(x => x.id === id);
+  if (!w) return;
+  editingWorkerId = id;
+  document.getElementById('wModalTitle').textContent = '✏️ వర్కర్ వివరాలు మార్చండి';
+  document.getElementById('wName').value = w.name;
+  document.getElementById('wPhone').value = w.phone || '';
+  document.getElementById('wSalary').value = w.monthly_salary || 0;
+  document.getElementById('wLeaves').value = w.allowed_leaves || 0;
+  document.getElementById('wStartDate').value = w.salary_start_date || nowStr;
+  document.getElementById('workerModal').style.display = 'flex';
+};
+document.getElementById('saveWorkerBtn').addEventListener('click', async () => {
+  const payload = {
+    shop_id: SHOP_ID,
+    name: document.getElementById('wName').value.trim(),
+    phone: document.getElementById('wPhone').value.trim() || null,
+    monthly_salary: Number(document.getElementById('wSalary').value) || 0,
+    allowed_leaves: Number(document.getElementById('wLeaves').value) || 0,
+    salary_start_date: document.getElementById('wStartDate').value || nowStr
+  };
+  if (!payload.name) return alert('పేరు ఇవ్వండి');
+  const { error } = editingWorkerId
+    ? await supabase.from('workers').update(payload).eq('id', editingWorkerId)
+    : await supabase.from('workers').insert([payload]);
+  if (error) return alert('సేవ్ కాలేదు: ' + error.message);
+  closeModal('workerModal');
+  loadAll();
+});
+
+window.resetCycle = async (wid) => {
+  const w = workers.find(x => x.id === wid);
+  if (!w) return;
+  if (!confirm(`${w.name} జీతం ఇచ్చేశారా? ఈరోజు (${nowStr}) నుండి కొత్త నెల సైకిల్ స్టార్ట్ చేయాలా?`)) return;
+  await supabase.from('workers').update({ salary_start_date: nowStr }).eq('id', wid);
+  loadAll();
+};
+
+/* Absent / Half Day Add & Edit */
+window.openAttModal = (wid) => {
+  activeWorker = workers.find(x => x.id === wid);
+  if (!activeWorker) return;
+  editingAttId = null;
+  document.getElementById('attModalTitle').textContent = `❌ ${activeWorker.name} — రాని రోజు`;
+  document.getElementById('attDate').value = nowStr;
+  document.getElementById('attStatus').value = 'absent';
+  document.getElementById('attNote').value = '';
+  document.getElementById('attModal').style.display = 'flex';
+};
+window.editAtt = (aid) => {
+  const a = attendance.find(x => x.id === aid);
+  if (!a) return;
+  activeWorker = workers.find(x => x.id === a.worker_id);
+  editingAttId = aid;
+  document.getElementById('attModalTitle').textContent = `✏️ రాని రోజు మార్చండి`;
+  document.getElementById('attDate').value = a.att_date;
+  document.getElementById('attStatus').value = a.status;
+  document.getElementById('attNote').value = a.note || '';
+  closeModal('histModal');
+  document.getElementById('attModal').style.display = 'flex';
+};
+document.getElementById('saveAttBtn').addEventListener('click', async () => {
+  const payload = {
+    shop_id: SHOP_ID,
+    worker_id: activeWorker.id,
+    att_date: document.getElementById('attDate').value,
+    status: document.getElementById('attStatus').value,
+    note: document.getElementById('attNote').value.trim() || null
+  };
+  const { error } = editingAttId
+    ? await supabase.from('worker_attendance').update(payload).eq('id', editingAttId)
+    : await supabase.from('worker_attendance').upsert(payload, { onConflict: 'worker_id,att_date' });
+  if (error) return alert('సేవ్ కాలేదు: ' + error.message);
+  closeModal('attModal');
+  loadAll();
+});
+
+/* Payment / Advance Add & Edit */
+window.openPayModal = (wid) => {
+  activeWorker = workers.find(x => x.id === wid);
+  if (!activeWorker) return;
+  editingPayId = null;
+  document.getElementById('payModalTitle').textContent = `💸 ${activeWorker.name} — పేమెంట్`;
+  document.getElementById('payDate').value = nowStr;
+  document.getElementById('payType').value = 'advance';
+  document.getElementById('payAmt').value = '';
+  document.getElementById('payNote').value = '';
+  document.getElementById('payModal').style.display = 'flex';
+};
+window.editPay = (pid) => {
+  const p = payments.find(x => x.id === pid);
+  if (!p) return;
+  activeWorker = workers.find(x => x.id === p.worker_id);
+  editingPayId = pid;
+  document.getElementById('payModalTitle').textContent = `✏️ పేమెంట్ మార్చండి`;
+  document.getElementById('payDate').value = p.pay_date;
+  document.getElementById('payType').value = p.pay_type || 'advance';
+  document.getElementById('payAmt').value = p.amount || '';
+  document.getElementById('payNote').value = p.note || '';
+  closeModal('histModal');
+  document.getElementById('payModal').style.display = 'flex';
+};
+document.getElementById('savePayBtn').addEventListener('click', async () => {
+  const amt = Number(document.getElementById('payAmt').value);
+  if (!amt || amt <= 0) return alert('అమౌంట్ ఇవ్వండి');
+  const payload = {
+    shop_id: SHOP_ID,
+    worker_id: activeWorker.id,
+    pay_date: document.getElementById('payDate').value,
+    pay_type: document.getElementById('payType').value,
+    amount: amt,
+    note: document.getElementById('payNote').value.trim() || null
+  };
+  const { error } = editingPayId
+    ? await supabase.from('worker_payments').update(payload).eq('id', editingPayId)
+    : await supabase.from('worker_payments').insert([payload]);
+  if (error) return alert('సేవ్ కాలేదు: ' + error.message);
+  closeModal('payModal');
+  loadAll();
+});
+
+/* History Modal */
+window.openHistModal = (wid) => {
+  activeWorker = workers.find(x => x.id === wid);
+  if (!activeWorker) return;
+  document.getElementById('histTitle').textContent = `📜 ${activeWorker.name} — తేదీల లిస్ట్`;
+  renderHist();
+  document.getElementById('histModal').style.display = 'flex';
+};
+document.getElementById('hTabAtt').addEventListener('click', () => { histTab = 'att'; renderHist(); });
+document.getElementById('hTabPay').addEventListener('click', () => { histTab = 'pay'; renderHist(); });
+
+function renderHist() {
+  document.getElementById('hTabAtt').classList.toggle('active', histTab === 'att');
+  document.getElementById('hTabPay').classList.toggle('active', histTab === 'pay');
+  const c = document.getElementById('histList');
+
+  if (histTab === 'att') {
+    const list = attendance.filter(a => a.worker_id === activeWorker.id && (a.status === 'absent' || a.status === 'half'));
+    if (list.length === 0) { c.innerHTML = `<p style="text-align:center;color:#64748b;">రాని రోజులు ఏవీ లేవు.</p>`; return; }
+    c.innerHTML = list.map(a => {
+      const txt = a.status === 'absent' ? '❌ రాలేదు (1 రోజు)' : '🌓 Half Day (0.5 రోజు)';
+      const cls = a.status === 'absent' ? 'b-absent' : 'b-half';
+      return `
+        <div class="entry-row">
+          <div><strong>${a.att_date}</strong> <span class="badge ${cls}">${txt}</span><br><span style="font-size:11px;color:#52645a;">${a.note || '-'}</span></div>
+          <div style="display:flex;gap:4px;">
+            <button type="button" class="btn-sm" style="background:#0284c7;" onclick="editAtt('${a.id}')">✏️</button>
+            <button type="button" class="btn-sm" style="background:#dc2626;" onclick="delAtt('${a.id}')">🗑️</button>
+          </div>
+        </div>`;
+    }).join('');
+  } else {
+    const list = payments.filter(p => p.worker_id === activeWorker.id);
+    if (list.length === 0) { c.innerHTML = `<p style="text-align:center;color:#64748b;">పేమెంట్ ఎంట్రీలు లేవు.</p>`; return; }
+    c.innerHTML = list.map(p => `
+      <div class="entry-row">
+        <div><strong>${p.pay_date}</strong> • ${p.pay_type === 'salary' ? 'జీతం' : 'అడ్వాన్స్'}<br><span style="font-size:11px;color:#52645a;">${p.note || '-'}</span></div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <strong style="color:#075985;">${fmt(p.amount)}</strong>
+          <button type="button" class="btn-sm" style="background:#0284c7;" onclick="editPay('${p.id}')">✏️</button>
+          <button type="button" class="btn-sm" style="background:#dc2626;" onclick="delPay('${p.id}')">🗑️</button>
+        </div>
+      </div>`).join('');
+  }
+}
+
+window.delAtt = async (id) => {
+  if (!confirm('ఈ ఎంట్రీని డిలీట్ చేయాలా?')) return;
+  await supabase.from('worker_attendance').delete().eq('id', id);
+  await loadAll();
+  renderHist();
+};
+window.delPay = async (id) => {
+  if (!confirm('ఈ పేమెంట్ ఎంట్రీని డిలీట్ చేయాలా?')) return;
+  await supabase.from('worker_payments').delete().eq('id', id);
+  await loadAll();
+  renderHist();
+};
+
+checkAuth();
+</script>
+</body>
+</html>
