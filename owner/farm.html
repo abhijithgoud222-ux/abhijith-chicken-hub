@@ -164,12 +164,12 @@ input,select{
           <div class="stat-box sale">
             <div class="s-label">🏪 మన షాప్‌కి</div>
             <div class="s-val" id="tShopVal">₹0</div>
-            <div style="font-size:11px;color:#475569;margin-top:2px;" id="tShopMeta">0 KG • 0 Birds</div>
+            <div style="font-size:11px;color:#475569;margin-top:2px;" id="tShopMeta">0 KG • 0 Birds • Avg: 0.00 kg</div>
           </div>
           <div class="stat-box out">
             <div class="s-label">🌍 బయట అమ్మినవి</div>
             <div class="s-val" id="tOutVal">₹0</div>
-            <div style="font-size:11px;color:#475569;margin-top:2px;" id="tOutMeta">0 KG • 0 Birds</div>
+            <div style="font-size:11px;color:#475569;margin-top:2px;" id="tOutMeta">0 KG • 0 Birds • Avg: 0.00 kg</div>
           </div>
         </div>
 
@@ -236,6 +236,9 @@ input,select{
         <label>బరువు (KG)</label>
         <input id="tWeight" type="number" step="0.01" placeholder="ఉదా: 100">
       </div>
+    </div>
+    <div id="tAvgPreview" style="margin-top:8px;padding:7px 10px;border-radius:8px;background:#f0fdf4;color:#065f46;font-size:12px;font-weight:800;text-align:center;">
+      ⚖️ యావరేజ్ బర్డ్ వెయిట్: 0.00 kg
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
       <div>
@@ -406,15 +409,18 @@ async function loadBatchDetails() {
   const initBirds = Number(activeBatch.initial_birds || 0);
   const rem = initBirds - mortCount - tBirds;
 
+  const shopAvg = shopBirds > 0 ? (shopWeight / shopBirds).toFixed(2) : '0.00';
+  const outAvg = outBirds > 0 ? (outWeight / outBirds).toFixed(2) : '0.00';
+
   document.getElementById('bAge').textContent = `${daysSince(activeBatch.start_date)} రోజులు`;
   document.getElementById('bInitMort').textContent = `${initBirds} / ${mortCount}`;
   document.getElementById('bRemaining').textContent = rem;
 
   document.getElementById('tShopVal').textContent = fmt(shopAmt);
-  document.getElementById('tShopMeta').textContent = `${shopWeight.toFixed(1)} KG • ${shopBirds} Birds`;
+  document.getElementById('tShopMeta').textContent = `${shopWeight.toFixed(1)} KG • ${shopBirds} Birds • Avg: ${shopAvg} kg`;
 
   document.getElementById('tOutVal').textContent = fmt(outAmt);
-  document.getElementById('tOutMeta').textContent = `${outWeight.toFixed(1)} KG • ${outBirds} Birds`;
+  document.getElementById('tOutMeta').textContent = `${outWeight.toFixed(1)} KG • ${outBirds} Birds • Avg: ${outAvg} kg`;
 
   document.getElementById('eTotalVal').textContent = fmt(eAmt);
   document.getElementById('ePerBird').textContent = initBirds > 0 ? `${fmt(eAmt / initBirds)} / bird` : '₹0 / bird';
@@ -448,11 +454,14 @@ function renderList() {
       const badge = isOut
         ? `<span class="type-badge tb-out">🌍 బయట సేల్</span>`
         : `<span class="type-badge tb-shop">🏪 మన షాప్‌కి</span>`;
+      const avgTxt = (Number(t.birds) > 0 && Number(t.weight_kg) > 0)
+        ? `Avg: ${(Number(t.weight_kg) / Number(t.birds)).toFixed(2)} kg`
+        : '';
       return `
       <div class="entry-row">
         <div class="entry-info">
           <strong>🚚 ${t.transfer_date}</strong> ${badge}<br>
-          <span style="color:#52645a;">${[t.birds ? `${t.birds} Birds` : '', t.weight_kg ? `${t.weight_kg} KG` : '', t.rate ? `@ ₹${t.rate}` : '', t.note || ''].filter(Boolean).join(' • ') || '-'}</span>
+          <span style="color:#52645a;">${[t.birds ? `${t.birds} Birds` : '', t.weight_kg ? `${t.weight_kg} KG` : '', avgTxt, t.rate ? `@ ₹${t.rate}` : '', t.note || ''].filter(Boolean).join(' • ') || '-'}</span>
         </div>
         <div>
           <div class="entry-amt amt-plus">+${fmt(t.amount)}</div>
@@ -543,6 +552,7 @@ window.openTransferModal = () => {
   document.getElementById('tRate').value = '';
   document.getElementById('tAmount').value = '';
   document.getElementById('tNote').value = '';
+  calcT();
   document.getElementById('transferModal').style.display = 'flex';
 };
 window.editTransfer = (id) => {
@@ -557,13 +567,18 @@ window.editTransfer = (id) => {
   document.getElementById('tRate').value = t.rate || '';
   document.getElementById('tAmount').value = t.amount || '';
   document.getElementById('tNote').value = t.note || '';
+  calcT();
   document.getElementById('transferModal').style.display = 'flex';
 };
 function calcT() {
+  const b = Number(document.getElementById('tBirds').value) || 0;
   const w = Number(document.getElementById('tWeight').value) || 0;
   const r = Number(document.getElementById('tRate').value) || 0;
   if (w > 0 && r > 0) document.getElementById('tAmount').value = (w * r).toFixed(2);
+  const avg = (b > 0 && w > 0) ? (w / b).toFixed(2) : '0.00';
+  document.getElementById('tAvgPreview').textContent = `⚖️ యావరేజ్ బర్డ్ వెయిట్: ${avg} kg`;
 }
+document.getElementById('tBirds').addEventListener('input', calcT);
 document.getElementById('tWeight').addEventListener('input', calcT);
 document.getElementById('tRate').addEventListener('input', calcT);
 document.getElementById('saveTransferBtn').addEventListener('click', async () => {
