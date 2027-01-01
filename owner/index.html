@@ -20,6 +20,31 @@
       margin: 14px 0;
     }
 
+    .quick-nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .q-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px 6px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 800;
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    .q-farm { background: #065f46; }
+    .q-khata { background: #d97706; color: #172b24; }
+    .q-daily { background: #075985; }
+
     #ownerMessage,
     #ownerIdentity {
       overflow-wrap: anywhere;
@@ -47,6 +72,13 @@
   </header>
 
   <main>
+
+    <!-- Quick Navigation Buttons -->
+    <nav class="quick-nav">
+      <a href="/owner/farm.html" class="q-btn q-farm">🐔 My Farm</a>
+      <a href="/owner/khata.html" class="q-btn q-khata">📒 Khata Book</a>
+      <a href="/owner/daily.html" class="q-btn q-daily">📊 Daily Report</a>
+    </nav>
 
     <!-- Daily Prices -->
     <section class="dashboard-card">
