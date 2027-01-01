@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#064e3b">
+<title>ACH — My Farm Manager</title>
+<style>
+*{box-sizing:border-box}
+:root{--green:#065f46;--dark:#064e3b;--gold:#f59e0b;--border:#dbe7e0;--text:#172b24;--muted:#52645a}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f7f5;color:var(--text);padding-bottom:40px}
+header{
+  background:linear-gradient(135deg,#042f2e,#064e3b);
+  color:#fff;padding:14px 16px;border-bottom:2px solid #d97706;
+}
+.nav{max-width:900px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.brand{font-size:17px;font-weight:800}
+.sub{font-size:11px;color:#a7f3d0}
+.nav-btn{
+  background:#f59e0b;color:#172b24;text-decoration:none;border:0;
+  padding:7px 12px;border-radius:10px;font-weight:800;font-size:12px;cursor:pointer;
+}
+.wrap{max-width:900px;margin:auto;padding:12px 14px}
+.card{
+  background:#fff;border-radius:16px;padding:16px;margin-top:12px;
+  box-shadow:0 4px 14px rgba(6,78,59,.07);border:1px solid var(--border);
+}
+.batch-selector{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.batch-selector select{flex:1;min-width:160px;padding:10px;border:1.5px solid var(--border);border-radius:10px;font-size:14px;font-weight:800;color:#064e3b}
+
+/* Hero Summary */
+.hero-box{
+  background:#ecfdf5;border:2px solid #10b981;border-radius:16px;
+  padding:16px;text-align:center;margin-top:12px;
+}
+.hero-box.loss{background:#fef2f2;border-color:#fca5a5}
+.hero-label{font-size:13px;font-weight:800;color:#065f46}
+.hero-box.loss .hero-label{color:#991b1b}
+.hero-val{font-size:32px;font-weight:900;color:#047857;margin-top:4px}
+.hero-box.loss .hero-val{color:#dc2626}
+
+.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.stat-grid.three{grid-template-columns:repeat(3,1fr)}
+.stat-box{
+  background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:12px;
+  padding:10px 6px;text-align:center;
+}
+.stat-box.age{background:#fef3c7;border-color:#fcd34d}
+.stat-box.exp{background:#fef2f2;border-color:#fecaca}
+.stat-box.sale{background:#ecfdf5;border-color:#a7f3d0}
+.s-label{font-size:11px;font-weight:700;color:#475569}
+.s-val{font-size:17px;font-weight:900;color:#064e3b;margin-top:3px}
+.stat-box.exp .s-val{color:#b91c1c}
+.stat-box.sale .s-val{color:#047857}
+
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.tab-btn{
+  padding:12px 8px;border-radius:12px;border:2px solid #cbd5e1;
+  background:#fff;color:#1f2937;font-size:13px;font-weight:800;cursor:pointer;
+}
+.tab-btn.active{background:#064e3b;color:#fff;border-color:#064e3b}
+
+.action-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.btn{
+  width:100%;padding:11px;border:0;border-radius:12px;
+  font-size:13px;font-weight:800;cursor:pointer;color:#fff;background:#065f46;
+}
+.btn-gold{background:#f59e0b;color:#172b24}
+.btn-red{background:#b91c1c}
+.btn-sm{padding:6px 9px;font-size:11px;border-radius:8px;border:0;font-weight:800;cursor:pointer;color:#fff}
+
+.entry-row{
+  border:1px solid #dbe7e0;background:#f8faf9;border-radius:12px;
+  padding:10px;margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;
+}
+.entry-info{flex:1;font-size:12px;line-height:1.45}
+.entry-amt{font-size:15px;font-weight:900;text-align:right}
+.amt-plus{color:#047857}
+.amt-minus{color:#b91c1c}
+
+label{display:block;font-size:12px;font-weight:800;color:#374151;margin:10px 0 4px}
+input,select{
+  width:100%;padding:10px;border:1.5px solid var(--border);
+  border-radius:10px;font-size:14px;background:#fff;color:var(--text);
+}
+.modal{
+  display:none;position:fixed;inset:0;z-index:9999;
+  background:rgba(15,23,42,.7);padding:16px;align-items:center;justify-content:center;
+}
+.modal-box{
+  background:#fff;width:100%;max-width:440px;border-radius:18px;
+  padding:18px;border:2px solid #059669;max-height:92vh;overflow-y:auto;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <div>
+      <div class="brand">🐔 ACH • My Farm Manager</div>
+      <div class="sub">బ్యాచ్ వయసు, ఖర్చులు & షాప్ ట్రాన్స్‌ఫర్లు</div>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <a href="/owner/khata.html" class="nav-btn" style="background:#075985;color:#fff;">📒 Khata</a>
+      <a href="/owner/index.html" class="nav-btn">⬅ Home</a>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div id="loginBox" class="card" style="display:none;max-width:420px;margin:24px auto;">
+    <h2 style="margin:0 0 8px;color:#064e3b;">🔐 Owner Login</h2>
+    <label>Owner Email</label>
+    <input id="email" type="email" placeholder="Owner Email">
+    <label>Password</label>
+    <input id="password" type="password" placeholder="Password">
+    <button type="button" class="btn" id="loginBtn" style="margin-top:12px;">Login</button>
+    <p id="loginMsg" style="font-size:13px;color:#b91c1c;font-weight:700;"></p>
+  </div>
+
+  <div id="app" style="display:none;">
+    <div class="card">
+      <div class="batch-selector">
+        <select id="batchSelect"></select>
+        <button type="button" class="nav-btn" onclick="openBatchModal()">➕ కొత్త బ్యాచ్</button>
+        <button type="button" class="nav-btn" style="background:#075985;color:#fff;" onclick="openEditBatchModal()">✏️</button>
+      </div>
+
+      <div id="batchSummaryArea" style="display:none;">
+        <!-- Hero Net Balance -->
+        <div class="hero-box" id="netHero">
+          <div class="hero-label" id="netLabel">బ్యాచ్ నికర ఫలితం (Transfers − Expenses)</div>
+          <div class="hero-val" id="netVal">₹0</div>
+        </div>
+
+        <!-- Age & Birds -->
+        <div class="stat-grid three">
+          <div class="stat-box age">
+            <div class="s-label">వయసు (Age)</div>
+            <div class="s-val" id="bAge">0 రోజులు</div>
+          </div>
+          <div class="stat-box">
+            <div class="s-label">ప్రారంభం / చనిపోయినవి</div>
+            <div class="s-val" id="bInitMort" style="font-size:14px;">0 / 0</div>
+          </div>
+          <div class="stat-box sale">
+            <div class="s-label">మిగిలిన బర్డ్స్</div>
+            <div class="s-val" id="bRemaining">0</div>
+          </div>
+        </div>
+
+        <!-- Expenses & Transfers -->
+        <div class="stat-grid">
+          <div class="stat-box sale">
+            <div class="s-label">షాప్‌కి తెచ్చినవి (KG / బర్డ్స్)</div>
+            <div class="s-val" id="tTotalVal">₹0</div>
+            <div style="font-size:11px;color:#475569;margin-top:2px;" id="tTotalMeta">0 KG • 0 Birds</div>
+          </div>
+          <div class="stat-box exp">
+            <div class="s-label">మొత్తం ఖర్చు (Expenses)</div>
+            <div class="s-val" id="eTotalVal">₹0</div>
+            <div style="font-size:11px;color:#475569;margin-top:2px;" id="ePerBird">₹0 / bird</div>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button type="button" class="btn" onclick="openTransferModal()">🚚 + షాప్‌కి తీసుకొచ్చినవి</button>
+          <button type="button" class="btn btn-red" onclick="openExpenseModal()">💸 + ఫామ్ ఖర్చు</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" id="tabTransfers">🚚 షాప్‌కి తీసుకొచ్చినవి</button>
+      <button type="button" class="tab-btn" id="tabExpenses">💸 ఫామ్ ఖర్చులు</button>
+    </div>
+
+    <div class="card">
+      <div id="listContainer">లోడ్ అవుతోంది...</div>
+    </div>
+  </div>
+</div>
+
+<!-- 1. New / Edit Batch Modal -->
+<div class="modal" id="batchModal">
+  <div class="modal-box">
+    <h3 style="margin:0 0 8px;color:#064e3b;" id="bModalTitle">➕ కొత్త బ్యాచ్ క్రియేట్ చేయండి</h3>
+    <label>బ్యాచ్ పేరు *</label>
+    <input id="mBatchName" placeholder="ఉదా: Batch 2">
+    <label>ప్రారంభ తేదీ (Start Date) *</label>
+    <input id="mBatchDate" type="date">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div>
+        <label>మొత్తం పిల్లలు (Initial Birds)</label>
+        <input id="mBatchBirds" type="number" placeholder="ఉదా: 423">
+      </div>
+      <div>
+        <label>చనిపోయినవి (Mortality)</label>
+        <input id="mBatchMort" type="number" placeholder="ఉదా: 0">
+      </div>
+    </div>
+    <button type="button" class="btn btn-gold" style="margin-top:12px;" id="saveBatchBtn">💾 సేవ్ చేయండి</button>
+    <button type="button" class="btn" style="background:#64748b;margin-top:8px;" onclick="closeModal('batchModal')">Cancel</button>
+  </div>
+</div>
+
+<!-- 2. Transfer to Shop Modal -->
+<div class="modal" id="transferModal">
+  <div class="modal-box">
+    <h3 style="margin:0 0 8px;color:#064e3b;">🚚 షాప్‌కి తీసుకొచ్చిన కోళ్లు</h3>
+    <label>తేదీ</label>
+    <input id="tDate" type="date">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div>
+        <label>బర్డ్స్ (Birds)</label>
+        <input id="tBirds" type="number" placeholder="ఉదా: 50">
+      </div>
+      <div>
+        <label>బరువు (KG)</label>
+        <input id="tWeight" type="number" step="0.01" placeholder="ఉదా: 100">
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div>
+        <label>రేటు (₹ / KG)</label>
+        <input id="tRate" type="number" step="0.01" placeholder="ఉదా: 127">
+      </div>
+      <div>
+        <label>మొత్తం అమౌంట్ (₹) *</label>
+        <input id="tAmount" type="number" step="0.01" placeholder="ఆటోమేటిక్">
+      </div>
+    </div>
+    <label>నోట్ (Optional)</label>
+    <input id="tNote" placeholder="ఉదా: Amer">
+    <button type="button" class="btn btn-gold" style="margin-top:12px;" id="saveTransferBtn">💾 సేవ్ చేయండి</button>
+    <button type="button" class="btn" style="background:#64748b;margin-top:8px;" onclick="closeModal('transferModal')">Cancel</button>
+  </div>
+</div>
+
+<!-- 3. Expense Modal -->
+<div class="modal" id="expenseModal">
+  <div class="modal-box">
+    <h3 style="margin:0 0 8px;color:#b91c1c;">💸 ఫామ్ ఖర్చు యాడ్ చేయండి</h3>
+    <label>తేదీ</label>
+    <input id="eDate" type="date">
+    <label>విభాగం (Category)</label>
+    <select id="eCat">
+      <option value="feed">🌾 దాణా / ఫీడ్ (Feed)</option>
+      <option value="chicks">🐥 పిల్లల ఖర్చు (Chicks)</option>
+      <option value="medicine">💊 మందులు & వ్యాక్సిన్లు</option>
+      <option value="other">⚡ ఇతర ఖర్చులు (కరెంట్, కూలీ, పొట్టు)</option>
+    </select>
+    <label>మొత్తం ఖర్చు (₹) *</label>
+    <input id="eAmount" type="number" step="0.01" placeholder="ఉదా: 2500">
+    <label>నోట్ / వివరాలు</label>
+    <input id="eNote" placeholder="ఉదా: 150 kg Soya feed / Heptovet-DS">
+    <button type="button" class="btn btn-red" style="margin-top:12px;" id="saveExpenseBtn">💾 సేవ్ చేయండి</button>
+    <button type="button" class="btn" style="background:#64748b;margin-top:8px;" onclick="closeModal('expenseModal')">Cancel</button>
+  </div>
+</div>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const SUPABASE_URL = 'https://qgrsxemkkqjrtewxobqt.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_O3bV2fyqcnZMW9m5xcwtLQ_EhNkluJy';
+const SHOP_ID = '7cd7b962-67b5-4f40-a9a0-673fbe96cff8';
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let batches = [];
+let activeBatch = null;
+let transfers = [];
+let expenses = [];
+let viewTab = 'transfers';
+let editingBatchId = null;
+
+function fmt(n) { return '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 }); }
+function today() { return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }); }
+function daysSince(dateStr) {
+  if (!dateStr) return 0;
+  const start = new Date(dateStr + 'T00:00:00');
+  const now = new Date(today() + 'T00:00:00');
+  const diff = Math.floor((now - start) / (1000 * 60 * 60 * 24));
+  return diff >= 0 ? diff + 1 : 0;
+}
+
+window.closeModal = (id) => { document.getElementById(id).style.display = 'none'; };
+
+async function checkAuth() {
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) {
+    document.getElementById('loginBox').style.display = 'block';
+    document.getElementById('app').style.display = 'none';
+    return;
+  }
+  document.getElementById('loginBox').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  loadBatches();
+}
+
+document.getElementById('loginBtn').addEventListener('click', async () => {
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) { document.getElementById('loginMsg').textContent = error.message; return; }
+  checkAuth();
+});
+
+async function loadBatches() {
+  const { data } = await supabase.from('farm_batches').select('*').eq('shop_id', SHOP_ID).order('created_at', { ascending: false });
+  batches = data || [];
+  const sel = document.getElementById('batchSelect');
+  sel.innerHTML = '';
+  if (batches.length === 0) {
+    sel.innerHTML = `<option value="">బ్యాచ్‌లు ఏవీ లేవు</option>`;
+    document.getElementById('batchSummaryArea').style.display = 'none';
+    document.getElementById('listContainer').innerHTML = `<p style="text-align:center;color:#64748b;">పైన "కొత్త బ్యాచ్" నొక్కి ప్రారంభించండి.</p>`;
+    return;
+  }
+  batches.forEach(b => {
+    const opt = document.createElement('option');
+    opt.value = b.id;
+    opt.textContent = `${b.batch_name} (${daysSince(b.start_date)} రోజులు)`;
+    sel.appendChild(opt);
+  });
+  activeBatch = batches.find(b => b.id === (activeBatch?.id)) || batches[0];
+  sel.value = activeBatch.id;
+  loadBatchDetails();
+}
+
+document.getElementById('batchSelect').addEventListener('change', (e) => {
+  activeBatch = batches.find(b => b.id === e.target.value);
+  loadBatchDetails();
+});
+
+async function loadBatchDetails() {
+  if (!activeBatch) return;
+  document.getElementById('batchSummaryArea').style.display = 'block';
+  const [tRes, eRes] = await Promise.all([
+    supabase.from('farm_transfers').select('*').eq('batch_id', activeBatch.id).order('transfer_date', { ascending: false }).order('created_at', { ascending: false }),
+    supabase.from('farm_expenses').select('*').eq('batch_id', activeBatch.id).order('expense_date', { ascending: false }).order('created_at', { ascending: false })
+  ]);
+  transfers = tRes.data || [];
+  expenses = eRes.data || [];
+
+  const tBirds = transfers.reduce((s, x) => s + Number(x.birds || 0), 0);
+  const tWeight = transfers.reduce((s, x) => s + Number(x.weight_kg || 0), 0);
+  const tAmt = transfers.reduce((s, x) => s + Number(x.amount || 0), 0);
+  const eAmt = expenses.reduce((s, x) => s + Number(x.amount || 0), 0);
+  const net = tAmt - eAmt;
+  const initBirds = Number(activeBatch.initial_birds || 0);
+  const mort = Number(activeBatch.mortality || 0);
+  const rem = initBirds - mort - tBirds;
+
+  document.getElementById('bAge').textContent = `${daysSince(activeBatch.start_date)} రోజులు`;
+  document.getElementById('bInitMort').textContent = `${initBirds} / ${mort}`;
+  document.getElementById('bRemaining').textContent = rem;
+  document.getElementById('tTotalVal').textContent = fmt(tAmt);
+  document.getElementById('tTotalMeta').textContent = `${tWeight.toFixed(1)} KG • ${tBirds} Birds`;
+  document.getElementById('eTotalVal').textContent = fmt(eAmt);
+  document.getElementById('ePerBird').textContent = initBirds > 0 ? `${fmt(eAmt / initBirds)} / bird` : '₹0 / bird';
+
+  document.getElementById('netVal').textContent = fmt(net);
+  document.getElementById('netHero').classList.toggle('loss', net < 0);
+
+  renderList();
+}
+
+document.getElementById('tabTransfers').addEventListener('click', () => {
+  viewTab = 'transfers';
+  document.getElementById('tabTransfers').classList.add('active');
+  document.getElementById('tabExpenses').classList.remove('active');
+  renderList();
+});
+document.getElementById('tabExpenses').addEventListener('click', () => {
+  viewTab = 'expenses';
+  document.getElementById('tabExpenses').classList.add('active');
+  document.getElementById('tabTransfers').classList.remove('active');
+  renderList();
+});
+
+function renderList() {
+  const c = document.getElementById('listContainer');
+  const catNames = { feed: '🌾 ఫీడ్', chicks: '🐥 పిల్లలు', medicine: '💊 మందులు', other: '⚡ ఇతర ఖర్చు' };
+
+  if (viewTab === 'transfers') {
+    if (transfers.length === 0) { c.innerHTML = `<p style="text-align:center;color:#64748b;">షాప్‌కి తీసుకొచ్చిన ఎంట్రీలు లేవు.</p>`; return; }
+    c.innerHTML = transfers.map(t => `
+      <div class="entry-row">
+        <div class="entry-info">
+          <strong>🚚 ${t.transfer_date}</strong><br>
+          <span style="color:#52645a;">${[t.birds ? `${t.birds} Birds` : '', t.weight_kg ? `${t.weight_kg} KG` : '', t.rate ? `@ ₹${t.rate}` : '', t.note || ''].filter(Boolean).join(' • ') || '-'}</span>
+        </div>
+        <div>
+          <div class="entry-amt amt-plus">+${fmt(t.amount)}</div>
+          <div style="text-align:right;margin-top:4px;">
+            <button type="button" class="btn-sm" style="background:#dc2626;" onclick="delTransfer('${t.id}')">🗑️</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  } else {
+    if (expenses.length === 0) { c.innerHTML = `<p style="text-align:center;color:#64748b;">ఖర్చు ఎంట్రీలు లేవు.</p>`; return; }
+    c.innerHTML = expenses.map(e => `
+      <div class="entry-row">
+        <div class="entry-info">
+          <strong>${catNames[e.category] || '💸 ఖర్చు'}</strong> • ${e.expense_date}<br>
+          <span style="color:#52645a;">${e.note || '-'}</span>
+        </div>
+        <div>
+          <div class="entry-amt amt-minus">−${fmt(e.amount)}</div>
+          <div style="text-align:right;margin-top:4px;">
+            <button type="button" class="btn-sm" style="background:#dc2626;" onclick="delExpense('${e.id}')">🗑️</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+}
+
+window.openBatchModal = () => {
+  editingBatchId = null;
+  document.getElementById('bModalTitle').textContent = '➕ కొత్త బ్యాచ్ క్రియేట్ చేయండి';
+  document.getElementById('mBatchName').value = `Batch ${batches.length + 1}`;
+  document.getElementById('mBatchDate').value = today();
+  document.getElementById('mBatchBirds').value = '';
+  document.getElementById('mBatchMort').value = '0';
+  document.getElementById('batchModal').style.display = 'flex';
+};
+window.openEditBatchModal = () => {
+  if (!activeBatch) return;
+  editingBatchId = activeBatch.id;
+  document.getElementById('bModalTitle').textContent = '✏️ బ్యాచ్ వివరాలు మార్చండి';
+  document.getElementById('mBatchName').value = activeBatch.batch_name;
+  document.getElementById('mBatchDate').value = activeBatch.start_date;
+  document.getElementById('mBatchBirds').value = activeBatch.initial_birds || 0;
+  document.getElementById('mBatchMort').value = activeBatch.mortality || 0;
+  document.getElementById('batchModal').style.display = 'flex';
+};
+document.getElementById('saveBatchBtn').addEventListener('click', async () => {
+  const payload = {
+    shop_id: SHOP_ID,
+    batch_name: document.getElementById('mBatchName').value.trim(),
+    start_date: document.getElementById('mBatchDate').value,
+    initial_birds: Number(document.getElementById('mBatchBirds').value) || 0,
+    mortality: Number(document.getElementById('mBatchMort').value) || 0
+  };
+  if (!payload.batch_name) return alert('బ్యాచ్ పేరు ఇవ్వండి');
+  if (editingBatchId) await supabase.from('farm_batches').update(payload).eq('id', editingBatchId);
+  else await supabase.from('farm_batches').insert([payload]);
+  closeModal('batchModal');
+  loadBatches();
+});
+
+window.openTransferModal = () => {
+  document.getElementById('tDate').value = today();
+  document.getElementById('tBirds').value = '';
+  document.getElementById('tWeight').value = '';
+  document.getElementById('tRate').value = '';
+  document.getElementById('tAmount').value = '';
+  document.getElementById('tNote').value = '';
+  document.getElementById('transferModal').style.display = 'flex';
+};
+function calcT() {
+  const w = Number(document.getElementById('tWeight').value) || 0;
+  const r = Number(document.getElementById('tRate').value) || 0;
+  if (w > 0 && r > 0) document.getElementById('tAmount').value = (w * r).toFixed(2);
+}
+document.getElementById('tWeight').addEventListener('input', calcT);
+document.getElementById('tRate').addEventListener('input', calcT);
+document.getElementById('saveTransferBtn').addEventListener('click', async () => {
+  const amt = Number(document.getElementById('tAmount').value);
+  if (!amt) return alert('అమౌంట్ నమోదు చేయండి');
+  await supabase.from('farm_transfers').insert([{
+    shop_id: SHOP_ID, batch_id: activeBatch.id,
+    transfer_date: document.getElementById('tDate').value,
+    birds: Number(document.getElementById('tBirds').value) || 0,
+    weight_kg: Number(document.getElementById('tWeight').value) || 0,
+    rate: Number(document.getElementById('tRate').value) || 0,
+    amount: amt, note: document.getElementById('tNote').value.trim() || null
+  }]);
+  closeModal('transferModal');
+  loadBatchDetails();
+});
+
+window.openExpenseModal = () => {
+  document.getElementById('eDate').value = today();
+  document.getElementById('eAmount').value = '';
+  document.getElementById('eNote').value = '';
+  document.getElementById('expenseModal').style.display = 'flex';
+};
+document.getElementById('saveExpenseBtn').addEventListener('click', async () => {
+  const amt = Number(document.getElementById('eAmount').value);
+  if (!amt) return alert('ఖర్చు అమౌంట్ నమోదు చేయండి');
+  await supabase.from('farm_expenses').insert([{
+    shop_id: SHOP_ID, batch_id: activeBatch.id,
+    expense_date: document.getElementById('eDate').value,
+    category: document.getElementById('eCat').value,
+    amount: amt, note: document.getElementById('eNote').value.trim() || null
+  }]);
+  closeModal('expenseModal');
+  loadBatchDetails();
+});
+
+window.delTransfer = async (id) => {
+  if (!confirm('ఈ ట్రాన్స్‌ఫర్ ఎంట్రీని డిలీట్ చేయాలా?')) return;
+  await supabase.from('farm_transfers').delete().eq('id', id);
+  loadBatchDetails();
+};
+window.delExpense = async (id) => {
+  if (!confirm('ఈ ఖర్చు ఎంట్రీని డిలీట్ చేయాలా?')) return;
+  await supabase.from('farm_expenses').delete().eq('id', id);
+  loadBatchDetails();
+};
+
+checkAuth();
+</script>
+</body>
+</html>
