@@ -139,6 +139,7 @@ th{background:#f0fdf4;color:#064e3b;font-size:11px}
     <div style="display:flex;gap:6px;flex-wrap:wrap;">
       <button type="button" class="nav-btn edit-all-btn" style="background:#d97706;color:#fff;" id="openEditAllBtn">✏️ Edit All</button>
       <a href="/owner/farm.html" class="nav-btn" style="background:#065f46;color:#fff;">🐔 My Farm</a>
+      <a href="/owner/workers.html" class="nav-btn" style="background:#334155;color:#fff;">👷 Workers</a>
       <a href="/owner/cutting.html" class="nav-btn" style="background:#dc2626;color:#fff;">🔪 Cut</a>
       <a href="/owner/calc.html" class="nav-btn" style="background:#047857;color:#fff;">🧮 Calc</a>
       <a href="/owner/khata.html" class="nav-btn">📒 ఖాతాబుక్</a>
@@ -177,7 +178,7 @@ th{background:#f0fdf4;color:#064e3b;font-size:11px}
       </h3>
       <div class="grid">
         <div class="stat blue">
-          <div class="stat-label">సప్లయర్ బర్డ్స్</div>
+          <div class="stat-label">సప్లయర్ + ఫామ్ బర్డ్స్</div>
           <div class="stat-val" id="birdsIn">0</div>
         </div>
         <div class="stat blue">
@@ -215,7 +216,7 @@ th{background:#f0fdf4;color:#064e3b;font-size:11px}
       <!-- List View of Today's Bird Stock Flow -->
       <div class="flow-list">
         <div class="flow-row"><span>🌅 నిన్నటి నుండి వచ్చినవి (Opening)</span><strong id="flOpen">0</strong></div>
-        <div class="flow-row"><span>🚚 ఈరోజు సప్లయర్ నుండి వచ్చినవి</span><strong id="flIn">+0</strong></div>
+        <div class="flow-row"><span>🚚 సప్లయర్ + ఫామ్ నుండి వచ్చినవి</span><strong id="flIn">+0</strong></div>
         <div class="flow-row"><span>📦 మొత్తం అందుబాటులో ఉన్నవి</span><strong id="flTotal">0</strong></div>
         <div class="flow-row"><span>🛒 ఈరోజు అమ్మినవి (Sold)</span><strong id="flSold" style="color:#065f46;">−0</strong></div>
         <div class="flow-row"><span>🌙 రాత్రి మిగిలినవి (మరుసటి రోజుకు)</span><strong id="flNight" style="color:#b45309;">0</strong></div>
@@ -239,7 +240,7 @@ th{background:#f0fdf4;color:#064e3b;font-size:11px}
           <div class="stat-val" id="creditAmt">₹0</div>
         </div>
         <div class="stat red">
-          <div class="stat-label">🚚 సప్లయర్లకు ఖర్చు</div>
+          <div class="stat-label">🚚 సప్లయర్ + ఫామ్ ఖర్చు</div>
           <div class="stat-val" id="supplierAmt">₹0</div>
         </div>
       </div>
@@ -270,16 +271,16 @@ th{background:#f0fdf4;color:#064e3b;font-size:11px}
       </div>
     </div>
 
-    <!-- 4. Supplier Entries Table -->
+    <!-- 4. Supplier & Farm Entries Table -->
     <div class="card">
-      <h3 style="margin:0 0 4px;color:#064e3b;font-size:15px;">🚚 సప్లయర్ మెటీరియల్ ఎంట్రీలు</h3>
+      <h3 style="margin:0 0 4px;color:#064e3b;font-size:15px;">🚚 సప్లయర్ & ఫామ్ మెటీరియల్ ఎంట్రీలు</h3>
       <div style="overflow-x:auto;">
         <table>
           <thead>
             <tr>
-              <th>సప్లయర్</th>
+              <th>సప్లయర్ / ఫామ్</th>
               <th>బర్డ్స్ / నోట్</th>
-              <th>KG</th>
+              <th>KG / Avg</th>
               <th>బిల్లు</th>
               <th>Edit</th>
             </tr>
@@ -328,7 +329,6 @@ th{background:#f0fdf4;color:#064e3b;font-size:11px}
       <button type="button" class="btn-sm" style="background:#64748b;" onclick="closeModal('editAllModal')">✕</button>
     </div>
 
-    <!-- Stock Quick Edit -->
     <div class="edit-list-section">
       <strong style="font-size:13px;color:#064e3b;">🐓 కోళ్ల స్టాక్ (Birds)</strong>
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
@@ -348,13 +348,11 @@ th{background:#f0fdf4;color:#064e3b;font-size:11px}
       <button type="button" class="btn btn-gold" style="width:100%;margin-top:8px;" id="eaSaveStockBtn">💾 స్టాక్ సేవ్ చేయండి</button>
     </div>
 
-    <!-- Orders Edit List -->
     <div class="edit-list-section">
       <strong style="font-size:13px;color:#064e3b;">🛒 కస్టమర్ ఆర్డర్లు</strong>
       <div id="eaOrdersList"></div>
     </div>
 
-    <!-- Suppliers Edit List -->
     <div class="edit-list-section">
       <strong style="font-size:13px;color:#064e3b;">🚚 సప్లయర్ ఎంట్రీలు</strong>
       <div id="eaSupList"></div>
@@ -405,6 +403,9 @@ th{background:#f0fdf4;color:#064e3b;font-size:11px}
         <label>రేటు (₹/KG)</label>
         <input id="esRate" type="number" step="0.01">
       </div>
+    </div>
+    <div id="esAvgPreview" style="margin-top:8px;padding:7px 10px;border-radius:8px;background:#f0fdf4;color:#065f46;font-size:12px;font-weight:800;text-align:center;">
+      ⚖️ యావరేజ్ బర్డ్ వెయిట్: 0.00 kg
     </div>
     <label>మొత్తం బిల్లు (₹)</label>
     <input id="esAmt" type="number" step="0.01">
@@ -464,7 +465,7 @@ function updateFlowList(opening, totalAvailable) {
   document.getElementById('flTotal').textContent = totalAvailable;
   document.getElementById('flSold').textContent = sold !== null ? `−${sold}` : '−0';
   document.getElementById('flNight').textContent = night !== null ? night : '0';
-  calcNote.textContent = `నిన్నటివి (${opening}) + సప్లయర్ (${currentBirdsIn}) = మొత్తం (${totalAvailable}) | రాత్రి మిగిలినవి: ${night !== null ? night : '?'} | అమ్మినవి: ${sold !== null ? sold : '?'}`;
+  calcNote.textContent = `నిన్నటివి (${opening}) + వచ్చినవి (${currentBirdsIn}) = మొత్తం (${totalAvailable}) | రాత్రి మిగిలినవి: ${night !== null ? night : '?'} | అమ్మినవి: ${sold !== null ? sold : '?'}`;
 }
 
 function scheduleCloudSave() {
@@ -501,7 +502,6 @@ function scheduleCloudSave() {
   }, 500);
 }
 
-// Manual Confirm & Feed button handler
 document.getElementById('confirmStockBtn').addEventListener('click', async () => {
   const d = dateInput.value;
   const opening = Number(openingInput.value) || 0;
@@ -570,7 +570,6 @@ openingInput.addEventListener('input', () => recalcFrom('opening', true));
 nightInput.addEventListener('input', () => recalcFrom('night', true));
 soldInput.addEventListener('input', () => recalcFrom('sold', true));
 
-// History Filter Buttons
 document.querySelectorAll('.f-btn').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));
@@ -591,10 +590,11 @@ async function loadHistoryTable() {
   const startDateStr = startD.toISOString().slice(0, 10);
   const endDateStr = endD.toISOString().slice(0, 10);
 
-  const [stockRes, supRes, ordRes] = await Promise.all([
+  const [stockRes, supRes, ordRes, farmHistRes] = await Promise.all([
     supabase.from('daily_stock').select('*').eq('shop_id', SHOP_ID).gte('stock_date', startDateStr).lte('stock_date', endDateStr),
     supabase.from('supplier_ledger').select('entry_date, entry_type, note').eq('shop_id', SHOP_ID).gte('entry_date', startDateStr).lte('entry_date', endDateStr),
-    supabase.from('customer_orders').select('created_at, total_amount').eq('shop_id', SHOP_ID).gte('created_at', startDateStr + 'T00:00:00+05:30').lte('created_at', endDateStr + 'T23:59:59+05:30')
+    supabase.from('customer_orders').select('created_at, total_amount').eq('shop_id', SHOP_ID).gte('created_at', startDateStr + 'T00:00:00+05:30').lte('created_at', endDateStr + 'T23:59:59+05:30'),
+    supabase.from('farm_transfers').select('transfer_date, birds').eq('shop_id', SHOP_ID).eq('transfer_type', 'shop').gte('transfer_date', startDateStr).lte('transfer_date', endDateStr)
   ]);
 
   const map = {};
@@ -618,6 +618,10 @@ async function loadHistoryTable() {
       const m = (e.note || '').match(/(\d+)\s*Birds/i);
       if (m) map[e.entry_date].birdsIn += Number(m[1]);
     }
+  });
+
+  (farmHistRes.data || []).forEach(f => {
+    if (map[f.transfer_date]) map[f.transfer_date].birdsIn += Number(f.birds || 0);
   });
 
   (ordRes.data || []).forEach(o => {
@@ -650,7 +654,6 @@ async function loadHistoryTable() {
   });
 }
 
-// Master Edit All Modal
 function openEditAllModal() {
   document.getElementById('eaDate').textContent = dateInput.value;
   document.getElementById('eaOpen').value = openingInput.value;
@@ -692,19 +695,22 @@ function openEditAllModal() {
       const row = document.createElement('div');
       row.className = 'edit-item';
       row.innerHTML = `
-        <div><strong>${supMapGlobal[e.supplier_id] || 'Supplier'}</strong> • ${e.note || ''} • ${e.quantity || 0} KG • ${fmt(e.amount)}</div>
+        <div><strong>${e.is_farm ? '🐔 My Farm' : (supMapGlobal[e.supplier_id] || 'Supplier')}</strong> • ${e.note || ''} • ${e.quantity || 0} KG • ${fmt(e.amount)}</div>
+        ${e.is_farm ? `<span style="font-size:10px;color:#64748b;">(Farm లో మార్చండి)</span>` : `
         <div style="display:flex;gap:4px;">
           <button type="button" class="btn-sm" style="background:#d97706;" data-a="e">✏️</button>
           <button type="button" class="btn-sm" style="background:#dc2626;" data-a="d">🗑️</button>
-        </div>
+        </div>`}
       `;
-      row.querySelector('[data-a="e"]').addEventListener('click', () => { closeModal('editAllModal'); openEditSup(e); });
-      row.querySelector('[data-a="d"]').addEventListener('click', async () => {
-        if (!confirm(`ఈ సప్లయర్ ఎంట్రీని డిలీట్ చేయాలా?`)) return;
-        await supabase.from('supplier_ledger').delete().eq('id', e.id);
-        await loadDailyReport();
-        openEditAllModal();
-      });
+      if (!e.is_farm) {
+        row.querySelector('[data-a="e"]').addEventListener('click', () => { closeModal('editAllModal'); openEditSup(e); });
+        row.querySelector('[data-a="d"]').addEventListener('click', async () => {
+          if (!confirm(`ఈ సప్లయర్ ఎంట్రీని డిలీట్ చేయాలా?`)) return;
+          await supabase.from('supplier_ledger').delete().eq('id', e.id);
+          await loadDailyReport();
+          openEditAllModal();
+        });
+      }
       supList.appendChild(row);
     });
   }
@@ -752,13 +758,14 @@ async function loadDailyReport() {
   const startIso = selectedDate + 'T00:00:00+05:30';
   const endIso = selectedDate + 'T23:59:59+05:30';
 
-  const [ordersRes, supLedgerRes, credLedgerRes, supNamesRes, todayStockRes, prevStockRes] = await Promise.all([
+  const [ordersRes, supLedgerRes, credLedgerRes, supNamesRes, todayStockRes, prevStockRes, farmRes] = await Promise.all([
     supabase.from('customer_orders').select('*').eq('shop_id', SHOP_ID).gte('created_at', startIso).lte('created_at', endIso).order('created_at', { ascending: false }),
     supabase.from('supplier_ledger').select('*').eq('shop_id', SHOP_ID).eq('entry_date', selectedDate),
     supabase.from('credit_ledger').select('*').eq('shop_id', SHOP_ID).eq('entry_date', selectedDate),
     supabase.from('suppliers').select('id, name').eq('shop_id', SHOP_ID),
     supabase.from('daily_stock').select('*').eq('shop_id', SHOP_ID).eq('stock_date', selectedDate).maybeSingle(),
-    supabase.from('daily_stock').select('*').eq('shop_id', SHOP_ID).eq('stock_date', prevDate).maybeSingle()
+    supabase.from('daily_stock').select('*').eq('shop_id', SHOP_ID).eq('stock_date', prevDate).maybeSingle(),
+    supabase.from('farm_transfers').select('*').eq('shop_id', SHOP_ID).eq('transfer_date', selectedDate).eq('transfer_type', 'shop')
   ]);
 
   supMapGlobal = {};
@@ -788,6 +795,23 @@ async function loadDailyReport() {
       loadedSupPurchases.push(e);
     }
   });
+
+  // My Farm నుండి షాప్‌కి వచ్చినవి యాడ్ చేయడం
+  (farmRes.data || []).forEach(f => {
+    birdsIn += Number(f.birds || 0);
+    weightIn += Number(f.weight_kg || 0);
+    supCost += Number(f.amount || 0);
+    loadedSupPurchases.push({
+      id: f.id,
+      supplier_id: null,
+      is_farm: true,
+      note: `${f.birds || 0} Birds • My Farm${f.note ? ' (' + f.note + ')' : ''}`,
+      quantity: f.weight_kg,
+      rate: f.rate,
+      amount: f.amount
+    });
+  });
+
   currentBirdsIn = birdsIn;
 
   let khataCredit = 0, custPaid = 0;
@@ -813,8 +837,9 @@ async function loadDailyReport() {
       : 'Auto-Save Ready';
   }
 
+  const totalAvg = birdsIn > 0 ? (weightIn / birdsIn).toFixed(2) : '0.00';
   document.getElementById('birdsIn').textContent = birdsIn;
-  document.getElementById('weightIn').textContent = weightIn.toFixed(1) + ' KG';
+  document.getElementById('weightIn').innerHTML = `${weightIn.toFixed(1)} KG<div style="font-size:11px;color:#065f46;font-weight:700;">Avg: ${totalAvg} kg/bird</div>`;
   document.getElementById('weightSold').textContent = soldKg.toFixed(1) + ' KG';
   document.getElementById('totalOrderAmt').textContent = fmt(orderAmt);
   document.getElementById('cashUpiAmt').textContent = fmt(cashUpi);
@@ -826,7 +851,6 @@ async function loadDailyReport() {
 
   recalcFrom(nightInput.value !== '' ? 'night' : (soldInput.value !== '' ? 'sold' : 'opening'), false);
 
-  // Orders Table
   const ordersBody = document.getElementById('ordersBody');
   if (loadedOrders.length === 0) {
     ordersBody.innerHTML = `<tr><td colspan="5" class="empty">ఈ రోజు ఆన్‌లైన్ ఆర్డర్లు ఏవీ లేవు.</td></tr>`;
@@ -848,22 +872,29 @@ async function loadDailyReport() {
     });
   }
 
-  // Supplier Table
   const suppliersBody = document.getElementById('suppliersBody');
   if (loadedSupPurchases.length === 0) {
-    suppliersBody.innerHTML = `<tr><td colspan="5" class="empty">ఈ రోజు సప్లయర్ ఎంట్రీలు ఏవీ లేవు.</td></tr>`;
+    suppliersBody.innerHTML = `<tr><td colspan="5" class="empty">ఈ రోజు సప్లయర్ లేదా ఫామ్ ఎంట్రీలు ఏవీ లేవు.</td></tr>`;
   } else {
     suppliersBody.innerHTML = '';
     loadedSupPurchases.forEach(e => {
+      const bMatch = (e.note || '').match(/(\d+)\s*Birds/i);
+      const rowBirds = bMatch ? Number(bMatch[1]) : 0;
+      const rowAvg = (rowBirds > 0 && Number(e.quantity) > 0)
+        ? `<br><span style="font-size:10px;color:#065f46;font-weight:800;">Avg: ${(Number(e.quantity) / rowBirds).toFixed(2)} kg</span>`
+        : '';
+
       const tr = document.createElement('tr');
       tr.innerHTML = `
-        <td><strong>${supMapGlobal[e.supplier_id] || 'Supplier'}</strong></td>
+        <td><strong>${e.is_farm ? '🐔 My Farm (మన ఫామ్)' : (supMapGlobal[e.supplier_id] || 'Supplier')}</strong></td>
         <td>${e.note || '-'}</td>
-        <td>${e.quantity || 0} KG</td>
+        <td>${e.quantity || 0} KG${rowAvg}</td>
         <td><strong>${fmt(e.amount)}</strong></td>
-        <td><button type="button" class="btn-sm" style="background:#d97706;">✏️</button></td>
+        <td>${e.is_farm ? `<a href="/owner/farm.html" style="font-size:10px;color:#075985;font-weight:800;">Farm</a>` : `<button type="button" class="btn-sm" style="background:#d97706;">✏️</button>`}</td>
       `;
-      tr.querySelector('button').addEventListener('click', () => openEditSup(e));
+      if (!e.is_farm) {
+        tr.querySelector('button').addEventListener('click', () => openEditSup(e));
+      }
       suppliersBody.appendChild(tr);
     });
   }
@@ -916,15 +947,20 @@ function openEditSup(e) {
   document.getElementById('esRate').value = e.rate || '';
   document.getElementById('esAmt').value = e.amount || '';
   document.getElementById('esNote').value = noteVal;
+  autoCalcSup();
   document.getElementById('editSupModal').style.display = 'flex';
 }
 
+document.getElementById('esBirds').addEventListener('input', autoCalcSup);
 document.getElementById('esQty').addEventListener('input', autoCalcSup);
 document.getElementById('esRate').addEventListener('input', autoCalcSup);
 function autoCalcSup() {
+  const b = Number(document.getElementById('esBirds').value) || 0;
   const q = Number(document.getElementById('esQty').value) || 0;
   const r = Number(document.getElementById('esRate').value) || 0;
   if (q > 0 && r > 0) document.getElementById('esAmt').value = (q * r).toFixed(2);
+  const avg = (b > 0 && q > 0) ? (q / b).toFixed(2) : '0.00';
+  document.getElementById('esAvgPreview').textContent = `⚖️ యావరేజ్ బర్డ్ వెయిట్: ${avg} kg`;
 }
 
 document.getElementById('saveSupEditBtn').addEventListener('click', async () => {
