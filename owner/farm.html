@@ -48,10 +48,12 @@ header{
 .stat-box.age{background:#fef3c7;border-color:#fcd34d}
 .stat-box.exp{background:#fef2f2;border-color:#fecaca}
 .stat-box.sale{background:#ecfdf5;border-color:#a7f3d0}
+.stat-box.out{background:#fffbeb;border-color:#fcd34d}
 .s-label{font-size:11px;font-weight:700;color:#475569}
 .s-val{font-size:17px;font-weight:900;color:#064e3b;margin-top:3px}
 .stat-box.exp .s-val{color:#b91c1c}
 .stat-box.sale .s-val{color:#047857}
+.stat-box.out .s-val{color:#b45309}
 
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
 .tab-btn{
@@ -77,6 +79,11 @@ header{
 .entry-amt{font-size:15px;font-weight:900;text-align:right}
 .amt-plus{color:#047857}
 .amt-minus{color:#b91c1c}
+.type-badge{
+  display:inline-block;padding:2px 7px;border-radius:8px;font-size:10px;font-weight:800;margin-left:4px;
+}
+.tb-shop{background:#dcfce7;color:#166534}
+.tb-out{background:#fef3c7;color:#92400e}
 
 label{display:block;font-size:12px;font-weight:800;color:#374151;margin:10px 0 4px}
 input,select{
@@ -99,9 +106,10 @@ input,select{
   <div class="nav">
     <div>
       <div class="brand">🐔 ACH • My Farm Manager</div>
-      <div class="sub">బ్యాచ్ వయసు, ఖర్చులు & షాప్ ట్రాన్స్‌ఫర్లు</div>
+      <div class="sub">బ్యాచ్ వయసు, ఖర్చులు, షాప్ & బయట సేల్స్</div>
     </div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <a href="/owner/daily.html" class="nav-btn" style="background:#047857;color:#fff;">📊 Daily</a>
       <a href="/owner/khata.html" class="nav-btn" style="background:#075985;color:#fff;">📒 Khata</a>
       <a href="/owner/index.html" class="nav-btn">⬅ Home</a>
     </div>
@@ -130,7 +138,7 @@ input,select{
       <div id="batchSummaryArea" style="display:none;">
         <!-- Hero Net Balance -->
         <div class="hero-box" id="netHero">
-          <div class="hero-label" id="netLabel">బ్యాచ్ నికర ఫలితం (Transfers − Expenses)</div>
+          <div class="hero-label" id="netLabel">బ్యాచ్ నికర ఫలితం (Transfers + Outside − Expenses)</div>
           <div class="hero-val" id="netVal">₹0</div>
         </div>
 
@@ -150,13 +158,21 @@ input,select{
           </div>
         </div>
 
-        <!-- Expenses & Transfers -->
+        <!-- Expenses & Sales -->
         <div class="stat-grid">
           <div class="stat-box sale">
-            <div class="s-label">షాప్‌కి తెచ్చినవి (KG / బర్డ్స్)</div>
-            <div class="s-val" id="tTotalVal">₹0</div>
-            <div style="font-size:11px;color:#475569;margin-top:2px;" id="tTotalMeta">0 KG • 0 Birds</div>
+            <div class="s-label">🏪 మన షాప్‌కి</div>
+            <div class="s-val" id="tShopVal">₹0</div>
+            <div style="font-size:11px;color:#475569;margin-top:2px;" id="tShopMeta">0 KG • 0 Birds</div>
           </div>
+          <div class="stat-box out">
+            <div class="s-label">🌍 బయట అమ్మినవి</div>
+            <div class="s-val" id="tOutVal">₹0</div>
+            <div style="font-size:11px;color:#475569;margin-top:2px;" id="tOutMeta">0 KG • 0 Birds</div>
+          </div>
+        </div>
+
+        <div class="stat-grid" style="grid-template-columns:1fr;">
           <div class="stat-box exp">
             <div class="s-label">మొత్తం ఖర్చు (Expenses)</div>
             <div class="s-val" id="eTotalVal">₹0</div>
@@ -165,14 +181,14 @@ input,select{
         </div>
 
         <div class="action-row">
-          <button type="button" class="btn" onclick="openTransferModal()">🚚 + షాప్‌కి తీసుకొచ్చినవి</button>
+          <button type="button" class="btn" onclick="openTransferModal()">🚚 + కోళ్లు పంపండి (Shop/Outside)</button>
           <button type="button" class="btn btn-red" onclick="openExpenseModal()">💸 + ఫామ్ ఖర్చు</button>
         </div>
       </div>
     </div>
 
     <div class="tabs">
-      <button type="button" class="tab-btn active" id="tabTransfers">🚚 షాప్‌కి తీసుకొచ్చినవి</button>
+      <button type="button" class="tab-btn active" id="tabTransfers">🚚 కోళ్ల ట్రాన్స్‌ఫర్ & సేల్స్</button>
       <button type="button" class="tab-btn" id="tabExpenses">💸 ఫామ్ ఖర్చులు</button>
     </div>
 
@@ -205,10 +221,15 @@ input,select{
   </div>
 </div>
 
-<!-- 2. Transfer to Shop Modal -->
+<!-- 2. Transfer / Sale Modal -->
 <div class="modal" id="transferModal">
   <div class="modal-box">
-    <h3 style="margin:0 0 8px;color:#064e3b;">🚚 షాప్‌కి తీసుకొచ్చిన కోళ్లు</h3>
+    <h3 style="margin:0 0 8px;color:#064e3b;">🚚 కోళ్లు పంపండి (Shop / Outside)</h3>
+    <label>ఎక్కడికి పంపారు? (Destination) *</label>
+    <select id="tType">
+      <option value="shop">🏪 మన షాప్‌కి (Daily Report లో కలుస్తుంది)</option>
+      <option value="outside">🌍 బయట వేరే వాళ్ళకి (Outside Sale)</option>
+    </select>
     <label>తేదీ</label>
     <input id="tDate" type="date">
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
@@ -231,8 +252,8 @@ input,select{
         <input id="tAmount" type="number" step="0.01" placeholder="ఆటోమేటిక్">
       </div>
     </div>
-    <label>నోట్ (Optional)</label>
-    <input id="tNote" placeholder="ఉదా: Amer">
+    <label>నోట్ / కొన్నవారి పేరు (Optional)</label>
+    <input id="tNote" placeholder="ఉదా: Amer / Outside Buyer">
     <button type="button" class="btn btn-gold" style="margin-top:12px;" id="saveTransferBtn">💾 సేవ్ చేయండి</button>
     <button type="button" class="btn" style="background:#64748b;margin-top:8px;" onclick="closeModal('transferModal')">Cancel</button>
   </div>
@@ -345,9 +366,24 @@ async function loadBatchDetails() {
   transfers = tRes.data || [];
   expenses = eRes.data || [];
 
-  const tBirds = transfers.reduce((s, x) => s + Number(x.birds || 0), 0);
-  const tWeight = transfers.reduce((s, x) => s + Number(x.weight_kg || 0), 0);
-  const tAmt = transfers.reduce((s, x) => s + Number(x.amount || 0), 0);
+  let shopBirds = 0, shopWeight = 0, shopAmt = 0;
+  let outBirds = 0, outWeight = 0, outAmt = 0;
+
+  transfers.forEach(x => {
+    const isOut = x.transfer_type === 'outside';
+    if (isOut) {
+      outBirds += Number(x.birds || 0);
+      outWeight += Number(x.weight_kg || 0);
+      outAmt += Number(x.amount || 0);
+    } else {
+      shopBirds += Number(x.birds || 0);
+      shopWeight += Number(x.weight_kg || 0);
+      shopAmt += Number(x.amount || 0);
+    }
+  });
+
+  const tBirds = shopBirds + outBirds;
+  const tAmt = shopAmt + outAmt;
   const eAmt = expenses.reduce((s, x) => s + Number(x.amount || 0), 0);
   const net = tAmt - eAmt;
   const initBirds = Number(activeBatch.initial_birds || 0);
@@ -357,8 +393,13 @@ async function loadBatchDetails() {
   document.getElementById('bAge').textContent = `${daysSince(activeBatch.start_date)} రోజులు`;
   document.getElementById('bInitMort').textContent = `${initBirds} / ${mort}`;
   document.getElementById('bRemaining').textContent = rem;
-  document.getElementById('tTotalVal').textContent = fmt(tAmt);
-  document.getElementById('tTotalMeta').textContent = `${tWeight.toFixed(1)} KG • ${tBirds} Birds`;
+
+  document.getElementById('tShopVal').textContent = fmt(shopAmt);
+  document.getElementById('tShopMeta').textContent = `${shopWeight.toFixed(1)} KG • ${shopBirds} Birds`;
+
+  document.getElementById('tOutVal').textContent = fmt(outAmt);
+  document.getElementById('tOutMeta').textContent = `${outWeight.toFixed(1)} KG • ${outBirds} Birds`;
+
   document.getElementById('eTotalVal').textContent = fmt(eAmt);
   document.getElementById('ePerBird').textContent = initBirds > 0 ? `${fmt(eAmt / initBirds)} / bird` : '₹0 / bird';
 
@@ -386,11 +427,16 @@ function renderList() {
   const catNames = { feed: '🌾 ఫీడ్', chicks: '🐥 పిల్లలు', medicine: '💊 మందులు', other: '⚡ ఇతర ఖర్చు' };
 
   if (viewTab === 'transfers') {
-    if (transfers.length === 0) { c.innerHTML = `<p style="text-align:center;color:#64748b;">షాప్‌కి తీసుకొచ్చిన ఎంట్రీలు లేవు.</p>`; return; }
-    c.innerHTML = transfers.map(t => `
+    if (transfers.length === 0) { c.innerHTML = `<p style="text-align:center;color:#64748b;">కోళ్ల ట్రాన్స్‌ఫర్ లేదా సేల్ ఎంట్రీలు లేవు.</p>`; return; }
+    c.innerHTML = transfers.map(t => {
+      const isOut = t.transfer_type === 'outside';
+      const badge = isOut
+        ? `<span class="type-badge tb-out">🌍 బయట సేల్</span>`
+        : `<span class="type-badge tb-shop">🏪 మన షాప్‌కి</span>`;
+      return `
       <div class="entry-row">
         <div class="entry-info">
-          <strong>🚚 ${t.transfer_date}</strong><br>
+          <strong>🚚 ${t.transfer_date}</strong> ${badge}<br>
           <span style="color:#52645a;">${[t.birds ? `${t.birds} Birds` : '', t.weight_kg ? `${t.weight_kg} KG` : '', t.rate ? `@ ₹${t.rate}` : '', t.note || ''].filter(Boolean).join(' • ') || '-'}</span>
         </div>
         <div>
@@ -400,7 +446,8 @@ function renderList() {
           </div>
         </div>
       </div>
-    `).join('');
+    `;
+    }).join('');
   } else {
     if (expenses.length === 0) { c.innerHTML = `<p style="text-align:center;color:#64748b;">ఖర్చు ఎంట్రీలు లేవు.</p>`; return; }
     c.innerHTML = expenses.map(e => `
@@ -455,6 +502,7 @@ document.getElementById('saveBatchBtn').addEventListener('click', async () => {
 });
 
 window.openTransferModal = () => {
+  document.getElementById('tType').value = 'shop';
   document.getElementById('tDate').value = today();
   document.getElementById('tBirds').value = '';
   document.getElementById('tWeight').value = '';
@@ -473,14 +521,18 @@ document.getElementById('tRate').addEventListener('input', calcT);
 document.getElementById('saveTransferBtn').addEventListener('click', async () => {
   const amt = Number(document.getElementById('tAmount').value);
   if (!amt) return alert('అమౌంట్ నమోదు చేయండి');
-  await supabase.from('farm_transfers').insert([{
-    shop_id: SHOP_ID, batch_id: activeBatch.id,
+  const { error } = await supabase.from('farm_transfers').insert([{
+    shop_id: SHOP_ID,
+    batch_id: activeBatch.id,
+    transfer_type: document.getElementById('tType').value,
     transfer_date: document.getElementById('tDate').value,
     birds: Number(document.getElementById('tBirds').value) || 0,
     weight_kg: Number(document.getElementById('tWeight').value) || 0,
     rate: Number(document.getElementById('tRate').value) || 0,
-    amount: amt, note: document.getElementById('tNote').value.trim() || null
+    amount: amt,
+    note: document.getElementById('tNote').value.trim() || null
   }]);
+  if (error) return alert('సేవ్ కాలేదు: ' + error.message);
   closeModal('transferModal');
   loadBatchDetails();
 });
