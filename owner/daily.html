@@ -558,8 +558,8 @@ function recalcFrom(source, triggerSave = true) {
   } else if (source === 'sold' && soldInput.value !== '') {
     nightInput.value = totalAvailable - Number(soldInput.value);
   } else if (source === 'opening') {
-    if (nightInput.value !== '') soldInput.value = totalAvailable - Number(nightInput.value);
-    else if (soldInput.value !== '') nightInput.value = totalAvailable - Number(soldInput.value);
+    if (soldInput.value !== '') nightInput.value = totalAvailable - Number(soldInput.value);
+    else if (nightInput.value !== '') soldInput.value = totalAvailable - Number(nightInput.value);
   }
 
   updateFlowList(opening, totalAvailable);
@@ -725,7 +725,7 @@ document.getElementById('eaSaveStockBtn').addEventListener('click', () => {
   openingInput.value = document.getElementById('eaOpen').value;
   nightInput.value = document.getElementById('eaNight').value;
   soldInput.value = document.getElementById('eaSold').value;
-  recalcFrom('night', true);
+  recalcFrom('sold', true);
   closeModal('editAllModal');
 });
 
@@ -849,7 +849,7 @@ async function loadDailyReport() {
   document.getElementById('supPaidToday').textContent = `💸 సప్లయర్లకు ఇచ్చినవి: ${fmt(supPaid)}`;
   document.getElementById('orderCount').textContent = loadedOrders.length;
 
-  recalcFrom(nightInput.value !== '' ? 'night' : (soldInput.value !== '' ? 'sold' : 'opening'), false);
+  recalcFrom(soldInput.value !== '' ? 'sold' : (nightInput.value !== '' ? 'night' : 'opening'), false);
 
   const ordersBody = document.getElementById('ordersBody');
   if (loadedOrders.length === 0) {
